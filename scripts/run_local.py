@@ -52,7 +52,7 @@ def parse_args():
     if options.command == 'manage':
         if not options.arguments or options.arguments[0].startswith('-'):
             parser.error('manage requires a Django management command')
-        if options.arguments[0] == 'runserver':
+        if options.arguments[0] in ('runserver', 'testserver'):
             parser.error('use serve to start the local web server')
     if options.data_root is not None and not options.data_root.is_dir():
         parser.error('--data-root must be an existing directory')

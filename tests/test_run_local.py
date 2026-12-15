@@ -257,9 +257,14 @@ class LauncherTests(unittest.TestCase):
         self.assert_clean()
 
     def test_rejects_server_command_and_invalid_port(self):
-        result = self.run_launcher('manage', 'runserver', '0.0.0.0:8020')
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('use serve', result.stderr)
+        for command in ('runserver', 'testserver'):
+            with self.subTest(command=command):
+                result = self.run_launcher(
+                    'manage', command, '--help', sqlite=True,
+                )
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertIn('use serve', result.stderr)
+                self.assertEqual(result.stdout, '')
         result = self.run_launcher('serve', '--port', '65536')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('port must be between', result.stderr)
