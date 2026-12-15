@@ -15,6 +15,10 @@ Read from the source on 2026-12-15; the app was not run.
 - A few flaws, mostly on pages that name them. The inventory with lines is in [004](../specifications/004-answer-key.md#first-rows-the-app-as-it-is).
 - No licence file. `setup.py` says BSD, marked as an example.
 
+## Way of working
+
+[AGENTS.md](../../AGENTS.md) is the entry point. It maps each task to its documents and to a skill in `.agents/skills/`: `spec-builder` writes a specification, `spec-driven` implements it, `qa-testing` verifies it, `pr-builder` opens the draft pull request, `pr-review` gives the one independent review, and `pr-feedback-resolution` fixes its findings. The standards are routed by [index.yaml](../standards/index.yaml); [vulnerable-lab.md](../standards/vulnerable-lab.md) applies to every change. The layout of `.zazz/` and the sources of copied files are in [.zazz/README.md](../README.md).
+
 ## Result
 
 | | Count |
@@ -66,6 +70,7 @@ The specifications use the first option until the owner says otherwise.
 2. **Database.** Real Postgres with temporary files and no Node; or PGlite, purely in memory, with Node and one shared connection.
 3. **Old package pins.** Remove them; or keep them in a file that only audits read.
 4. **Licence.** The repository has no licence file. Clarify with the original project before copying code elsewhere.
+5. **Licence of the review fix skill.** `pr-feedback-resolution` comes from a project published under the GNU GPL version 3; the other skills come from an MIT project, whose licence is kept in `.agents/LICENSE-zazz-skills`. Keep the skill under its terms; or, as its author, allow it here without them; or replace it.
 
 ## Done when
 

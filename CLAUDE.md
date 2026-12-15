@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+@AGENTS.md
+
+[AGENTS.md](AGENTS.md) is authoritative for agent startup, rules and skills (`.agents/skills/`). The text below is from the original project.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
