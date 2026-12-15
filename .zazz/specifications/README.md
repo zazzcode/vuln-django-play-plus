@@ -21,11 +21,11 @@ An example is one ID with a main location, a variant in another style and a safe
 ## How to implement one
 
 1. Read [AGENTS.md](../../AGENTS.md), the plan, the rules for examples, then the whole specification.
-2. Check that the specifications it depends on are merged. Create the named branch from `main`.
+2. Check dependencies. Start from current `main` or the [reviewed parent draft](../standards/pr-process.md#dependent-drafts) when stacking.
 3. Start a run log in `.zazz/ephemeral/`. Write down decisions, deviations, commands and results.
 4. Work in the given order, one pull request per numbered step. Write the failing proof first, then the code.
 5. Helper names and layout are free. Routes, IDs, CWE, safe twins, data model and acceptance criteria are not: if one cannot hold, stop, propose the change in the pull request and wait for the owner.
 6. Verify each acceptance criterion and put the command and its result into a draft pull request.
-7. Have it reviewed once by somebody who did not write it, fix the findings, and update plan and key in the same branch. A person merges. Then add a note to the issue.
+7. Have it reviewed once by somebody who did not write it, fix the findings, and update plan and key in the same branch. Update the issue with the review status and stack order. A person merges.
 
 These documents name the flaws. They are never part of the source given to a scanner; see [the export](004-answer-key.md#export).
