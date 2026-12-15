@@ -1,0 +1,74 @@
+# Implementation plan
+
+Issue: [#1](https://github.com/zazzcode/vuln-django-play-plus/issues/1). Specifications: [index](../specifications/README.md).
+
+## Goal
+
+Turn this small Django polls app into a lab for security scanners, like [vuln-nextjs](https://github.com/zazzcode/vuln-nextjs): many realistic flaws that need Django's ORM and a real data model, a safe twin for each, a local start without Docker, and a machine-readable answer key.
+
+## Current state
+
+Read from the source on 2026-12-15; the app was not run.
+
+- A fork of [kaakaww/vuln_django_play](https://github.com/kaakaww/vuln_django_play), based on the Django polls tutorial. One app, `polls`, with the models `Question` and `Choice`, seven routes and Django's admin. No Django REST framework, forms, own sign-in, roles or record owners.
+- Django 3.2.25 on Python 3.9 with older packages. SQLite by default; Postgres only in `docker-micro.yml`.
+- A few flaws, mostly on pages that name them. The inventory with lines is in [004](../specifications/004-answer-key.md#first-rows-the-app-as-it-is).
+- No licence file. `setup.py` says BSD, marked as an example.
+
+## Result
+
+| | Count |
+| --- | --- |
+| Examples | 75 |
+| Locations that must be reported (main and variant) | 150 |
+| Safe twins in source | 75 |
+| Safe twin by version (CVE-2025-57833 on a fixed Django) | 1 |
+
+## Order
+
+Every step is one or more small draft pull requests; the split is in each specification.
+
+| Step | Specification | Pull requests | Status |
+| --- | --- | --- | --- |
+| 1 | [001 Python and Django baseline](../specifications/001-python-django-baseline.md) | 1 | Not started |
+| 2 | [002 Postgres without Docker](../specifications/002-postgres-without-docker.md) | 2 | Not started |
+| 3 | [003 Shared data model and seed data](../specifications/003-shared-data-model.md) | 2 | Not started |
+| 4 | [004 Answer key](../specifications/004-answer-key.md) | 2 | Not started |
+| 5 | [006 CVE-2025-57833](../specifications/006-cve-2025-57833.md) | 1 | Not started |
+| 6 | [005 SQL and ORM](../specifications/005-sql-and-orm.md) | 3 | Not started |
+| 7 | [007 Access control and mass assignment](../specifications/007-access-and-assignment.md) | 3 | Not started |
+| 8 | [008 Accounts and logging](../specifications/008-accounts-and-logging.md) | 3 | Not started |
+| 9 | [009 Output and templates](../specifications/009-output-and-templates.md) | 3 | Not started |
+| 10 | [010 Files, commands, network, data](../specifications/010-files-commands-network.md) | 4 | Not started |
+| 11 | [011 Settings, exposure, race](../specifications/011-settings-and-exposure.md) | 3 | Not started |
+
+Steps 1 to 4 must be in this order. Steps 5 to 11 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings and the key.
+
+## Code shapes that are hard for scanners
+
+| Shape | Examples |
+| --- | --- |
+| Class-based views and mixins | SQL-001, SQL-005, ORM-002, ACC-002, ACC-004, TPL-003, NAV-001 |
+| Helpers in other modules | SQL-001, SQL-008, CVE-001, MASS-004, AUTH-007, CMD-001 |
+| Custom managers and querysets | SQL-002, SQL-003 |
+| Signals | SQL-007, NET-001 |
+| Middleware | ACC-007, LOG-001, CONF-003, CONF-006 |
+| Loops and comprehensions | SQL-001, SQL-006, SQL-009, ORM-001, MASS-004, HTML-001, TPL-002 |
+| Decorators | ORM-003, ACC-005, CONF-003 |
+| Value stored first, used later | SQL-007, HTML-001, TPL-003, DATA-001 |
+| Framework option with no effect | ACC-004, ACC-008, MASS-002 |
+
+## Decisions for the owner
+
+The specifications use the first option until the owner says otherwise.
+
+1. **Default Django release.** 5.2.5, which is affected by CVE-2025-57833 and by 42 other CVEs in PyPI's data, with 5.2.20 as second lane; or the opposite.
+2. **Database.** Real Postgres with temporary files and no Node; or PGlite, purely in memory, with Node and one shared connection.
+3. **Old package pins.** Remove them; or keep them in a file that only audits read.
+4. **Licence.** The repository has no licence file. Clarify with the original project before copying code elsewhere.
+
+## Done when
+
+- `python scripts/run_local.py serve` starts the lab without Docker, and stopping it leaves nothing behind.
+- All 75 examples have proofs that pass on both Django lanes.
+- The answer key check and the export run in CI, and the export names no flaw.
