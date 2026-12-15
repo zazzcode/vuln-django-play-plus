@@ -58,6 +58,7 @@ Rejected: PGlite, because it adds Node and one shared connection to a Python app
 | `.travis.yml` and other CI files that call it | Modified | same |
 | `polls/templates/polls/index.html` | Modified | the `sqlite_master` link gets a query that works on both databases |
 | `README.md`, `CLAUDE.md`, `AGENTS.md` | Modified | commands |
+| `docs/user-guide.md` | New | starting, resetting, testing and cleaning up the lab |
 | `tests/__init__.py`, `tests/test_run_local.py` | New | discover launcher tests with the Django test runner |
 
 `vuln_django/settings.py` stays as it is. Out of scope: a permanent database, MySQL, new models.
@@ -105,9 +106,9 @@ Keep any fallback socket directory for long paths private to the run and remove 
 Use real launcher subprocesses in `tests/test_run_local.py`. Allow up to 60 seconds for each startup and bound shutdown waits. Collect output on failure and clean up even on failed assertions.
 
 - For AC1, request the five sample polls on a free loopback port. Follow the rendered database link on both backends using a portable read of sample data. Keep the original route and view unchanged.
-- For AC2, send Ctrl-C to an isolated foreground process group and send `SIGTERM` to the launcher in a separate run. Check the app, database processes and run directory are gone. Verify the supplied parent and an unrelated file survive. Check SQLite cleanup and a failed command as well.
+- For AC2, send Ctrl-C to an isolated foreground process group and send `SIGTERM` to the launcher in a separate run. Check the app, database processes and run directory are gone. Verify the supplied parent and an unrelated file survive. Use a separate temporary parent to check that the package leaves no shared lock behind. Check SQLite cleanup and a failed command as well.
 - For AC3 and AC4, cast a normal vote, observe the changed count and compare it with a fresh run and a simultaneous second instance. A pair of successful HTTP responses alone cannot establish isolation.
-- For AC5, run both commands on both Django lanes. Discover the tests through `tests/__init__.py`. Limit any nested test command to a specific non-launcher test to avoid recursion. Check forwarded arguments, inherited database settings and the seeded `manage` command.
+- For AC5, run both commands on both Django lanes. Discover the tests through `tests/__init__.py`. Limit any nested test command to a specific non-launcher test to avoid recursion. Check forwarded arguments, inherited database settings and the seeded `manage` command. Both `manage runserver` and `manage testserver` must fail before migration.
 - Measure startup time, group interruption and the package’s behavior as root in an isolated Python 3.13 container. Report observations by platform. Document where to find leftover directories after an uncatchable `SIGKILL`.
 
 ## Order of work
@@ -133,3 +134,26 @@ Use real launcher subprocesses in `tests/test_run_local.py`. Allow up to 60 seco
 **Summary.** Define per-run storage, non-root Postgres startup, argument forwarding, seeding and shutdown. Include the test package and usage documents. Keep Docker and CI integration in step 2.
 
 **Verification impact.** Exercise AC1–5 against live processes in step 1, including interruption, data isolation and the portable link. Check AC6 and the CI matrix in step 2.
+
+### 2026-12-15 15:39 EST — Verify private locks and the server entry point
+
+**Source.** [Independent review of step 1](https://github.com/zazzcode/vuln-django-play-plus/pull/4#issuecomment-7749075984).
+
+**Changed section.** [Test strategy](#test-strategy).
+
+**Rationale and summary.** The database package selects a shared lock at import time.
+Django has two management commands that can start a web server. Check both isolation
+requirements in the launcher tests.
+
+**Verification impact.** Confirm the temporary parent stays empty and both server
+commands direct callers to `serve` before database setup. Repeat AC1–5.
+
+### 2026-12-15 15:40 EST — Explain the lab to users
+
+**Source.** Owner request for user documentation, upstream credit and CI guidance.
+
+**Changed section.** [Scope](#scope).
+
+**Summary and verification.** Credit the upstream project and distinguish current functionality
+from planned examples in the README. Document temporary storage, reset and a CI smoke check in
+the user guide. Check the links and run the documented smoke check locally.

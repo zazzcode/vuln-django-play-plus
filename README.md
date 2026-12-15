@@ -1,19 +1,26 @@
-# Vulnerable Polls
+# Vulnerable Polls Plus
 
+This local training lab starts with [kaakaww/vuln_django_play](https://github.com/kaakaww/vuln_django_play).
+Credit goes to the original project's contributors for the deliberately vulnerable
+polls app, based on the [Django polls tutorial](https://docs.djangoproject.com/en/3.0/intro/tutorial01/).
 
-Polls is a simple Django app to conduct Web-based polls. For each
-question, visitors can choose between a fixed number of answers.
+We're extending that starting point to compare how well security tools detect
+vulnerabilities in application code and widely publicized CVEs in libraries and
+frameworks. The lab includes the original polls, a resettable PostgreSQL database,
+two Django versions and a separate dependency inventory. More application examples,
+comparison cases and a machine-readable answer key are planned. The planned Django
+CVE-2025-57833 demonstration will compare the same feature on both versions.
 
-Based on the [Django Polls tutorial](https://docs.djangoproject.com/en/3.0/intro/tutorial01/), contains a few XSS/SQLi issues and
-turns off the built in protections to prevent that.
+**Run only on 127.0.0.1 with synthetic data.** Never publish this app.
 
-# Build and run
+[User guide](docs/user-guide.md) · [Reset the lab](docs/user-guide.md#reset-the-lab) · [Run end-to-end tests in CI](docs/user-guide.md#run-end-to-end-tests-in-ci)
 
 ## Local setup
 
-Use Python 3.13 and an ordinary user account. Keep the lab on 127.0.0.1 and
-use synthetic data only. The Python packages include PostgreSQL 16. You can
-run the lab without Docker, Node or a system database installation.
+**PostgreSQL 16 is the default for the launcher**, including `serve` and `test`.
+No environment variable is needed. Use Python 3.13 and an ordinary user account.
+The `pixeltable-pgserver` package supplies the database and stores temporary
+files on disk. No Docker, Node or system database installation is required.
 
 From the repository root, create the Django 5.2.5 environment and start the app.
 
@@ -30,44 +37,11 @@ launcher stops the app and database and deletes the temporary data. The next
 start resets all votes. The development server serves local static files with
 debug off. Restart it to pick up code changes.
 
-### Run another instance or a single command
-
-```bash
-python scripts/run_local.py serve --port 8021
-python scripts/run_local.py --sqlite serve
-python scripts/run_local.py serve --gunicorn
-python scripts/run_local.py manage showmigrations polls
-python scripts/run_local.py test
-python scripts/run_local.py --sqlite test
-python scripts/run_local.py test polls.tests.RouteSmokeTests
-```
-
-Run one command at a time or choose different ports for simultaneous servers.
-The default command is `serve` on port 8020. On macOS and Linux, `--gunicorn`
-runs the app with Gunicorn. Use the development server for static assets.
-Each `manage` command gets its own migrated, seeded database. The `test`
-command forwards its arguments to Django's test runner. The integration tests
-exercise both backends even when the outer suite runs on SQLite.
-
-Place global options before the command. `--sqlite` uses a temporary SQLite
-file. To keep a SQLite database between runs, use `python manage.py migrate`,
-`python manage.py seed_polls` and `python manage.py runserver 127.0.0.1:8020 --insecure`
-directly with no database environment overrides. This keeps `db.sqlite3` in
-the checkout. Use `--insecure` only for localhost development.
-
-### Storage and cleanup
-
-Use `--data-root DIR` to put each run in its own directory under an existing
-parent. For Postgres, choose a simple path with letters, digits, slashes,
-periods, underscores or hyphens. Run Postgres without sudo. The launcher
-refuses root because the bundled package can change parent directory permissions.
-
-After a power loss or `SIGKILL`, look for `polls-lab-*` under that parent
-or the system temporary directory. Find the default parent with
-`python -c "import tempfile; print(tempfile.gettempdir())"`. A long path
-may also leave a `polls-socket-*` directory under `/tmp` on macOS or Linux. Check that the app
-and its Postgres process have stopped before removing any leftover directory.
-Keep files from other runs intact.
+To run the suite on Postgres, use `python scripts/run_local.py test`.
+Add `--sqlite` before the command to opt into SQLite. Direct `manage.py`
+commands default to SQLite and read the existing `SQL_*` environment settings.
+The [database selection guide](docs/user-guide.md#choose-the-database) shows
+how to verify the active backend.
 
 ### Compare Django versions
 
@@ -110,6 +84,7 @@ docker-compose build
 ```
 
 ### Microservice vuln_django
+
 The `docker-micro.yml` Docker Compose configuration builds a microservice version of vuln_django, with separate containers running an Nginx front-end, and PostgreSQL database.
 
 Build, run, and run data migrations:
