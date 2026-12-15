@@ -31,11 +31,14 @@ The app runs and its tests pass on Python 3.13 with Django 5.2, in two lanes: an
 | `polls/tests.py` | Modified | `assertQuerysetEqual` was removed in Django 5.1: use `assertQuerySetEqual`, with `transform=repr` where strings are compared |
 | `polls/management/commands/seed_polls.py` and package initializers | New | create five fixed polls until specification 003 |
 | `setup.py` | Modified | `long_description=README.md` is an attribute error; use `README`. Update the classifiers |
+| `.gitignore`, `.dockerignore` | Modified | exclude the comparison environment from Git and local tooling and inventory files from the Docker build context |
+| `start-server.sh` | Modified | connect the all-in-one proxy and app over container loopback |
 | `Dockerfile`, `BASE.gitlab-ci.yml` | Modified | use Python 3.13 and drop obsolete build and test dependencies |
 | `docker-compose.yml`, `docker-micro.yml` | Modified | publish host ports only on 127.0.0.1 |
 | `scripts/build-and-run.sh`, `.travis.yml`, `REMOTE.gitlab-ci.yml` | Modified | replace the retired seed command wherever it runs |
 | `.github/workflows/tests.yml` | New | run AC1 in both lanes |
 | `static/admin/` | Regenerated | `collectstatic` output of the new admin, in a commit of its own |
+| [004](004-answer-key.md), [answer material](../standards/answer-material.md) | Modified | track the preserved pins, source lines and smoke test exclusion until the key exists |
 | `README.md`, `CLAUDE.md`, `AGENTS.md` | Modified | setup with a virtual environment, two lanes, no MySQL or Postgres installation |
 
 Common requirements: `gunicorn`, `psycopg[binary]` 3.x, `django-request-logging==0.7.5`, `Faker`, `coverage`, `flake8`. Remove `mysqlclient`, `psycopg2`, `pytz`, `martor`, `chardet`, `entrypoints`, `django-seed` and packages that only came with them. `django-seed` had its last release in 2021 and gives random data; specification 003 replaces it. Until then the pull request adds the small command `python manage.py seed_polls`, which creates five fixed polls.
@@ -102,3 +105,11 @@ The lead coordinates work in one checkout and keeps the plan and run log current
 **Summary.** Keep the original requirements in `sca/requirements.txt` for inspection only.
 
 **Verification impact.** Compare the inventory with the original file and check that installation paths stay separate.
+
+### 2026-12-15 15:24 EST — Record build and inventory details
+
+**Source and scope.** During implementation, the comparison environment, local build context,
+internal proxy connection and interim inventory needed entries in [scope](#scope).
+
+**Verification impact.** Check Compose port mappings, the all-in-one response and the paths
+in the inventory alongside the existing acceptance checks.

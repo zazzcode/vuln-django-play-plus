@@ -26,7 +26,7 @@ jobs:
         - docker-compose --file docker-micro.yml up --detach
         - scripts/migrations.sh
         - ${EXEC_CMD} python manage.py createsuperuser --no-input
-        - ${EXEC_CMD} python manage.py seed polls --number=5
+        - ${EXEC_CMD} python manage.py seed_polls
         - ${EXEC_CMD} python manage.py test
       after_success:
         - docker-compose --file docker-micro.yml --file docker-micro-scan.yml up --abort-on-container-exit
