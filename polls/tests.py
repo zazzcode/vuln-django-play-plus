@@ -163,3 +163,30 @@ class QuestionResultsViewTests(TestCase):
         url = reverse('polls:results', args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.questions_text)
+
+
+class RouteSmokeTests(TestCase):
+    def test_existing_routes(self):
+        published = datetime.datetime(2020, 1, 1, tzinfo=datetime.timezone.utc)
+        question = Question.objects.create(
+            questions_text='Which season do you prefer?',
+            pub_date=published,
+        )
+        choice = question.choice_set.create(choice_text='Spring')
+        question_args = (question.pk,)
+        cases = (
+            ('GET', 'index', (), {}, 302),
+            ('GET', 'admin:index', (), {}, 302),
+            ('GET', 'polls:index', (), {}, 200),
+            ('GET', 'polls:detail', question_args, {}, 200),
+            ('GET', 'polls:results', question_args, {}, 200),
+            ('POST', 'polls:vote', question_args, {'choice': choice.pk}, 302),
+            ('GET', 'polls:sqlinject', (), {'sql': 'SELECT 1'}, 200),
+            ('POST', 'polls:search', (), {'search_string': 'Spring'}, 200),
+            ('GET', 'polls:inject', ('Spring',), {}, 200),
+        )
+        for method, name, args, data, status in cases:
+            with self.subTest(method=method, route=name):
+                request = getattr(self.client, method.lower())
+                response = request(reverse(name, args=args), data)
+                self.assertEqual(response.status_code, status)
