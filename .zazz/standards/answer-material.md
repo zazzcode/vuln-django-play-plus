@@ -11,9 +11,10 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `.zazz/` | Specifications, the plan, these standards and the local handoff name every weakness |
 | `AGENTS.md` | Its lab rules describe how the weaknesses are built |
 | `CLAUDE.md`, `README.md` | Explain the lab and the dependency comparison |
-| `docs/` | Any page that describes a weakness, such as the scanning guide of specification 004 |
+| `docs/` | Includes `docs/user-guide.md` with lab and test context and the planned scanning guide of specification 004 |
 | `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
 | `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
+| `tests/test_run_local.py` | Follows the original database link and checks its result on both backends |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 
 Keep `sca/requirements.txt` available for dependency scans. It contains the original pins without expected findings.

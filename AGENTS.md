@@ -9,7 +9,7 @@ A Django polls app with intended security flaws, used to test security scanners.
 - Rules for flaws, safe twins and names: [lab-examples.md](.zazz/standards/lab-examples.md). Read it before changing application code.
 - Standards: [index](.zazz/standards/index.yaml). Load only the entries that match the task; [vulnerable-lab.md](.zazz/standards/vulnerable-lab.md) always applies.
 - Run logs, notes and scratch files: `.zazz/ephemeral/`, ignored by git. The current handoff is `.zazz/ephemeral/HANDOFF.md`.
-- Commands and app overview: [README.md](README.md) and [CLAUDE.md](CLAUDE.md). `scripts/run_local.py` and `scripts/answer_key.py` exist only after specifications 002 and 004.
+- Commands and app overview: [README.md](README.md) and [CLAUDE.md](CLAUDE.md). Use `scripts/run_local.py` for a temporary database. Specification 004 adds `scripts/answer_key.py`.
 - Skills: `.agents/skills/`. Load only the skill that matches the task.
 
 The way of working is a small part of the [Zazz methodology](https://github.com/zazzcode/zazz-skills): a specification is the contract, tests prove its acceptance criteria, and people review and merge.
@@ -35,16 +35,15 @@ Keep `sca/requirements.txt` for inventory scans only.
 
 ```bash
 python -m pip install -r requirements.txt  # requirements-fixed.txt for comparison
-python manage.py migrate
-python manage.py seed_polls
-python manage.py test
+python scripts/run_local.py test
+python scripts/run_local.py --sqlite test
+python scripts/run_local.py manage check
 flake8 <changed files>
-python manage.py runserver 127.0.0.1:8020 --insecure
+python scripts/run_local.py serve
 ```
 
-Use `--insecure` only for localhost development to serve static files with `DEBUG` off.
-
-Specifications 002 to 004 change these commands. Use the ones the merged specifications name.
+Run the launcher as an ordinary user. It binds to 127.0.0.1 and removes its temporary
+database on exit. Use `serve --port 8021` for a second independent instance.
 The all-in-one Docker image remains available with `docker-compose up --build`.
 
 ## Rules

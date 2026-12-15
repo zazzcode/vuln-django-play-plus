@@ -1,45 +1,59 @@
-# Vulnerable Polls
+# Vulnerable Polls Plus
 
+This local training lab starts with [kaakaww/vuln_django_play](https://github.com/kaakaww/vuln_django_play).
+Credit goes to the original project's contributors for the deliberately vulnerable
+polls app, based on the [Django polls tutorial](https://docs.djangoproject.com/en/3.0/intro/tutorial01/).
 
-Polls is a simple Django app to conduct Web-based polls. For each
-question, visitors can choose between a fixed number of answers.
+We're extending that starting point to compare how well security tools detect
+vulnerabilities in application code and widely publicized CVEs in libraries and
+frameworks. The lab includes the original polls, a resettable PostgreSQL database,
+two Django versions and a separate dependency inventory. More application examples,
+comparison cases and a machine-readable answer key are planned. The planned Django
+CVE-2025-57833 demonstration will compare the same feature on both versions.
 
-Based on the [Django Polls tutorial](https://docs.djangoproject.com/en/3.0/intro/tutorial01/), contains a few XSS/SQLi issues and
-turns off the built in protections to prevent that.
+**Run only on 127.0.0.1 with synthetic data.** Never publish this app.
 
-# Build and run
+[User guide](docs/user-guide.md) · [Reset the lab](docs/user-guide.md#reset-the-lab) · [Run end-to-end tests in CI](docs/user-guide.md#run-end-to-end-tests-in-ci)
 
 ## Local setup
 
-Keep this training app on 127.0.0.1 and use synthetic data only. Python 3.13
-and SQLite are enough for local development. No database server or compiler is
-required. From the repository root, create the default Django 5.2.5 environment.
+**PostgreSQL 16 is the default for the launcher**, including `serve` and `test`.
+No environment variable is needed. Use Python 3.13 and an ordinary user account.
+The `pixeltable-pgserver` package supplies the database and stores temporary
+files on disk. No Docker, Node or system database installation is required.
+
+From the repository root, create the Django 5.2.5 environment and start the app.
 
 ```bash
 python3.13 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python manage.py migrate
-python manage.py seed_polls
-python manage.py test
-python manage.py runserver 127.0.0.1:8020 --insecure
+python scripts/run_local.py serve
 ```
 
-The `--insecure` flag lets Django serve the polls stylesheet and admin assets
-with `DEBUG` off. Use it only for local development on 127.0.0.1.
+Open [the polls](http://127.0.0.1:8020/polls/). Each start creates a private
+database, applies migrations and loads five polls. Stop with Ctrl-C. The
+launcher stops the app and database and deletes the temporary data. The next
+start resets all votes. The development server serves local static files with
+debug off. Restart it to pick up code changes.
 
-Open [the polls](http://127.0.0.1:8020/polls/). Stop the server with Ctrl-C.
-Running `seed_polls` again keeps the same five sample polls.
-For local admin access, run `python manage.py createsuperuser` with synthetic details.
+To run the suite on Postgres, use `python scripts/run_local.py test`.
+Add `--sqlite` before the command to opt into SQLite. Direct `manage.py`
+commands default to SQLite and read the existing `SQL_*` environment settings.
+The [database selection guide](docs/user-guide.md#choose-the-database) shows
+how to verify the active backend.
 
-To compare Django 5.2.20, use a separate environment with the same common packages.
+### Compare Django versions
+
+For Django 5.2.20 use a separate environment with the same common packages.
 
 ```bash
 deactivate
 python3.13 -m venv .venv-fixed
 . .venv-fixed/bin/activate
 python -m pip install -r requirements-fixed.txt
-python manage.py test
+python scripts/run_local.py test
+python scripts/run_local.py --sqlite test
 ```
 
 ### Software composition analysis
@@ -70,6 +84,7 @@ docker-compose build
 ```
 
 ### Microservice vuln_django
+
 The `docker-micro.yml` Docker Compose configuration builds a microservice version of vuln_django, with separate containers running an Nginx front-end, and PostgreSQL database.
 
 Build, run, and run data migrations:
