@@ -1,0 +1,12 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ survey.title }}{% endblock %}
+{% block workspace_content %}
+<p><a href="{% url 'workspaces:detail' survey.workspace.slug %}">{{ survey.workspace.name }}</a></p>
+<h1>{{ survey.title }}</h1>
+{% if survey.is_draft %}<p>Draft</p>{% endif %}
+{% if survey.details %}<p class="preserve-lines">{{ survey.details }}</p>{% endif %}
+<ul>
+  <li><a href="{% url 'workspaces:results' survey.workspace.slug survey.pk %}">Results</a></li>
+  <li><a href="{% url 'discussion:comments' survey.pk %}">Comments</a></li>
+</ul>
+{% endblock %}

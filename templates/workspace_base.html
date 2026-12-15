@@ -1,0 +1,63 @@
+{% extends "public/base.html" %}
+{% block title %}{% block page_title %}Workspaces{% endblock %}{% endblock %}
+{% block content %}
+<style>
+  .workspace-shell {
+    max-width: 52rem;
+    margin: 1.5rem auto;
+    background: #fff;
+    color: #192534;
+    border: 1px solid #c9d2df;
+    border-radius: .75rem;
+    overflow-wrap: anywhere;
+  }
+  .workspace-shell a { color: #175498; }
+  .workspace-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: .75rem 1.25rem;
+    background: #f3f6fb;
+    border-bottom: 1px solid #c9d2df;
+    border-radius: .75rem .75rem 0 0;
+  }
+  .workspace-nav form, .workspace-nav p { margin: 0; }
+  .workspace-main { padding: clamp(1rem, 4vw, 2rem); }
+  .workspace-main h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); }
+  .workspace-main ul { padding-left: 1.25rem; }
+  .workspace-main li { margin-block: .5rem; }
+  .workspace-main table { width: 100%; border-collapse: collapse; }
+  .workspace-main th, .workspace-main td {
+    text-align: left;
+    padding: .5rem;
+    border-bottom: 1px solid #c9d2df;
+  }
+  .workspace-main .preserve-lines { white-space: pre-wrap; }
+  .workspace-login label { display: block; font-weight: 600; }
+  .workspace-login input:not([type=hidden]) {
+    display: block;
+    width: min(100%, 24rem);
+    padding: .4rem;
+    border: 1px solid #64748b;
+    border-radius: .25rem;
+  }
+</style>
+<div class="workspace-shell">
+  <nav class="workspace-nav" aria-label="Workspace and account">
+    <a href="{% url 'workspaces:list' %}">Workspaces</a>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-primary btn-sm" type="submit">Sign out</button>
+      </form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Sign in</a>
+    {% endif %}
+  </nav>
+  <main class="workspace-main">
+    {% block workspace_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
