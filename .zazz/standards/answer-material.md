@@ -1,0 +1,22 @@
+# Answer material
+
+The owner plans a copy of this repository for scans and repairs, in which the answers must not
+appear. That copy gets its own `AGENTS.md` and standards. This page lists, by path, what reveals
+answers here and must stay out of it. The rules behind it are in [vulnerable-lab.md](vulnerable-lab.md).
+
+| Path | Why it reveals answers |
+| --- | --- |
+| `tests/catalog.json`, `tests/expected-scanner-findings.json` | The answer key and its generated file (specification [004](../specifications/004-answer-key.md)) |
+| `scripts/answer_key.py` | Reads and checks the key |
+| `.zazz/` | Specifications, the plan, these standards and the local handoff name every weakness |
+| `AGENTS.md` | Its lab rules describe how the weaknesses are built |
+| `CLAUDE.md`, `README.md` | Their text from the original project describes some weaknesses |
+| `docs/` | Any page that describes a weakness, such as the scanning guide of specification 004 |
+| `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
+| `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
+
+The Git history contains the same answers, in earlier versions of these files and in commit and pull
+request text. A copy therefore starts with a new history; it is never a fork or a clone of this one.
+
+Each specification that adds a file of this kind also adds its path to this table in the same pull
+request.

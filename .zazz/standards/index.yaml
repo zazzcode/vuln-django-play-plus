@@ -1,0 +1,101 @@
+# .zazz/standards/index.yaml
+# Index of the standards of this lab. Agents read it to decide which standards to load
+# before a task; load only the entries whose paths or activities match.
+#
+# Fields:
+#   file        - document in this directory
+#   applies_to  - paths: repository-relative prefixes; activities: tasks that match regardless of path
+#   purpose     - what the standard decides
+#
+# vulnerable-lab.md applies to every change and comes first.
+standards:
+  - file: vulnerable-lab.md
+    applies_to:
+      paths:
+        - ./
+      activities:
+        - any change, review, test or fix in this repository
+    purpose: >-
+      The app is vulnerable on purpose: what a planned weakness, a safe twin and an unplanned weakness are,
+      the invariants (never repair, key moves with code, no hints in source, localhost and synthetic data),
+      how to read failing proofs, what a review reports and what it never reports, and how review findings
+      are fixed.
+
+  - file: lab-examples.md
+    applies_to:
+      paths:
+        - polls/
+        - vuln_django/
+        - templates/
+        - tests/
+      activities:
+        - adding or changing an example, its variant, its safe twin or its proof
+        - writing a specification that adds examples
+    purpose: >-
+      The parts of one example, code rules for neutral and realistic code, safety rules for proofs, the
+      do-not-repair rule and the ID scheme.
+
+  - file: answer-material.md
+    applies_to:
+      paths:
+        - tests/
+        - scripts/
+        - docs/
+        - .zazz/
+      activities:
+        - adding a file that names or proves a weakness
+        - preparing a copy of the repository without answers
+    purpose: >-
+      Lists by path what reveals answers and must stay out of a copy for scans, and why such a copy starts
+      with a new Git history.
+
+  - file: python-django.md
+    applies_to:
+      paths:
+        - polls/
+        - vuln_django/
+        - templates/
+        - manage.py
+        - scripts/
+      activities:
+        - writing or changing Python or Django code
+    purpose: >-
+      PEP 8 with flake8 defaults, quotes and imports as the app writes them, Django app and URL layout,
+      templates, settings from the environment, migrations, version pins.
+
+  - file: testing.md
+    applies_to:
+      paths:
+        - polls/tests.py
+        - tests/
+      activities:
+        - writing or changing tests
+        - verifying an acceptance criterion
+    purpose: >-
+      Django's test runner and commands, proofs for weaknesses and safe twins, test value, and the evidence
+      a pull request carries.
+
+  - file: pr-process.md
+    applies_to:
+      paths:
+        - .github/
+      activities:
+        - committing, pushing, opening or updating a pull request
+        - reviewing a pull request or resolving its findings
+    purpose: >-
+      Fork rule for gh, branches from main, commit labels, drafts only, the owner merges, no force-push,
+      one independent review per pull request with findings and fixes posted on it.
+
+  - file: documentation.md
+    applies_to:
+      paths:
+        - AGENTS.md
+        - CLAUDE.md
+        - README.md
+        - .zazz/
+        - .agents/
+      activities:
+        - writing or changing documents, specifications, standards or skills
+    purpose: >-
+      Which document owns what, how to write, rules for a public repository, the specification format,
+      and the link check.
