@@ -44,6 +44,7 @@ admin="$base/admin/login/?next=/admin/"
 token=$(sed -n 's/.*name="csrfmiddlewaretoken" value="\([^"]*\)".*/\1/p' "$tmp/login.html")
 [[ -n "$token" ]]
 "${request[@]}" -b "$tmp/cookies" -c "$tmp/cookies" -e "$admin" \
+    -H "Origin: $base" \
     --data-urlencode "csrfmiddlewaretoken=$token" \
     --data-urlencode 'username=admin' --data-urlencode 'password=adminpassword' \
     --data-urlencode 'next=/admin/' "$admin" >"$tmp/login-result.html"

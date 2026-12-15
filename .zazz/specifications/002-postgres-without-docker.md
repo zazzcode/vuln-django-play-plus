@@ -122,7 +122,7 @@ Use real launcher subprocesses in `tests/test_run_local.py`. Allow up to 60 seco
 - For AC2, send Ctrl-C to an isolated foreground process group and send `SIGTERM` to the launcher in a separate run. Check the app, database processes and run directory are gone. Verify the supplied parent and an unrelated file survive. Use a separate temporary parent to check that the package leaves no shared lock behind. Check SQLite cleanup and a failed command as well.
 - For AC3 and AC4, cast a normal vote, observe the changed count and compare it with a fresh run and a simultaneous second instance. A pair of successful HTTP responses alone cannot establish isolation.
 - For AC5, run both commands on both Django lanes. Discover the tests through `tests/__init__.py`. Limit any nested test command to a specific non-launcher test to avoid recursion. Check forwarded arguments, inherited database settings and the seeded `manage` command. Both `manage runserver` and `manage testserver` must fail before migration.
-- For AC6, inspect `docker compose -f docker-micro.yml config --services`, then build and start both containers. Check the seeded polls and a static asset through nginx at `http://127.0.0.1:8020`. Verify synthetic admin access, published ports, process users and clean shutdown. Record the Linux smoke job and both platforms’ test results.
+- For AC6, inspect `docker compose -f docker-micro.yml config --services`, then build and start both containers. Check the seeded polls and a static asset through nginx at `http://127.0.0.1:8020`. Post the synthetic admin sign-in with the browser Origin including port 8020 and verify authenticated access. Check published ports, process users and clean shutdown. Record the Linux smoke job and both platforms’ test results.
 - Measure startup time, group interruption and the package’s behavior as root in an isolated Python 3.13 container. Report observations by platform. Document where to find leftover directories after an uncatchable `SIGKILL`.
 
 ## Order of work
@@ -183,3 +183,13 @@ the user guide. Check the links and run the documented smoke check locally.
 **Summary.** Base step 2 on the reviewed first draft. Share the proxy network namespace, retain the original container identity and run the launcher as an ordinary user.
 
 **Verification impact.** Exercise both backends across the platform and Django matrix. Verify the two-service stack through nginx on Linux.
+
+### 2026-12-15 15:50 EST — Exercise browser sign-in through nginx
+
+**Source.** [Step 2 independent review](https://github.com/zazzcode/vuln-django-play-plus/pull/5#issuecomment-7749378341).
+
+**Changed section.** [Test strategy](#test-strategy).
+
+**Rationale and verification.** The first check sent a Referer only. Include the browser
+Origin and preserve the original Host with its port at the proxy. Verify that Django
+accepts the synthetic login and serves the authenticated admin page.
