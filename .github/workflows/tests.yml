@@ -26,11 +26,20 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python scripts/answer_key.py --check
-      - run: >-
-          python -c "import subprocess, sys, tempfile;
-          d = tempfile.mkdtemp(prefix='scan-export-');
-          subprocess.run([sys.executable, 'scripts/export_scan_source.py', d], check=True);
-          subprocess.run([sys.executable, 'manage.py', 'check'], cwd=d, check=True)"
+      - run: |
+          python - <<'PY'
+          import subprocess, sys, tempfile
+          with tempfile.TemporaryDirectory(prefix='scan-export-') as d:
+              subprocess.run(
+                  [sys.executable, 'scripts/export_scan_source.py', d],
+                  check=True,
+              )
+              subprocess.run(
+                  [sys.executable, 'manage.py', 'check'],
+                  cwd=d,
+                  check=True,
+              )
+          PY
       - run: python scripts/run_local.py test
       - run: python scripts/run_local.py --sqlite test
       - run: >-

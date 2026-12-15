@@ -48,11 +48,16 @@ WORD_RE = re.compile(
     '|'.join(re.escape(word) for word in FORBIDDEN_WORDS),
     re.IGNORECASE,
 )
-ADVISORY_RE = re.compile(r'\b(?:CWE|CVE)-\d+', re.IGNORECASE)
+ADVISORY_RE = re.compile(r'(?<![A-Za-z0-9])(?:CWE|CVE)-\d+', re.IGNORECASE)
 EXAMPLE_ID_RE = re.compile(
-    r'\b(?:' + '|'.join(EXAMPLE_ID_GROUPS) + r')-\d{3}\b',
+    r'(?<![A-Za-z0-9])(?:' + '|'.join(EXAMPLE_ID_GROUPS)
+    + r')-\d{3}(?![A-Za-z0-9])',
+    re.IGNORECASE,
 )
-TODO_FIX_RE = re.compile(r'\bTODO\s+fix\b', re.IGNORECASE)
+TODO_FIX_RE = re.compile(r'\bTODO[:\s-]+fix\b', re.IGNORECASE)
+ALLOWLIST_RE = re.compile(
+    r'\b(?:' + '|'.join(re.escape(token) for token in ALLOWLIST) + r')\b',
+)
 COMMENT_PAYLOAD_RE = re.compile(r'(?:#|<!--|//).*?\bpayload\b', re.IGNORECASE)
 
 UPSTREAM_DIRS = {'polls', 'vuln_django', 'static', 'scripts', 'sca'}
@@ -67,19 +72,20 @@ def iter_new_app_files(export_root):
         if entry.name in UPSTREAM_DIRS:
             continue
         if entry.name == 'templates':
-            for sub in sorted(entry.iterdir()):
-                if sub.is_dir() and sub.name != 'admin':
-                    yield from sorted(p for p in sub.rglob('*') if p.is_file())
+            for child in sorted(entry.iterdir()):
+                if child.is_file():
+                    yield child
+                elif child.is_dir() and child.name != 'admin':
+                    yield from sorted(
+                        p for p in child.rglob('*') if p.is_file()
+                    )
             continue
         if (entry / '__init__.py').is_file() or (entry / 'apps.py').is_file():
             yield from sorted(p for p in entry.rglob('*') if p.is_file())
 
 
 def strip_allowlisted(text):
-    cleaned = text
-    for token in ALLOWLIST:
-        cleaned = cleaned.replace(token, '')
-    return cleaned
+    return ALLOWLIST_RE.sub('', text)
 
 
 def find_wording_violations(export_root):
@@ -187,8 +193,13 @@ class ExportAndWordingTests(SimpleTestCase):
                 '# insecure query\n',
                 '# CWE-89 example\n',
                 '# SQL-001\n',
+                '# sql-001\n',
+                'view_SQL-001 = 1\n',
+                'fix_CWE-89 = 1\n',
                 '# TODO fix later\n',
+                '# TODO: fix later\n',
                 '# craft payload here\n',
+                'def my_unsafe_load_helper(): pass\n',
             ):
                 with self.subTest(sample=sample.strip()):
                     planted.write_text(sample, encoding='utf-8')
@@ -200,3 +211,15 @@ class ExportAndWordingTests(SimpleTestCase):
                 encoding='utf-8',
             )
             self.assertEqual(find_wording_violations(target), [])
+
+            top_template = target / 'templates' / 'shared_note.html'
+            top_template.write_text(
+                '<!-- insecure marker -->\n', encoding='utf-8',
+            )
+            self.assertTrue(find_wording_violations(target))
+            top_template.unlink()
+
+            bad_name = target / 'accounts' / 'sql-001_helper.py'
+            bad_name.write_text('x = 1\n', encoding='utf-8')
+            self.assertTrue(find_wording_violations(target))
+            bad_name.unlink()
