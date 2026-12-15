@@ -1,4 +1,5 @@
 import os
+import re
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -86,6 +87,12 @@ class WorkspacePagesTests(TestCase):
                     self.assertEqual(self.client.get(path).status_code, 404)
 
     def test_rendered_results_and_comments_omit_private_data(self):
+        self.north.option_set.filter(position=1).update(
+            text='Garden beds', votes=417,
+        )
+        self.south_draft.option_set.filter(position=1).update(
+            text='Maple trees', votes=832,
+        )
         Survey.objects.filter(pk=self.north.pk).update(
             passcode='private-passcode',
         )
@@ -107,8 +114,12 @@ class WorkspacePagesTests(TestCase):
         self.assertContains(detail, self.north.title)
         response = self.client.get(results_url)
         for option in self.north.option_set.all():
-            self.assertContains(response, option.text)
-            self.assertContains(response, f'>{option.votes}<')
+            self.assertContains(
+                response, f'<tr><th scope="row">{option.text}</th>'
+                f'<td>{option.votes}</td></tr>', html=True,
+            )
+        self.assertNotContains(response, 'Maple trees')
+        self.assertNotContains(response, '>832<')
         comments = self.client.get(comments_url)
         self.assertContains(comments, escape(marker))
         self.assertNotContains(comments, marker)
@@ -130,8 +141,16 @@ class WorkspacePagesTests(TestCase):
         next_url = '/workspaces/south/'
         self.assertEqual(client.post(login, credentials).status_code, 403)
         for target in ('', next_url, 'https://example.invalid/'):
-            self.assertEqual(client.get(login, {'next': target}).status_code,
-                             200)
+            page = client.get(login, {'next': target})
+            self.assertEqual(page.status_code, 200)
+            if target == next_url:
+                field = re.search(
+                    r'<input type="hidden" name="next" value="([^"]*)"',
+                    page.content.decode(),
+                )
+                self.assertIsNotNone(field)
+                self.assertEqual(field[1], next_url)
+                target = field[1]
             token = client.cookies['csrftoken'].value
             self.assertRedirects(
                 client.post(login, {**credentials, 'next': target,
@@ -146,6 +165,17 @@ class WorkspacePagesTests(TestCase):
                 logout, {'csrfmiddlewaretoken': token},
             ), login)
             self.assertRedirects(client.get(index), f'{login}?next={index}')
+
+    def test_logout_always_returns_to_login(self):
+        logout = '/accounts/logout/'
+        login = '/accounts/login/'
+        for url, data in ((logout + '?next=/polls/', {}),
+                          (logout, {'next': '/polls/'})):
+            with self.subTest(url=url):
+                self.client.force_login(self.users['ben'])
+                self.assertRedirects(self.client.post(url, data), login)
+                self.assertRedirects(self.client.get('/workspaces/'),
+                                     f'{login}?next=/workspaces/')
 
     def test_api_root_uses_session_authentication(self):
         response = self.client.get('/api/')

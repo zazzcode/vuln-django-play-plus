@@ -36,7 +36,7 @@ Each specification defines its own split into draft pull requests. Once the pare
 | --- | --- | --- | --- |
 | 1 | [001 Python and Django baseline](../specifications/001-python-django-baseline.md) | 1 | [Merged #3](https://github.com/zazzcode/vuln-django-play-plus/pull/3) |
 | 2 | [002 Postgres without Docker](../specifications/002-postgres-without-docker.md) | 2 | [Launcher #4](https://github.com/zazzcode/vuln-django-play-plus/pull/4) merged. [Containers and CI #5](https://github.com/zazzcode/vuln-django-play-plus/pull/5) reviewed and fixed, awaiting owner merge |
-| 3 | [003 Shared data model and seed data](../specifications/003-shared-data-model.md) | 2 | [Models and demo data #7](https://github.com/zazzcode/vuln-django-play-plus/pull/7) reviewed and fixed. Member pages and API passed local checks and await independent review |
+| 3 | [003 Shared data model and seed data](../specifications/003-shared-data-model.md) | 2 | [Models and demo data #7](https://github.com/zazzcode/vuln-django-play-plus/pull/7) reviewed and fixed. [Member pages and API #8](https://github.com/zazzcode/vuln-django-play-plus/pull/8) reviewed and fixed. Owner merges #5, #7, then #8 |
 | 4 | [004 Answer key](../specifications/004-answer-key.md) | 2 | Not started |
 | 5 | [006 CVE-2025-57833](../specifications/006-cve-2025-57833.md) | 1 | Not started |
 | 6 | [005 SQL and ORM](../specifications/005-sql-and-orm.md) | 3 | Not started |

@@ -58,7 +58,7 @@ The launcher migrates and runs `load_demo --force` for `serve` and `manage` on i
 
 ## Pages and API
 
-Use Django’s login view at `/accounts/login/` and POST logout at `/accounts/logout/`. Set `LOGIN_URL`, send successful logins to the workspace list by default and return signed-out users to login. Use CSRF tokens and autoescape. Extend `public/base.html` through a shared template under `templates/` with workspace and account navigation. Add a workspace link on a home page only if one exists outside `polls/`.
+Use Django’s login view at `/accounts/login/` and POST logout at `/accounts/logout/`. Set `LOGIN_URL`, send successful logins to the workspace list by default and return signed-out users to login even when logout receives a different `next` value. Use CSRF tokens and autoescape. Extend `public/base.html` through a shared template under `templates/` with workspace and account navigation. Add a workspace link on a home page only if one exists outside `polls/`.
 
 | Route | Access |
 | --- | --- |
@@ -90,9 +90,9 @@ Follow [AGENTS.md](../../AGENTS.md) and the [specification workflow](README.md#h
 
 ## Definition of done
 
-- [ ] Both Django lanes pass on both databases and both container setups work.
-- [ ] The README lists demo users, passwords and commands. The guide explains reset and access.
-- [ ] Each draft links its verification evidence and review resolution.
+- [x] Both Django lanes pass on both databases and both container setups work.
+- [x] The README lists demo users, passwords and commands. The guide explains reset and access.
+- [x] Each draft links its verification evidence and review resolution.
 
 ## Implementation and review change log
 
@@ -125,3 +125,13 @@ Follow [AGENTS.md](../../AGENTS.md) and the [specification workflow](README.md#h
 **Rationale and summary.** The four new route groups carry session data. The original routes retain their documented logging behavior.
 
 **Verification impact.** A regression test uses synthetic markers on both new and original routes.
+
+### 2026-12-15 16:46 EST — Verify return destinations and survey results
+
+**Source.** [Independent review of #8](https://github.com/zazzcode/vuln-django-play-plus/pull/8#issuecomment-7750873321).
+
+**Changed sections.** [Pages and API](#pages-and-api).
+
+**Rationale and summary.** Sign-in honors the permitted destination from the rendered form. Sign-out always returns to login.
+
+**Verification impact.** AC2 covers query and form destinations on logout, the hidden field on login and distinct results for different surveys.
