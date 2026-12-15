@@ -39,8 +39,10 @@ python manage.py migrate
 python manage.py seed_polls
 python manage.py test
 flake8 <changed files>
-python manage.py runserver 127.0.0.1:8020
+python manage.py runserver 127.0.0.1:8020 --insecure
 ```
+
+Use `--insecure` only for localhost development to serve static files with `DEBUG` off.
 
 Specifications 002 to 004 change these commands. Use the ones the merged specifications name.
 The all-in-one Docker image remains available with `docker-compose up --build`.

@@ -22,8 +22,11 @@ python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_polls
 python manage.py test
-python manage.py runserver 127.0.0.1:8020
+python manage.py runserver 127.0.0.1:8020 --insecure
 ```
+
+The `--insecure` flag lets Django serve the polls stylesheet and admin assets
+with `DEBUG` off. Use it only for local development on 127.0.0.1.
 
 Open [the polls](http://127.0.0.1:8020/polls/). Stop the server with Ctrl-C.
 Running `seed_polls` again keeps the same five sample polls.

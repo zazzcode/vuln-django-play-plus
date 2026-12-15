@@ -34,7 +34,7 @@ Every step is one or more small draft pull requests; the split is in each specif
 
 | Step | Specification | Pull requests | Status |
 | --- | --- | --- | --- |
-| 1 | [001 Python and Django baseline](../specifications/001-python-django-baseline.md) | 1 | In progress |
+| 1 | [001 Python and Django baseline](../specifications/001-python-django-baseline.md) | 1 | [Draft #3](https://github.com/zazzcode/vuln-django-play-plus/pull/3) reviewed, awaiting owner merge |
 | 2 | [002 Postgres without Docker](../specifications/002-postgres-without-docker.md) | 2 | Not started |
 | 3 | [003 Shared data model and seed data](../specifications/003-shared-data-model.md) | 2 | Not started |
 | 4 | [004 Answer key](../specifications/004-answer-key.md) | 2 | Not started |
