@@ -16,6 +16,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
 | `tests/test_run_local.py` | Follows the original database link and checks its result on both backends |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
+| `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 
 Keep `sca/requirements.txt` available for dependency scans. It contains the original pins without expected findings.
 
