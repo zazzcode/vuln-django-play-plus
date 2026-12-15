@@ -4,7 +4,7 @@
 | --- | --- |
 | Issue | [#1](https://github.com/zazzcode/vuln-django-play-plus/issues/1) |
 | Depends on | [001](001-python-django-baseline.md) |
-| Branch | `postgres-embedded-1`, then `postgres-embedded-2`, each from updated `main` |
+| Branch | `postgres-embedded-1` from `main`, then `postgres-embedded-2` from the reviewed first branch |
 | Review shape | see [Order of work](#order-of-work) |
 | Run log | `.zazz/ephemeral/002-postgres-without-docker-run-log.md`, not committed |
 
@@ -53,7 +53,10 @@ Rejected: PGlite, because it adds Node and one shared connection to a Python app
 | `requirements-common.txt` | Modified | `pixeltable-pgserver==0.7.2` |
 | `docker-micro.yml` | Modified | remove the service `db` and the `SQL_*` values; the app container runs the launcher |
 | `Dockerfile` | Modified | copy `scripts/` and start the launcher in the `micro` stage. Keep the existing [004 inventory](004-answer-key.md#first-rows-the-app-as-it-is) intact while isolating the database process |
-| `scripts/build-and-run.sh` | Modified | no separate migration step |
+| `nginx.conf.micro` | Modified | proxy to the shared loopback interface |
+| `scripts/build-and-run.sh` | Modified | wait for the seeded app without separate setup commands |
+| Micro startup and smoke checks in `scripts/` or `tests/` | As needed | forward signals and verify the running stack |
+| `.github/workflows/tests.yml` | Modified | run the launcher matrix and a Linux Compose smoke test |
 | `scripts/migrations.sh` | Removed | the launcher does this |
 | `.travis.yml` and other CI files that call it | Modified | same |
 | `polls/templates/polls/index.html` | Modified | the `sqlite_master` link gets a query that works on both databases |
@@ -68,7 +71,7 @@ Rejected: PGlite, because it adds Node and one shared connection to a Python app
 Use global options before the command. Omitting the command starts `serve` on port 8020.
 
 ```text
-python scripts/run_local.py [--sqlite] [--data-root DIR] serve [--port PORT] [--gunicorn]
+python scripts/run_local.py [--sqlite] [--data-root DIR] serve [--port PORT] [--gunicorn] [--create-superuser]
 python scripts/run_local.py [--sqlite] [--data-root DIR] test [arguments ...]
 python scripts/run_local.py [--sqlite] [--data-root DIR] manage COMMAND [arguments ...]
 ```
@@ -92,6 +95,16 @@ Keep any fallback socket directory for long paths private to the run and remove 
 - Forward `test` arguments to `manage.py test` without a preliminary migration or seed. Django creates the test database.
 - Wait for each child. Stop on failure and return a failing status. Handle Ctrl-C and `SIGTERM` through the same cleanup path as normal exit, including during startup. Stop and reap any active child and ensure its workers have exited before stopping Postgres. Remove only directories created for this run. Do not rely on the Django reloader or signal unrelated processes.
 
+## Micro containers and CI
+
+Use only `vuln-proxy` and `vuln-django` in `docker-micro.yml`. Publish nginx on `127.0.0.1:8020` only. Give the app `network_mode: service:vuln-proxy` and remove the proxy’s reverse dependency. This lets nginx reach Gunicorn at `127.0.0.1:8010` without exposing a separate app port. Keep the static files available through nginx.
+
+Preserve the micro container’s default root process as recorded in the [original inventory](004-answer-key.md#first-rows-the-app-as-it-is). PID 1 must forward termination and reap children. Run the launcher, Postgres and Gunicorn as an ordinary user. The launcher owns migration, seeding and shutdown. During micro startup, use `--create-superuser` to create the existing synthetic administrator from the Compose values in that same database before serving. Leave ordinary local runs and the all-in-one SQLite image unchanged.
+
+Remove the separate database service, database environment variables and obsolete migration script. Update its callers to wait for a ready application with a timeout. A later management process would use a different database.
+
+Run GitHub Actions on stacked pull requests as well as pull requests to `main`. For each combination of Ubuntu or macOS and the two requirements files, run both launcher test commands from AC5. Keep the baseline dependency, Django, migration and lint checks. Run the Compose smoke test on Linux and always tear down its containers.
+
 ## Acceptance criteria
 
 - **AC1** With no Docker, Node or Postgres on the path, `python scripts/run_local.py serve` answers `/polls/` with the seeded polls. Verified by `tests/test_run_local.py`, which starts it on a free port.
@@ -109,17 +122,18 @@ Use real launcher subprocesses in `tests/test_run_local.py`. Allow up to 60 seco
 - For AC2, send Ctrl-C to an isolated foreground process group and send `SIGTERM` to the launcher in a separate run. Check the app, database processes and run directory are gone. Verify the supplied parent and an unrelated file survive. Use a separate temporary parent to check that the package leaves no shared lock behind. Check SQLite cleanup and a failed command as well.
 - For AC3 and AC4, cast a normal vote, observe the changed count and compare it with a fresh run and a simultaneous second instance. A pair of successful HTTP responses alone cannot establish isolation.
 - For AC5, run both commands on both Django lanes. Discover the tests through `tests/__init__.py`. Limit any nested test command to a specific non-launcher test to avoid recursion. Check forwarded arguments, inherited database settings and the seeded `manage` command. Both `manage runserver` and `manage testserver` must fail before migration.
+- For AC6, inspect `docker compose -f docker-micro.yml config --services`, then build and start both containers. Check the seeded polls and a static asset through nginx at `http://127.0.0.1:8020`. Post the synthetic admin sign-in with the browser Origin including port 8020 and verify authenticated access. Check published ports, process users and clean shutdown. Record the Linux smoke job and both platforms’ test results.
 - Measure startup time, group interruption and the package’s behavior as root in an isolated Python 3.13 container. Report observations by platform. Document where to find leftover directories after an uncatchable `SIGKILL`.
 
 ## Order of work
 
 1. Deliver AC1–5 in one draft pull request. Write launcher tests first, then implement the launcher, common dependency, portable example link and setup instructions. The lead coordinates the specification, plan and run log. Assign implementation and tests to one contributor and environment checks and usage docs to another. Serialize shared edits and request one independent review.
-2. After the owner merges step 1, branch from updated `main` for Docker, scripts that start containers and CI. Verify AC6 through nginx and add the Linux and macOS matrix. The launcher can be tested without changing the existing container workflow in step 1.
+2. After independent review and fixes for [step 1](https://github.com/zazzcode/vuln-django-play-plus/pull/4), branch from its reviewed head. Target that parent in the second draft while it remains open. Write the AC6 smoke check first. Assign container startup, nginx, scripts, tests and CI to one contributor. Keep setup documentation and verification separate. Review the step 2 diff against its parent. The owner merges in order.
 
 ## Definition of done
 
 - [ ] Step 1 records AC1–5 evidence, startup timing, process group behavior and the container root probe.
-- [ ] Step 2 verifies AC6 and CI runs the Postgres tests on Linux and macOS, on both Django lanes.
+- [ ] Step 2 verifies AC6 in Linux CI and runs Postgres and SQLite tests on Linux and macOS in both Django lanes.
 
 ## Implementation and review change log
 
@@ -157,3 +171,25 @@ commands direct callers to `serve` before database setup. Repeat AC1–5.
 **Summary and verification.** Credit the upstream project and distinguish current functionality
 from planned examples in the README. Document temporary storage, reset and a CI smoke check in
 the user guide. Check the links and run the documented smoke check locally.
+
+### 2026-12-15 15:45 EST — Stack the container and CI changes
+
+**Source.** Owner direction on stacked drafts and inspection of the existing micro setup.
+
+**Changed sections.** Branch, [scope](#scope), [micro containers and CI](#micro-containers-and-ci), [test strategy](#test-strategy), [order of work](#order-of-work) and [definition of done](#definition-of-done).
+
+**Rationale.** The launcher binds to loopback and owns a temporary database. The proxy needs to reach that interface and the administrator must be created during the same invocation.
+
+**Summary.** Base step 2 on the reviewed first draft. Share the proxy network namespace, retain the original container identity and run the launcher as an ordinary user.
+
+**Verification impact.** Exercise both backends across the platform and Django matrix. Verify the two-service stack through nginx on Linux.
+
+### 2026-12-15 15:50 EST — Exercise browser sign-in through nginx
+
+**Source.** [Step 2 independent review](https://github.com/zazzcode/vuln-django-play-plus/pull/5#issuecomment-7749378341).
+
+**Changed section.** [Test strategy](#test-strategy).
+
+**Rationale and verification.** The first check sent a Referer only. Include the browser
+Origin and preserve the original Host with its port at the proxy. Verify that Django
+accepts the synthetic login and serves the authenticated admin page.

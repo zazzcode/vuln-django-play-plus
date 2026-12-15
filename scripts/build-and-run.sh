@@ -1,22 +1,18 @@
 #!/usr/bin/env bash
-# Build the vuln-django image "micro" stage and run it with Nginx and PostgreSQL
-set -ex
-EXEC_CMD='docker-compose --file docker-micro.yml exec vuln-django'
+# Build and start the app and its nginx proxy. The launcher prepares PostgreSQL.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+docker compose -f docker-micro.yml up --build --detach
 
-# Build any docker images, in particular the app container
-docker-compose -f docker-micro.yml build
-
-# Launch the app container with Postgres backend and Nginx frontend
-docker-compose -f docker-micro.yml up --detach
-
-# Run data migrations, create admin account, and seed data.
-$(dirname $0)/migrations.sh
-
-# Create Django admin user
-${EXEC_CMD} python manage.py createsuperuser --no-input
-
-# Seed database with test data
-${EXEC_CMD} python manage.py seed_polls
-
-# Run unit tests
-${EXEC_CMD} python manage.py test
+url=http://127.0.0.1:8020/polls/
+deadline=$((SECONDS + 60))
+while ((SECONDS < deadline)); do
+    if page=$(curl --noproxy '*' --fail --silent --max-time 3 "$url") &&
+        [[ "$page" == *'Which season do you prefer?'* ]]; then
+        printf 'Polls are ready at %s\n' "$url"
+        exit 0
+    fi
+    sleep 1
+done
+printf 'Timed out waiting for seeded polls at %s\n' "$url" >&2
+exit 1

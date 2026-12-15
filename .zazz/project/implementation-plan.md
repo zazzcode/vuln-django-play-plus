@@ -30,12 +30,12 @@ Read from the source on 2026-12-15; the app was not run.
 
 ## Order
 
-Every step is one or more small draft pull requests; the split is in each specification.
+Each specification defines its own split into draft pull requests. Once the parent has an independent review and its findings are resolved, the next draft may branch from and target that reviewed parent. The owner merges in dependency order. See [the pull request process](../standards/pr-process.md).
 
 | Step | Specification | Pull requests | Status |
 | --- | --- | --- | --- |
 | 1 | [001 Python and Django baseline](../specifications/001-python-django-baseline.md) | 1 | [Merged #3](https://github.com/zazzcode/vuln-django-play-plus/pull/3) |
-| 2 | [002 Postgres without Docker](../specifications/002-postgres-without-docker.md) | 2 | [Step 1, draft #4](https://github.com/zazzcode/vuln-django-play-plus/pull/4) reviewed, awaiting owner merge. Step 2 pending |
+| 2 | [002 Postgres without Docker](../specifications/002-postgres-without-docker.md) | 2 | [Launcher #4](https://github.com/zazzcode/vuln-django-play-plus/pull/4) merged. [Containers and CI #5](https://github.com/zazzcode/vuln-django-play-plus/pull/5) reviewed and fixed, awaiting owner merge |
 | 3 | [003 Shared data model and seed data](../specifications/003-shared-data-model.md) | 2 | Not started |
 | 4 | [004 Answer key](../specifications/004-answer-key.md) | 2 | Not started |
 | 5 | [006 CVE-2025-57833](../specifications/006-cve-2025-57833.md) | 1 | Not started |

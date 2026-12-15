@@ -5,10 +5,24 @@ lab rules in [vulnerable-lab.md](vulnerable-lab.md) apply to every pull request.
 
 ## Repository
 
-- This repository is a public fork. Every pull request targets `main` of
+- This repository is a public fork. All branches and pull requests stay in
   `zazzcode/vuln-django-play-plus`. Pass `--repo zazzcode/vuln-django-play-plus` to every `gh` command,
   so that nothing reaches the original project.
-- Work on a branch from an up-to-date `main`, named in the specification.
+- Start the first branch from an up-to-date `main`. Use the branch names in the specification.
+
+## Dependent drafts
+
+1. Use one checkout. The bottom draft targets `main`. Before stacking a dependent change, verify
+   that the parent has passed its checks, received an independent review and resolved its findings.
+2. Create the child from the reviewed parent tip and target that parent branch. Record the stack
+   order in the PR and verify the remote base and the parent-to-child diff. Use the `gh-stack`
+   workflow when available. If the extension cannot honor the required repository flag, use
+   `gh pr create --repo zazzcode/vuln-django-play-plus --draft --base <parent> --head <child>`.
+3. When a parent changes, update dependent branches in order and repeat the affected checks.
+   Rebase unpublished branches. Merge parent updates into published branches and push normally.
+   Avoid stack sync operations that rewrite published history.
+4. The owner merges from the bottom up. After a parent lands, verify the next draft targets
+   `main` and contains only its own changes. Update its base if needed and repeat the checks.
 
 ## Commits
 
@@ -34,6 +48,6 @@ lab rules in [vulnerable-lab.md](vulnerable-lab.md) apply to every pull request.
   `pr-review` skill. Its findings, and the fixes with their commits, are posted as comments on the pull
   request (`pr-feedback-resolution` skill). Agents show their role and model in each comment.
 - A pull request is ready for the owner when its review is posted, its tests pass and it has no
-  conflict with `main`. Say which of the three is missing.
+  conflict with its current base. Say which of the three is missing.
 - After a pull request is ready, update the status in the
   [implementation plan](../project/implementation-plan.md) and add a note to the issue.

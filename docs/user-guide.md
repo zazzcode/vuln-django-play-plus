@@ -21,8 +21,8 @@ results show one vote. The application and database stay up while this command r
 The launcher uses **PostgreSQL 16** from `pixeltable-pgserver==0.7.2`.
 Postgres keeps its data in a private temporary directory on disk. This gives
 Django a real database with separate connections for requests and tests.
-You do not need Docker, Node, a database administrator account or a running
-database service.
+The local server and Django test suite run without nginx or Docker. They need
+no Node, database administrator account or running database service.
 
 ## Reset the lab
 
@@ -44,6 +44,7 @@ In another terminal, activate the desired environment and run
 | `python scripts/run_local.py serve` or `test` | Temporary Postgres by default |
 | `python scripts/run_local.py --sqlite serve` or `--sqlite test` | Temporary SQLite for that invocation |
 | Direct `python manage.py` commands | SQLite by default, configurable through the Django settings below |
+| Docker micro setup | Temporary Postgres in the application container |
 | All-in-one Docker image | SQLite |
 
 The launcher uses a command-line switch for database selection. It ignores
@@ -98,6 +99,31 @@ python manage.py runserver 127.0.0.1:8020 --insecure
 Use `--insecure` for localhost development only. To add a synthetic admin account
 to the persistent database, run `python manage.py createsuperuser`.
 
+## Run through nginx
+
+Use Docker Compose when you also want to exercise the proxy. Start with port
+8020 free. From the checkout root, run `./scripts/build-and-run.sh` to build,
+start and wait for the app. For a foreground run with logs, use the following
+command instead.
+
+```bash
+docker compose -f docker-micro.yml up --build
+```
+
+Open [the polls](http://127.0.0.1:8020/polls/) after startup. The two services
+are nginx and Django. Gunicorn and the temporary database run alongside the
+launcher in the Django container. The proxy reaches Gunicorn on their shared
+loopback interface. Only nginx publishes a host port.
+
+The micro setup passes `serve --gunicorn --create-superuser` and supplies the
+[synthetic Docker administrator](../README.md#usage). A normal local launch
+does not create that account. Every new micro run starts with the original
+sample data. To stop and remove the containers, use the following command.
+
+```bash
+docker compose -f docker-micro.yml down
+```
+
 ## Run end-to-end tests in CI
 
 Use an ordinary user on a Linux or macOS runner with Python 3.13. Install
@@ -107,10 +133,12 @@ Postgres database. The launcher tests start actual HTTP servers, cast a vote
 and check reset, isolation and shutdown. They exercise both backends even
 when the outer Django suite uses SQLite.
 
-The [GitHub workflow](../.github/workflows/tests.yml) currently runs
-`python manage.py test` on Linux with both Django versions. Those jobs use
-SQLite for the main suite and discover the Postgres launcher tests. The full
-Postgres matrix on Linux and macOS belongs to the next step of specification 002.
+The [GitHub workflow](../.github/workflows/tests.yml) runs both database
+commands on Ubuntu and macOS for both Django versions. A separate Linux job
+runs `bash tests/test-micro.sh` on an unused port 8020. It builds the micro
+setup, checks the seeded page, static files and synthetic admin session through
+nginx, then checks database cleanup and removes the containers. You can run
+the same check locally with Docker Compose.
 
 For a browser or HTTP test suite, keep the launcher and test client in the
 same job and network namespace. This Bash example waits up to 60 seconds for
