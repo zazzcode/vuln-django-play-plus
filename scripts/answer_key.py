@@ -110,20 +110,27 @@ def find_anchor_line(source_path, symbol, anchor, label, errors):
     else:
         start, end = 1, len(lines)
 
-    matches = [
-        lineno for lineno in range(start, end + 1)
-        if anchor in lines[lineno - 1]
-    ]
-    if len(matches) != 1:
+    if not isinstance(anchor, str) or not anchor:
+        errors.append(f'{label}: anchor must be a non-empty string')
+        return None
+
+    matched_line = None
+    total_matches = 0
+    for lineno in range(start, end + 1):
+        count = lines[lineno - 1].count(anchor)
+        if count:
+            total_matches += count
+            matched_line = lineno
+    if total_matches != 1:
         scope = (
             f'symbol {symbol!r}' if symbol is not None else source_path.name
         )
         errors.append(
-            f'{label}: anchor {anchor!r} matched {len(matches)} times in '
+            f'{label}: anchor {anchor!r} matched {total_matches} times in '
             f'{scope} (expected 1)'
         )
         return None
-    return matches[0]
+    return matched_line
 
 
 def check_sca_pin(source_path, package, version, label, errors):
@@ -147,6 +154,9 @@ def validate_and_build(catalog_entries, root=ROOT, catalog_rel=None):
 
     seen_keys = {}
     for idx, entry in enumerate(catalog_entries):
+        if not isinstance(entry, dict):
+            errors.append(f'entry #{idx}: entry must be a JSON object')
+            continue
         entry_id = entry.get('id')
         role = entry.get('role')
         label = f'entry #{idx} ({entry_id}/{role})'
@@ -246,9 +256,11 @@ def validate_and_build(catalog_entries, root=ROOT, catalog_rel=None):
     built_rows = []
     for (entry_id, role), entry in seen_keys.items():
         label = f'{entry_id}/{role}'
-        source = entry.get('source', '')
+        source = entry.get('source')
+        if not isinstance(source, str) or not source:
+            continue
         source_path = root / source
-        if not source or not source_path.is_file():
+        if not source_path.is_file():
             continue
 
         scanner = entry.get('scanner')
@@ -259,8 +271,11 @@ def validate_and_build(catalog_entries, root=ROOT, catalog_rel=None):
             'cwe': entry.get('cwe'),
             'source': source,
         }
-        if role == 'twin' and 'controlFor' in entry:
-            row['controlFor'] = sorted(entry['controlFor'])
+        control_for = entry.get('controlFor')
+        if role == 'twin' and isinstance(control_for, list):
+            row['controlFor'] = sorted(
+                ref for ref in control_for if isinstance(ref, str)
+            )
 
         if scanner == 'SCA':
             package = entry.get('package')

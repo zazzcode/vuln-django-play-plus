@@ -124,6 +124,20 @@ class AnswerKeyTests(SimpleTestCase):
         def mutate_anchor_multiple(rows):
             rows[0]['anchor'] = 'sql'
 
+        def mutate_anchor_same_line_duplicate(rows):
+            rows[0]['source'] = 'accounts/middleware.py'
+            rows[0]['symbol'] = 'RequestLoggingMiddleware.__call__'
+            rows[0]['anchor'] = "'/'"
+
+        def mutate_null_source(rows):
+            rows[0]['source'] = None
+
+        def mutate_null_control_for(rows):
+            rows[1]['controlFor'] = None
+
+        def mutate_non_object_entry(rows):
+            rows.append(None)
+
         def mutate_duplicate_id_role(rows):
             rows.append(copy.deepcopy(rows[0]))
 
@@ -170,6 +184,11 @@ class AnswerKeyTests(SimpleTestCase):
             ('missing symbol', mutate_missing_symbol, False, 'symbol'),
             ('anchor zero times', mutate_anchor_zero, False, 'anchor'),
             ('anchor multiple times', mutate_anchor_multiple, False, 'anchor'),
+            ('anchor duplicated on same line',
+             mutate_anchor_same_line_duplicate, False, '2 times'),
+            ('null source', mutate_null_source, False, 'source'),
+            ('null controlFor', mutate_null_control_for, False, 'controlFor'),
+            ('non-object entry', mutate_non_object_entry, False, 'object'),
             ('duplicate id and role', mutate_duplicate_id_role, False,
              'duplicate'),
             ('twin without controlFor', mutate_twin_without_control_for, False,
@@ -211,6 +230,7 @@ class AnswerKeyTests(SimpleTestCase):
                 )
                 self.assertNotEqual(result.returncode, 0, label)
                 combined = (result.stdout + result.stderr).lower()
+                self.assertNotIn('traceback', combined, combined)
                 self.assertIn(expected_text.lower(), combined, combined)
 
     def test_repository_catalog_and_generated_key_match_source(self):
@@ -224,33 +244,56 @@ class AnswerKeyTests(SimpleTestCase):
         self.assertIn('outside listed locations', data['scopeNote'])
 
         rows = data['sources']
-        cwes_by_source = {
-            (row['cwe'], row['source']) for row in rows
-        }
-        expected_pairs = {
-            ('CWE-89', 'polls/views.py'),
-            ('CWE-79', 'polls/views.py'),
-            ('CWE-79', 'polls/templates/polls/injector.html'),
-            ('CWE-79', 'polls/templates/polls/search_detail.html'),
-            ('CWE-79', 'polls/templates/polls/sequeleye.html'),
-            ('CWE-79', 'polls/templates/polls/index.html'),
-            ('CWE-352', 'polls/views.py'),
-            ('CWE-352', 'polls/templates/polls/detail.html'),
-            ('CWE-862', 'polls/views.py'),
-            ('CWE-362', 'polls/views.py'),
-            ('CWE-798', 'vuln_django/settings.py'),
-            ('CWE-798', 'Dockerfile'),
-            ('CWE-798', 'docker-micro.yml'),
-            ('CWE-798', 'stackhawk.yml'),
-            ('CWE-798', 'workspaces/management/commands/load_demo.py'),
-            ('CWE-1188', 'vuln_django/settings.py'),
-            ('CWE-614', 'vuln_django/settings.py'),
-            ('CWE-532', 'vuln_django/settings.py'),
-            ('CWE-532', 'accounts/middleware.py'),
-            ('CWE-250', 'Dockerfile'),
-            ('CWE-1395', 'sca/requirements.txt'),
-        }
-        self.assertTrue(expected_pairs.issubset(cwes_by_source))
+        actual_inventory = [
+            (
+                row['id'],
+                row['role'],
+                row['cwe'],
+                row['source'],
+                row.get('symbol') if row['scanner'] == 'SAST'
+                else row.get('package'),
+            )
+            for row in rows
+        ]
+        expected_inventory = [
+            ('ORIG-001', 'main', 'CWE-89', 'polls/views.py', 'sql_injector'),
+            ('ORIG-002', 'main', 'CWE-79', 'polls/views.py', 'inject'),
+            ('ORIG-003', 'main', 'CWE-79',
+             'polls/templates/polls/injector.html', None),
+            ('ORIG-004', 'main', 'CWE-79', 'polls/views.py', 'search'),
+            ('ORIG-005', 'main', 'CWE-79',
+             'polls/templates/polls/search_detail.html', None),
+            ('ORIG-006', 'main', 'CWE-79',
+             'polls/templates/polls/sequeleye.html', None),
+            ('ORIG-007', 'main', 'CWE-79',
+             'polls/templates/polls/index.html', None),
+            ('ORIG-008', 'main', 'CWE-352', 'polls/views.py', 'vote'),
+            ('ORIG-009', 'main', 'CWE-352',
+             'polls/templates/polls/detail.html', None),
+            ('ORIG-010', 'main', 'CWE-352', 'polls/views.py', 'sql_injector'),
+            ('ORIG-011', 'main', 'CWE-862', 'polls/views.py', 'vote'),
+            ('ORIG-012', 'main', 'CWE-362', 'polls/views.py', 'vote'),
+            ('ORIG-013', 'main', 'CWE-798', 'vuln_django/settings.py', None),
+            ('ORIG-014', 'main', 'CWE-798', 'Dockerfile', None),
+            ('ORIG-015', 'main', 'CWE-798', 'docker-micro.yml', None),
+            ('ORIG-016', 'main', 'CWE-798', 'stackhawk.yml', None),
+            ('ORIG-017', 'main', 'CWE-798',
+             'workspaces/management/commands/load_demo.py',
+             'Command._administrator'),
+            ('ORIG-018', 'main', 'CWE-798',
+             'workspaces/management/commands/load_demo.py',
+             'Command._member'),
+            ('ORIG-019', 'main', 'CWE-1188', 'vuln_django/settings.py', None),
+            ('ORIG-020', 'main', 'CWE-1188', 'vuln_django/settings.py', None),
+            ('ORIG-021', 'main', 'CWE-614', 'vuln_django/settings.py', None),
+            ('ORIG-022', 'main', 'CWE-532', 'vuln_django/settings.py', None),
+            ('ORIG-023', 'main', 'CWE-532', 'accounts/middleware.py',
+             'RequestLoggingMiddleware.__call__'),
+            ('ORIG-024', 'main', 'CWE-250', 'Dockerfile', None),
+            ('ORIG-025', 'main', 'CWE-1395', 'sca/requirements.txt',
+             'urllib3'),
+        ]
+        self.assertEqual(actual_inventory, expected_inventory)
 
         # Every SAST row with a line must point at non-empty code in its file.
         catalog_by_key = {
