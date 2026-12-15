@@ -14,7 +14,7 @@ This is a **deliberately vulnerable Django application** based on the Django Pol
 
 ## Development Commands
 
-### Docker Development (Recommended)
+### Docker Development
 
 **All-in-One Container:**
 ```bash
@@ -39,12 +39,14 @@ docker-compose -f docker-micro.yml up --detach
 
 ### Local Development
 
-Follow [local setup](README.md#local-setup) for separate environments, migrations,
-fixed sample data and the localhost server. Only Docker creates the default admin account.
+Follow [local setup](README.md#local-setup) for separate environments.
+Run `python scripts/run_local.py serve` as an ordinary user to start the localhost
+server with a fresh database and five polls. Ctrl-C stops it and removes the data. Only Docker creates the default admin account.
 
 **Testing and Code Quality:**
 ```bash
-python manage.py test
+python scripts/run_local.py test
+python scripts/run_local.py --sqlite test
 flake8 <changed files>
 coverage run --source='.' manage.py test
 ```
@@ -64,8 +66,8 @@ coverage run --source='.' manage.py test
 ### Key Components
 
 **Database Support:**
-- SQLite (default for local development)
-- PostgreSQL (microservice deployment)
+- PostgreSQL 16 by default through `scripts/run_local.py`
+- Temporary SQLite with `--sqlite`, persistent SQLite with direct `manage.py` defaults
 
 ### Environment Configuration
 
@@ -78,9 +80,8 @@ The application uses environment variables for configuration:
 ### Testing Framework
 
 - Uses Django's built-in testing framework
-- Run tests with `python manage.py test`
 - Coverage reporting available via coverage.py
-- Seeds test data with `python manage.py seed_polls`
+- The launcher migrates and runs `seed_polls` before `serve` and `manage`
 
 ### CI/CD Integration
 

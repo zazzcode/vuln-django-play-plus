@@ -28,7 +28,7 @@
   <a href="{% url 'polls:inject' 'rando_stuff' %}">The Injector Page</a></p>
 
   <p>Want to run some DB queries?<br>
-  <a href="{% url 'polls:sqlinject' %}?sql=SELECT name FROM sqlite_master WHERE type='table'">The SQL Injector Page</a></p>
+  <a href="{% url 'polls:sqlinject' %}?sql=SELECT+questions_text+FROM+polls_question+ORDER+BY+id">The SQL Injector Page</a></p>
 </div>
 
   <div class="col">

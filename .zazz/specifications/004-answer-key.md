@@ -71,7 +71,7 @@ Read from the source on 2026-12-15. They get IDs `ORIG-001` and following.
 
 | Class | CWE | Place | Note |
 | --- | --- | --- | --- |
-| SQL from the request | CWE-89 | `polls/views.py:93-98` | the whole statement is a query parameter |
+| SQL from the request | CWE-89 | `polls/views.py:93-98` | the whole statement is a query parameter. The index link reads the seeded titles on either backend |
 | Reflected markup | CWE-79 | `polls/views.py:85-89`, `polls/templates/polls/injector.html:13-17` | path part, decoded twice |
 | Reflected markup | CWE-79 | `polls/views.py:107-109`, `polls/templates/polls/search_detail.html:16-18` | form field |
 | Markup from query results | CWE-79 | `polls/templates/polls/sequeleye.html:13-17` | database content or a literal in the statement |
@@ -125,3 +125,5 @@ The checker uses `ast` for Python and plain text for templates and settings. `up
 ## Change log
 
 2026-12-15 — The owner requested SCA comparisons in [001](001-python-django-baseline.md). Check the original dependency rows against the preserved inventory. Exclude the route smoke tests from the source export under [answer material](../standards/answer-material.md).
+
+2026-12-15 — [002](002-postgres-without-docker.md) changes the sample link to work on both backends. The existing route, query parameter, view and expected finding remain the same.
