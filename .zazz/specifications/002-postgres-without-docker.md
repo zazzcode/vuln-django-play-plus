@@ -71,7 +71,7 @@ Rejected: PGlite, because it adds Node and one shared connection to a Python app
 Use global options before the command. Omitting the command starts `serve` on port 8020.
 
 ```text
-python scripts/run_local.py [--sqlite] [--data-root DIR] serve [--port PORT] [--gunicorn]
+python scripts/run_local.py [--sqlite] [--data-root DIR] serve [--port PORT] [--gunicorn] [--create-superuser]
 python scripts/run_local.py [--sqlite] [--data-root DIR] test [arguments ...]
 python scripts/run_local.py [--sqlite] [--data-root DIR] manage COMMAND [arguments ...]
 ```
@@ -99,7 +99,7 @@ Keep any fallback socket directory for long paths private to the run and remove 
 
 Use only `vuln-proxy` and `vuln-django` in `docker-micro.yml`. Publish nginx on `127.0.0.1:8020` only. Give the app `network_mode: service:vuln-proxy` and remove the proxy’s reverse dependency. This lets nginx reach Gunicorn at `127.0.0.1:8010` without exposing a separate app port. Keep the static files available through nginx.
 
-Preserve the micro container’s default root process as recorded in the [original inventory](004-answer-key.md#first-rows-the-app-as-it-is). PID 1 must forward termination and reap children. Run the launcher, Postgres and Gunicorn as an ordinary user. The launcher owns migration, seeding and shutdown. During micro startup, create the existing synthetic administrator from the Compose values in that same database before serving. Leave ordinary local runs and the all-in-one SQLite image unchanged.
+Preserve the micro container’s default root process as recorded in the [original inventory](004-answer-key.md#first-rows-the-app-as-it-is). PID 1 must forward termination and reap children. Run the launcher, Postgres and Gunicorn as an ordinary user. The launcher owns migration, seeding and shutdown. During micro startup, use `--create-superuser` to create the existing synthetic administrator from the Compose values in that same database before serving. Leave ordinary local runs and the all-in-one SQLite image unchanged.
 
 Remove the separate database service, database environment variables and obsolete migration script. Update its callers to wait for a ready application with a timeout. A later management process would use a different database.
 

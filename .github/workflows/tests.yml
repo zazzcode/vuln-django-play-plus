@@ -2,7 +2,6 @@ name: Django tests
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
@@ -11,10 +10,11 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest]
         requirements: [requirements.txt, requirements-fixed.txt]
     steps:
       - uses: actions/checkout@v4
@@ -25,5 +25,14 @@ jobs:
       - run: python -m pip check
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
-      - run: python manage.py test
-      - run: python -m flake8 polls/tests.py polls/management setup.py vuln_django/settings.py
+      - run: python scripts/run_local.py test
+      - run: python scripts/run_local.py --sqlite test
+      - run: >-
+          python -m flake8 polls/tests.py polls/management setup.py
+          vuln_django/settings.py scripts/run_local.py tests
+
+  micro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/test-micro.sh

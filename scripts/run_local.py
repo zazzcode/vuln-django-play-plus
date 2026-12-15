@@ -34,11 +34,12 @@ def parse_args():
     serve = commands.add_parser('serve', help='serve on 127.0.0.1')
     serve.add_argument('--port', type=port_number, default=8020)
     serve.add_argument('--gunicorn', action='store_true')
+    serve.add_argument('--create-superuser', action='store_true')
     test = commands.add_parser('test', help='run the Django tests')
     test.add_argument('arguments', nargs=argparse.REMAINDER)
     manage = commands.add_parser('manage', help='run a management command')
     manage.add_argument('arguments', nargs=argparse.REMAINDER)
-    parser.set_defaults(port=8020, gunicorn=False)
+    parser.set_defaults(port=8020, gunicorn=False, create_superuser=False)
     # Django owns the arguments after test or manage.
     for index, arg in enumerate(sys.argv[1:], start=1):
         if arg in ('test', 'manage') and (
@@ -137,6 +138,8 @@ def commands(options):
     if options.command == 'manage':
         yield [*manage, *options.arguments]
         return
+    if options.create_superuser:
+        yield [*manage, 'createsuperuser', '--noinput']
     address = f'127.0.0.1:{options.port}'
     if options.gunicorn:
         yield [

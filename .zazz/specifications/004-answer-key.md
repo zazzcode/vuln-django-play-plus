@@ -79,11 +79,11 @@ Read from the source on 2026-12-15. They get IDs `ORIG-001` and following.
 | Missing CSRF check | CWE-352 | `polls/views.py:64-81`, `polls/templates/polls/detail.html:12` | vote; the form has no token either |
 | Unpublished poll is shown and accepts votes | CWE-862 | `polls/views.py:66` | the detail and result views filter by date, this one does not |
 | Lost update | CWE-362 | `polls/views.py:76-77` | read, add one, save |
-| Secret and passwords in files | CWE-798 | `vuln_django/settings.py:22`, `Dockerfile:27-29`, `docker-micro.yml:24-32`, `stackhawk.yml:53-55` | fallback key and default accounts |
+| Secret and passwords in files | CWE-798 | `vuln_django/settings.py:22`, `Dockerfile:29-31`, `docker-micro.yml:19-21`, `stackhawk.yml:53-55` | fallback key and default accounts |
 | Weak settings | CWE-1188 | `vuln_django/settings.py:28,32` | any non-empty `DEBUG` value, also `False`, switches it on; every host is allowed |
 | Cookies without `Secure` | CWE-614 | `vuln_django/settings.py` | Django's default is not changed |
 | Request bodies in the log | CWE-532 | `vuln_django/settings.py:47,157-161` | the middleware logs headers and body at error level for 4xx and 5xx answers and hides only `Authorization` headers |
-| Container runs as root | CWE-250 | `Dockerfile:14-19` | `micro` stage |
+| Container runs as root | CWE-250 | `Dockerfile:14-21` | `micro` runs its init process as root. Its launcher, database and web workers run as an ordinary user |
 | Outdated packages | CWE-1395 | `sca/requirements.txt` | original pins for inventory scans only. Track installed Django separately in 006 |
 
 Safe places in the present app: ORM queries in `polls/views.py:12-42`, escaped output in `detail.html`, `results.html`, `injector.html:9`, `search_detail.html:12` and `sequeleye.html:9`, the redirects in `polls/views.py:81` and `vuln_django/views.py:13`, password validators in `settings.py:96-121`, and scripts with integrity values in `public/base.html`.
@@ -127,3 +127,5 @@ The checker uses `ast` for Python and plain text for templates and settings. `up
 2026-12-15 — The owner requested SCA comparisons in [001](001-python-django-baseline.md). Check the original dependency rows against the preserved inventory. Exclude the route smoke tests from the source export under [answer material](../standards/answer-material.md).
 
 2026-12-15 — [002](002-postgres-without-docker.md) changes the sample link to work on both backends. The existing route, query parameter, view and expected finding remain the same.
+
+2026-12-15 — [002 step 2](002-postgres-without-docker.md#micro-containers-and-ci) moves the default account values and limits the micro root-process row to PID 1. The separate database service and its settings are gone.

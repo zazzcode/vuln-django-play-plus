@@ -12,11 +12,13 @@ COPY manage.py /opt/app/vuln_django/
 
 # Create a "micro" stage to run as a gunicorn container
 FROM base AS micro
-ARG SERVER_PORT=8010
-ENV SERVER_PORT=${SERVER_PORT}
-EXPOSE ${SERVER_PORT}
 WORKDIR /opt/app/vuln_django
-CMD exec gunicorn vuln_django.wsgi --bind 0.0.0.0:${SERVER_PORT} --workers 3
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tini util-linux \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/run_local.py scripts/run_local.py
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["/usr/bin/setpriv", "--reuid=www-data", "--regid=www-data", "--init-groups", "python", "scripts/run_local.py", "serve", "--port", "8010", "--gunicorn", "--create-superuser"]
 
 
 # Create a "dev" stage as the default final build target.

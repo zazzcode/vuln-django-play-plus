@@ -1,4 +1,4 @@
-# Nginx proxy service config for for http://vuln-django:8010
+# nginx and Gunicorn share the same network namespace.
 user  nginx;
 worker_processes  auto;
 error_log  /var/log/nginx/error.log warn;
@@ -27,7 +27,7 @@ http {
         server_name _;
 
         location / {
-            proxy_pass http://vuln-django:8010;
+            proxy_pass http://127.0.0.1:8010;
             proxy_set_header Host $host;
             proxy_redirect off;
             proxy_set_header X-Forwarded-Proto $scheme;

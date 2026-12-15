@@ -62,47 +62,35 @@ Give SCA tools [the original dependency inventory](sca/requirements.txt) to comp
 their reports on the same historical versions. This file is for scanning only.
 Keep its findings separate from those for the two installed environments.
 
-## Using docker-compose
+## Run with Docker Compose
 
-### All-in-One vuln_django
+Both configurations publish the app only on [127.0.0.1:8020](http://127.0.0.1:8020/polls/).
+Stop any other instance on that port first.
 
-The default Docker Compose configuration builds an all-in-one container, including vuln_django, an Nginx front-end, and SQLite.
+### PostgreSQL and nginx
 
-Build and run in foreground:
-```shell script
-docker-compose up --build
-```
+Use this option to test the same temporary Postgres database behind nginx.
+The app container runs migrations, loads five polls and creates the synthetic
+administrator at startup. There is no separate database container.
 
-Run as a daemon:
-```shell script
-docker-compose up -d
-```
-
-Build:
-```shell script
-docker-compose build
-```
-
-### Microservice vuln_django
-
-The `docker-micro.yml` Docker Compose configuration builds a microservice version of vuln_django, with separate containers running an Nginx front-end, and PostgreSQL database.
-
-Build, run, and run data migrations:
-```shell script
-docker-compose -f docker-micro.yml build
-docker-compose -f docker-micro.yml up --detach
-./scripts/migrations.sh
-```
-
-To bring the microservice stack up with migrations, a Django admin user, and seed data, run:
-```shell script
+```bash
 ./scripts/build-and-run.sh
 ```
 
-To do that plus run HawkScan against it, run:
-```shell script
-./scripts/build-and-scan.sh
+To stop the two containers and discard the run, use
+`docker compose -f docker-micro.yml down`. See the
+[user guide](docs/user-guide.md#run-through-nginx) for manual startup and the
+end-to-end check.
+
+### All-in-one SQLite image
+
+The original all-in-one image includes Django, SQLite and nginx.
+
+```bash
+docker compose up --build
 ```
+
+Press Ctrl-C and run `docker compose down` when finished.
 
 ## Using Dockerfile
 

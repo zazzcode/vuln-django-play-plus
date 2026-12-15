@@ -21,27 +21,18 @@ This is a **deliberately vulnerable Django application** based on the Django Pol
 docker-compose up --build
 ```
 
-**Microservice Architecture:**
-```bash
-# Full setup with migrations, admin user, and seed data
-./scripts/build-and-run.sh
+### PostgreSQL with nginx
 
-# Build and run with security scanning
-./scripts/build-and-scan.sh
-```
-
-**Manual Microservice Setup:**
-```bash
-docker-compose -f docker-micro.yml build
-docker-compose -f docker-micro.yml up --detach
-./scripts/migrations.sh
-```
+See [the user guide](docs/user-guide.md#run-through-nginx) for startup and teardown.
+The app container owns the temporary database, schema, sample data and synthetic
+administrator. Run `bash tests/test-micro.sh` to exercise the two services and
+clean up automatically.
 
 ### Local Development
 
 Follow [local setup](README.md#local-setup) for separate environments.
 Run `python scripts/run_local.py serve` as an ordinary user to start the localhost
-server with a fresh database and five polls. Ctrl-C stops it and removes the data. Only Docker creates the default admin account.
+server with a fresh database and five polls. Ctrl-C stops it and removes the data. Docker supplies the default synthetic administrator.
 
 **Testing and Code Quality:**
 ```bash
@@ -85,7 +76,8 @@ The application uses environment variables for configuration:
 
 ### CI/CD Integration
 
-Multiple CI/CD configurations provided:
+The [GitHub workflow](.github/workflows/tests.yml) runs the database matrix and nginx check.
+Other configurations include the following.
 - GitLab CI variants (BASE, LOCAL, REMOTE, HAWKSCAN)
 - Travis CI (`stackhawk-travis.yml`)
 - CircleCI (`stackhawk-circleci.yml`)
