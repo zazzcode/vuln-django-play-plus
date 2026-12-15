@@ -15,8 +15,9 @@ One file per deliverable. The body of a specification is the current contract: a
 | [009](009-output-and-templates.md) | Output and template examples | 11 | 004 |
 | [010](010-files-commands-network.md) | File, command, network and data examples | 13 | 004 |
 | [011](011-settings-and-exposure.md) | Settings, exposure and race examples | 11 | 004 |
+| [012](012-branch-examples.md) | Branch examples | 18 | 004 |
 
-An example is one ID with a main location, a variant in another style and a safe twin.
+An example is one ID with a main location, a variant in another style and a safe twin. In 012 an example is one ID with a main location and a safe twin.
 
 ## How to implement one
 
