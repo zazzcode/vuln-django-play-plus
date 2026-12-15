@@ -4,7 +4,7 @@
 | --- | --- |
 | Issue | [#1](https://github.com/zazzcode/vuln-django-play-plus/issues/1) |
 | Depends on | [001](001-python-django-baseline.md) |
-| Branch | `postgres-embedded`, from `main` |
+| Branch | `postgres-embedded-1`, then `postgres-embedded-2`, each from updated `main` |
 | Review shape | see [Order of work](#order-of-work) |
 | Run log | `.zazz/ephemeral/002-postgres-without-docker-run-log.md`, not committed |
 
@@ -14,7 +14,7 @@ Read first: [AGENTS.md](../../AGENTS.md), the [plan](../project/implementation-p
 
 `python scripts/run_local.py serve` starts a private Postgres, creates the schema, loads the data and runs the app. No Docker, Node or installed database is needed, and everything is gone when it stops.
 
-## Current state
+## Starting point
 
 - `vuln_django/settings.py` already reads `SQL_ENGINE`, `SQL_DATABASE`, `SQL_USER`, `SQL_PASSWORD`, `SQL_HOST` and `SQL_PORT`. Without them the app uses the file `db.sqlite3`.
 - Only `docker-micro.yml` uses Postgres, as the service `db`. The all-in-one image uses SQLite.
@@ -23,7 +23,7 @@ Read first: [AGENTS.md](../../AGENTS.md), the [plan](../project/implementation-p
 
 ## Options
 
-The Next.js lab uses PGlite: Postgres compiled to WebAssembly, in the server process, in memory. No Python package does exactly this without Node. Versions and dates were read from PyPI, npm and GitHub on 2026-12-15; nothing was installed.
+The Next.js lab uses PGlite: Postgres compiled to WebAssembly, in the server process, in memory. No Python package does exactly this without Node. Versions and dates were read from PyPI, npm and GitHub on 2026-12-15; these are pre-implementation estimates.
 
 | Option | Where the data is | Node | Platforms | Django and psycopg | State |
 | --- | --- | --- | --- | --- | --- |
@@ -52,32 +52,44 @@ Rejected: PGlite, because it adds Node and one shared connection to a Python app
 | `scripts/run_local.py` | New | the launcher |
 | `requirements-common.txt` | Modified | `pixeltable-pgserver==0.7.2` |
 | `docker-micro.yml` | Modified | remove the service `db` and the `SQL_*` values; the app container runs the launcher |
-| `Dockerfile` | Modified | copy `scripts/`, start command of the `micro` stage |
+| `Dockerfile` | Modified | copy `scripts/` and start the launcher in the `micro` stage. Keep the existing [004 inventory](004-answer-key.md#first-rows-the-app-as-it-is) intact while isolating the database process |
 | `scripts/build-and-run.sh` | Modified | no separate migration step |
 | `scripts/migrations.sh` | Removed | the launcher does this |
 | `.travis.yml` and other CI files that call it | Modified | same |
 | `polls/templates/polls/index.html` | Modified | the `sqlite_master` link gets a query that works on both databases |
-| `README.md`, `CLAUDE.md` | Modified | commands |
-| `tests/test_run_local.py` | New | proofs |
+| `README.md`, `CLAUDE.md`, `AGENTS.md` | Modified | commands |
+| `tests/__init__.py`, `tests/test_run_local.py` | New | discover launcher tests with the Django test runner |
 
 `vuln_django/settings.py` stays as it is. Out of scope: a permanent database, MySQL, new models.
 
 ## Launcher
 
-Commands: `serve` (default, `runserver 127.0.0.1:8020`), `serve --gunicorn`, `test [arguments]`, `manage <arguments>`. Options: `--sqlite`, `--data-root <folder>`.
+Use global options before the command. Omitting the command starts `serve` on port 8020.
 
-Steps of `serve`:
+```text
+python scripts/run_local.py [--sqlite] [--data-root DIR] serve [--port PORT] [--gunicorn]
+python scripts/run_local.py [--sqlite] [--data-root DIR] test [arguments ...]
+python scripts/run_local.py [--sqlite] [--data-root DIR] manage COMMAND [arguments ...]
+```
 
-1. Create a private folder with `tempfile.mkdtemp`.
-2. Start Postgres with `get_server(folder, cleanup_mode="delete", postgres_version=16)`.
-3. Read host, port, user and database from `server.get_uri()` with `psycopg.conninfo.conninfo_to_dict`. Set the `SQL_*` variables for child processes only. On macOS and Linux the host is a socket folder; on Windows it is 127.0.0.1 with a free port.
-4. Run `manage.py migrate`, then the seed command (`seed_polls`, from specification 003 on `load_demo`).
-5. Start the server as a child process and wait for it.
-6. In `finally`, stop the child, then the database. Turn `SIGTERM` into a normal exit, because Python would otherwise skip `finally`.
+### Database lifetime
 
-The launcher owns the database and the app is a child, so that Django's reloader and several gunicorn workers use the same database. `test` starts Postgres and runs `manage.py test`; Django then creates its own test database on it.
+1. Create a private directory with `tempfile.mkdtemp` for every invocation. Use the system temporary directory or the existing parent given by `--data-root`. Never reuse or delete the parent or its other contents.
+2. By default start Postgres 16 with `pixeltable-pgserver` and delete its cluster on shutdown. Parse the server URI with `psycopg.conninfo.conninfo_to_dict`. Keep the socket private on macOS and Linux. The package uses trust authentication. Any TCP listener must stay on 127.0.0.1.
+3. With `--sqlite`, use a file inside the new directory. Leave the checkout’s `db.sqlite3` alone. Direct `manage.py` use outside the launcher retains its existing defaults.
+4. Give all children the same database through a copy of the environment. Discard inherited `SQL_*` settings before setting the backend, database and connection details. Leave the caller’s environment unchanged.
 
-The package starts Postgres with `trust` authentication. That is acceptable only because the socket folder is private to the user. Do not offer an option for other addresses.
+Run embedded Postgres as an ordinary user. Refuse root before initializing the package because version 0.7.2 can create an operating system account and change access permissions on ancestor directories. This restriction does not apply to SQLite.
+
+Keep any fallback socket directory for long paths private to the run and remove it on exit. Reject paths the package cannot safely pass to Postgres before starting it.
+
+### Commands and shutdown
+
+- For `serve` and `manage`, first migrate and run `seed_polls` (`load_demo` from specification 003). A separate seed invocation would lose its data when that invocation exits.
+- Bind `serve` only to 127.0.0.1. Accept ports 1 through 65535. Run Django with `--noreload --insecure` so a single child serves local static assets with debug off. With `--gunicorn`, run a foreground master and share the database among its workers.
+- Use `manage` for one-off management commands. Require a command and direct server starts to `serve`. Pass the command arguments through.
+- Forward `test` arguments to `manage.py test` without a preliminary migration or seed. Django creates the test database.
+- Wait for each child. Stop on failure and return a failing status. Handle Ctrl-C and `SIGTERM` through the same cleanup path as normal exit, including during startup. Stop and reap any active child and ensure its workers have exited before stopping Postgres. Remove only directories created for this run. Do not rely on the Django reloader or signal unrelated processes.
 
 ## Acceptance criteria
 
@@ -90,19 +102,34 @@ The package starts Postgres with `trust` authentication. That is acceptable only
 
 ## Test strategy
 
-Tests start the launcher as a real process, because start and stop are the feature. Give each start a time limit of 60 seconds. `SIGKILL` cannot be handled; the README says where left-over folders are.
+Use real launcher subprocesses in `tests/test_run_local.py`. Allow up to 60 seconds for each startup and bound shutdown waits. Collect output on failure and clean up even on failed assertions.
 
-Not verified and to be measured first: start time, behaviour under Ctrl-C when the whole process group gets the signal, and the package inside the Python 3.13 image as root.
+- For AC1, request the five sample polls on a free loopback port. Follow the rendered database link on both backends using a portable read of sample data. Keep the original route and view unchanged.
+- For AC2, send Ctrl-C to an isolated foreground process group and send `SIGTERM` to the launcher in a separate run. Check the app, database processes and run directory are gone. Verify the supplied parent and an unrelated file survive. Check SQLite cleanup and a failed command as well.
+- For AC3 and AC4, cast a normal vote, observe the changed count and compare it with a fresh run and a simultaneous second instance. A pair of successful HTTP responses alone cannot establish isolation.
+- For AC5, run both commands on both Django lanes. Discover the tests through `tests/__init__.py`. Limit any nested test command to a specific non-launcher test to avoid recursion. Check forwarded arguments, inherited database settings and the seeded `manage` command.
+- Measure startup time, group interruption and the package’s behavior as root in an isolated Python 3.13 container. Report observations by platform. Document where to find leftover directories after an uncatchable `SIGKILL`.
 
 ## Order of work
 
-One pull request for launcher, tests and README; a second one for Docker and CI files.
+1. Deliver AC1–5 in one draft pull request. Write launcher tests first, then implement the launcher, common dependency, portable example link and setup instructions. The lead coordinates the specification, plan and run log. Assign implementation and tests to one contributor and environment checks and usage docs to another. Serialize shared edits and request one independent review.
+2. After the owner merges step 1, branch from updated `main` for Docker, scripts that start containers and CI. Verify AC6 through nginx and add the Linux and macOS matrix. The launcher can be tested without changing the existing container workflow in step 1.
 
 ## Definition of done
 
-- [ ] Measured start time and the three open points above are in the pull request.
-- [ ] CI runs the Postgres tests on Linux and macOS, on both Django lanes.
+- [ ] Step 1 records AC1–5 evidence, startup timing, process group behavior and the container root probe.
+- [ ] Step 2 verifies AC6 and CI runs the Postgres tests on Linux and macOS, on both Django lanes.
 
-## Change log
+## Implementation and review change log
 
-Accepted changes to this contract are edited in place above and listed here with date, source and reason. No changes yet.
+### 2026-12-15 15:30 EST — Clarify launcher isolation and review boundaries
+
+**Source.** Pre-implementation comparison with the merged 001 baseline and the owner’s two-step delivery plan.
+
+**Changed sections.** [Scope](#scope), [launcher](#launcher), [test strategy](#test-strategy), [order of work](#order-of-work) and [definition of done](#definition-of-done).
+
+**Rationale.** The concurrency tests need selectable ports. Settings otherwise inherit a database or open the persistent SQLite file. The development server also needs explicit static serving and a predictable child lifetime.
+
+**Summary.** Define per-run storage, non-root Postgres startup, argument forwarding, seeding and shutdown. Include the test package and usage documents. Keep Docker and CI integration in step 2.
+
+**Verification impact.** Exercise AC1–5 against live processes in step 1, including interruption, data isolation and the portable link. Check AC6 and the CI matrix in step 2.
