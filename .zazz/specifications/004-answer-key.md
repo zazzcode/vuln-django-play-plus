@@ -80,19 +80,19 @@ Read from the source on 2026-12-15. They get IDs `ORIG-001` and following.
 | Unpublished poll is shown and accepts votes | CWE-862 | `polls/views.py:66` | the detail and result views filter by date, this one does not |
 | Lost update | CWE-362 | `polls/views.py:76-77` | read, add one, save |
 | Secret and passwords in files | CWE-798 | `vuln_django/settings.py:22`, `Dockerfile:38-40`, `docker-micro.yml:24-32`, `stackhawk.yml:53-55` | fallback key and default accounts |
-| Weak settings | CWE-1188 | `vuln_django/settings.py:25,29` | any non-empty `DEBUG` value, also `False`, switches it on; every host is allowed |
+| Weak settings | CWE-1188 | `vuln_django/settings.py:28,32` | any non-empty `DEBUG` value, also `False`, switches it on; every host is allowed |
 | Cookies without `Secure` | CWE-614 | `vuln_django/settings.py` | Django's default is not changed |
-| Request bodies in the log | CWE-532 | `vuln_django/settings.py:48,143-149` | the middleware logs headers and body at error level for 4xx and 5xx answers and hides only `Authorization` headers |
+| Request bodies in the log | CWE-532 | `vuln_django/settings.py:47,157-161` | the middleware logs headers and body at error level for 4xx and 5xx answers and hides only `Authorization` headers |
 | Container runs as root | CWE-250 | `Dockerfile:24-29` | `micro` stage |
-| Outdated packages | CWE-1395 | `requirements.txt` | replaced by specification 001; afterwards the CVE row of 006 |
+| Outdated packages | CWE-1395 | `sca/requirements.txt` | original pins for inventory scans only. Track installed Django separately in 006 |
 
-Safe places in the present app: ORM queries in `polls/views.py:12-42`, escaped output in `detail.html`, `results.html`, `injector.html:9`, `search_detail.html:12` and `sequeleye.html:9`, the redirects in `polls/views.py:81` and `vuln_django/views.py:13`, password validators in `settings.py:95-108`, and scripts with integrity values in `public/base.html`.
+Safe places in the present app: ORM queries in `polls/views.py:12-42`, escaped output in `detail.html`, `results.html`, `injector.html:9`, `search_detail.html:12` and `sequeleye.html:9`, the redirects in `polls/views.py:81` and `vuln_django/views.py:13`, password validators in `settings.py:96-121`, and scripts with integrity values in `public/base.html`.
 
 Other `csrf_exempt` views only read, so they get no row of their own, except that the SQL page can also write. The function views `index`, `detail` and `results` have no route and get no row.
 
 ## Export
 
-`python scripts/export_scan_source.py <folder>` copies the files tracked by git and leaves out `.zazz/`, `tests/`, `docs/`, `AGENTS.md`, `CLAUDE.md`, `README.md` and `scripts/answer_key.py`. The target must be new or empty and outside the checkout. Scan results are only comparable when they come from this copy.
+`python scripts/export_scan_source.py <folder>` copies the files tracked by git and leaves out `polls/tests.py`, `.zazz/`, `tests/`, `docs/`, `AGENTS.md`, `CLAUDE.md`, `README.md` and `scripts/answer_key.py`. The target must be new or empty and outside the checkout. Scan results are only comparable when they come from this copy.
 
 The original app has telling names and texts. They stay, because existing scan setups use these routes. Reports should therefore count `upstream` and `extension` rows separately.
 
@@ -124,4 +124,4 @@ The checker uses `ast` for Python and plain text for templates and settings. `up
 
 ## Change log
 
-Accepted changes to this contract are edited in place above and listed here with date, source and reason. No changes yet.
+2026-12-15 — The owner requested SCA comparisons in [001](001-python-django-baseline.md). Check the original dependency rows against the preserved inventory. Exclude the route smoke tests from the source export under [answer material](../standards/answer-material.md).

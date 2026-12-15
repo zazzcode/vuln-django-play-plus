@@ -29,18 +29,21 @@ The way of working is a small part of the [Zazz methodology](https://github.com/
 
 ## Start and test
 
-From the existing documents; the old pins need Python 3.9 or 3.10. Install nothing and start nothing unless the task asks for it.
+Use Python 3.13 in separate environments for Django 5.2.5 and 5.2.20.
+See [local setup](README.md#local-setup). Install nothing and start nothing unless the task asks for it.
+Keep `sca/requirements.txt` for inventory scans only.
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt  # requirements-fixed.txt for comparison
 python manage.py migrate
-python manage.py seed polls --number=5
+python manage.py seed_polls
 python manage.py test
 flake8 <changed files>
 python manage.py runserver 127.0.0.1:8020
 ```
 
-Specifications 001 to 004 change these commands; use the ones the merged specifications name. The all-in-one Docker image remains: `docker-compose up --build`.
+Specifications 002 to 004 change these commands. Use the ones the merged specifications name.
+The all-in-one Docker image remains available with `docker-compose up --build`.
 
 ## Rules
 

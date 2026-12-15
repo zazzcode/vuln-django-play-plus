@@ -1,8 +1,9 @@
 import datetime
 
+from django.core.management import call_command
 from django.test import TestCase
-from django.utils import timezone
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Question
 
@@ -33,11 +34,12 @@ class QuestionModelTests(TestCase):
 
     def test_was_published_recently_with_recent_question(self):
         """
-               was_publichsed_recently() returns True for questions whose pub_date
-               is within the last day
-               :return:
+        was_published_recently() returns True for questions published
+        within the last day.
                """
-        time = timezone.now() - datetime.timedelta(hours=23, minutes=59, seconds=59)
+        time = timezone.now() - datetime.timedelta(
+            hours=23, minutes=59, seconds=59,
+        )
         recent_question = Question(pub_date=time)
         self.assertIs(recent_question.was_published_recently(), True)
 
@@ -64,7 +66,7 @@ class QuestionIndexViewTests(TestCase):
         response = self.client.get(reverse('polls:index'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No polls are available.")
-        self.assertQuerysetEqual(response.context['latest_question_list'], [])
+        self.assertQuerySetEqual(response.context['latest_question_list'], [])
 
     def test_past_question(self):
         """
@@ -74,33 +76,35 @@ class QuestionIndexViewTests(TestCase):
         test_question_text = "Past question."
         create_question(question_text=test_question_text, days=-30)
         response = self.client.get(reverse('polls:index'))
-        self.assertQuerysetEqual(
+        self.assertQuerySetEqual(
             response.context['latest_question_list'],
-            ['<Question: ' + test_question_text + '>']
+            ['<Question: ' + test_question_text + '>'],
+            transform=repr,
         )
 
     def test_future_question(self):
         """
-        Questions with a pub_date in the future should not be displayed ont he index page
+        Future questions should not be displayed on the index page.
         :return:
         """
         test_question_text = "Future question."
         create_question(question_text=test_question_text, days=1)
         response = self.client.get(reverse('polls:index'))
         self.assertContains(response, "No polls are available.")
-        self.assertQuerysetEqual(response.context['latest_question_list'], [])
+        self.assertQuerySetEqual(response.context['latest_question_list'], [])
 
     def test_future_and_past_question(self):
         """
-        Even if both past and future questions exist, only past questions are displayed
+        Only past questions are displayed when both past and future exist.
         :return:
         """
         create_question(question_text="Past question.", days=-30)
         create_question(question_text="Future question.", days=1)
         response = self.client.get(reverse('polls:index'))
-        self.assertQuerysetEqual(
+        self.assertQuerySetEqual(
             response.context['latest_question_list'],
-            ['<Question: Past question.>']
+            ['<Question: Past question.>'],
+            transform=repr,
         )
 
     def test_two_past_questions(self):
@@ -111,9 +115,10 @@ class QuestionIndexViewTests(TestCase):
         create_question(question_text="Past question 1.", days=-30)
         create_question(question_text="Past question 2.", days=-5)
         response = self.client.get(reverse('polls:index'))
-        self.assertQuerysetEqual(
+        self.assertQuerySetEqual(
             response.context['latest_question_list'],
-            ['<Question: Past question 2.>', '<Question: Past question 1.>']
+            ['<Question: Past question 2.>', '<Question: Past question 1.>'],
+            transform=repr,
         )
 
 
@@ -124,7 +129,9 @@ class QuestionDetailViewTests(TestCase):
         returns a 404 not found.
         :return:
         """
-        future_question = create_question(question_text='Future question.', days=5)
+        future_question = create_question(
+            question_text='Future question.', days=5,
+        )
         url = reverse('polls:detail', args=(future_question.id,))
         response = self.client.get(url)
         self.assertEqual(response.status_code, 404)
@@ -135,7 +142,9 @@ class QuestionDetailViewTests(TestCase):
         displays the question's text
         :return:
         """
-        past_question = create_question(question_text="Past Question.", days=-5)
+        past_question = create_question(
+            question_text="Past Question.", days=-5,
+        )
         url = reverse('polls:detail', args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.questions_text)
@@ -148,7 +157,9 @@ class QuestionResultsViewTests(TestCase):
         returns a 404 not found.
         :return:
         """
-        future_question = create_question(question_text='Future question.', days=5)
+        future_question = create_question(
+            question_text='Future question.', days=5,
+        )
         url = reverse('polls:results', args=(future_question.id,))
         response = self.client.get(url)
         self.assertEqual(response.status_code, 404)
@@ -159,7 +170,9 @@ class QuestionResultsViewTests(TestCase):
         displays the question's text
         :return:
         """
-        past_question = create_question(question_text="Past Question.", days=-5)
+        past_question = create_question(
+            question_text="Past Question.", days=-5,
+        )
         url = reverse('polls:results', args=(past_question.id,))
         response = self.client.get(url)
         self.assertContains(response, past_question.questions_text)
@@ -190,3 +203,31 @@ class RouteSmokeTests(TestCase):
                 request = getattr(self.client, method.lower())
                 response = request(reverse(name, args=args), data)
                 self.assertEqual(response.status_code, status)
+
+
+class SeedPollsTests(TestCase):
+    def test_creates_five_fixed_polls_without_duplicates(self):
+        expected = {
+            'Which season do you prefer?': ['Autumn', 'Spring'],
+            'Which drink would you like?': ['Coffee', 'Tea'],
+            'Which fruit would you choose?': ['Apple', 'Orange'],
+            'Where would you take a walk?': ['Beach', 'Park'],
+            'Which pet would you choose?': ['Cat', 'Dog'],
+        }
+        published = datetime.datetime(2020, 1, 1, tzinfo=datetime.timezone.utc)
+
+        for _ in range(2):
+            call_command('seed_polls', verbosity=0)
+            questions = list(Question.objects.all())
+            self.assertCountEqual(
+                [question.questions_text for question in questions],
+                expected,
+            )
+            for question in questions:
+                self.assertEqual(question.pub_date, published)
+                self.assertSequenceEqual(
+                    question.choice_set.order_by('choice_text').values_list(
+                        'choice_text', flat=True,
+                    ),
+                    expected[question.questions_text],
+                )
