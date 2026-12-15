@@ -23,9 +23,9 @@ Read from the source on 2026-12-15; the app was not run.
 
 | | Count |
 | --- | --- |
-| Examples | 75 |
-| Locations that must be reported (main and variant) | 150 |
-| Safe twins in source | 75 |
+| Examples | 93 |
+| Locations that must be reported (main and variant; main only in 012) | 168 |
+| Safe twins in source | 93 |
 | Safe twin by version (CVE-2025-57833 on a fixed Django) | 1 |
 
 ## Order
@@ -45,8 +45,9 @@ Each specification defines its own split into draft pull requests. Once the pare
 | 9 | [009 Output and templates](../specifications/009-output-and-templates.md) | 3 | Not started |
 | 10 | [010 Files, commands, network, data](../specifications/010-files-commands-network.md) | 4 | Not started |
 | 11 | [011 Settings, exposure, race](../specifications/011-settings-and-exposure.md) | 3 | Not started |
+| 12 | [012 Branch examples](../specifications/012-branch-examples.md) | 4 | Not started |
 
-Steps 1 to 4 must be in this order. Steps 5 to 11 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings and the key.
+Steps 1 to 4 must be in this order. Steps 5 to 12 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings, the root URLs and the key.
 
 ## Code shapes that are hard for scanners
 
@@ -61,6 +62,12 @@ Steps 1 to 4 must be in this order. Steps 5 to 11 depend only on step 4, but wor
 | Decorators | ORM-003, ACC-005, CONF-003 |
 | Value stored first, used later | SQL-007, HTML-001, TPL-003, DATA-001 |
 | Framework option with no effect | ACC-004, ACC-008, MASS-002 |
+| `match` statements: same case, after the match, shared patterns, default, guard, no default | SQL-010, CMD-003, HTML-008, FILE-004, NAV-002, ORM-004 |
+| The same logic with `if`, `elif` and `else` | SQL-011, CMD-004, ORM-005 |
+| Dispatch through a dictionary, `getattr` or a class-based view's method | CMD-005, FILE-005, HTML-009, NAV-003 |
+| Early exit next to a branch that only warns | SQL-012, FILE-006 |
+| Value or container element joined after the branches | CMD-003, CMD-004, HTML-010 |
+| Branch chosen in the query, data in a JSON body, and the reverse | SQL-013, NAV-004 |
 
 ## Owner decisions
 
@@ -76,5 +83,5 @@ Steps 1 to 4 must be in this order. Steps 5 to 11 depend only on step 4, but wor
 ## Done when
 
 - `python scripts/run_local.py serve` starts the lab without Docker, and stopping it leaves nothing behind.
-- All 75 examples have proofs that pass on both Django lanes.
+- All 93 examples have proofs that pass on both Django lanes.
 - The answer key check and the export run in CI, and the export names no flaw.
