@@ -79,7 +79,7 @@ Read from the source on 2026-12-15. They get IDs `ORIG-001` and following.
 | Missing CSRF check | CWE-352 | `polls/views.py:64-81`, `polls/templates/polls/detail.html:12` | vote; the form has no token either |
 | Unpublished poll is shown and accepts votes | CWE-862 | `polls/views.py:66` | the detail and result views filter by date, this one does not |
 | Lost update | CWE-362 | `polls/views.py:76-77` | read, add one, save |
-| Secret and passwords in files | CWE-798 | `vuln_django/settings.py:22`, `Dockerfile:32-34`, `docker-micro.yml:19-21`, `stackhawk.yml:53-55`, `workspaces/management/commands/load_demo.py:104,120` | fallback key and synthetic demo accounts |
+| Secret and passwords in files | CWE-798 | `vuln_django/settings.py:22`, `Dockerfile:32-34`, `docker-micro.yml:19-21`, `stackhawk.yml:53-55`, `workspaces/management/commands/load_demo.py:108,131` | fallback key and synthetic demo accounts |
 | Weak settings | CWE-1188 | `vuln_django/settings.py:28,32` | any non-empty `DEBUG` value, also `False`, switches it on; every host is allowed |
 | Cookies without `Secure` | CWE-614 | `vuln_django/settings.py` | Django's default is not changed |
 | Request bodies in the log | CWE-532 | `vuln_django/settings.py:50,160-164` | the middleware logs headers and body at error level for 4xx and 5xx answers and hides only `Authorization` headers |

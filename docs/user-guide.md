@@ -105,7 +105,10 @@ python manage.py runserver 127.0.0.1:8020 --insecure
 
 Use these commands only on a local lab database with synthetic data.
 With debug off, the loader requires `--force`. Repeating a load leaves
-the existing demo rows in place. For a clean reset, use the temporary
+the existing demo rows in place. The loader records which members and
+workspaces it created. If a name conflicts with unrelated data, loading
+stops and rolls back. It does not restore memberships you removed.
+For a clean reset, use the temporary
 launcher. The test command leaves seeding to the individual tests.
 
 ## Run through nginx

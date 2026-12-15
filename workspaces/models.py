@@ -12,6 +12,20 @@ class Workspace(models.Model):
         return self.name
 
 
+class DemoIdentity(models.Model):
+    name = models.CharField(max_length=32, primary_key=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE,
+        related_name='+',
+    )
+    workspace = models.OneToOneField(
+        Workspace, null=True, on_delete=models.CASCADE, related_name='+',
+    )
+
+    class Meta:
+        default_permissions = ()
+
+
 class Membership(models.Model):
     class Role(models.TextChoices):
         OWNER = 'owner', 'Owner'
@@ -113,28 +127,17 @@ class Ballot(models.Model):
     def save(self, *, force_insert=False, force_update=False, using=None,
              update_fields=None):
         using = using or router.db_for_write(type(self), instance=self)
-        self._validate_option(using, update_fields)
+        if update_fields is None:
+            self._validate_option(using)
         super().save(
             force_insert=force_insert, force_update=force_update, using=using,
             update_fields=update_fields,
         )
 
-    def _validate_option(self, using, update_fields=None):
-        survey_id = self.survey_id
-        option_id = self.option_id
-        if update_fields and self.pk is not None:
-            stored_survey, stored_option = (
-                type(self).objects.using(using).values_list(
-                    'survey_id', 'option_id',
-                ).get(pk=self.pk)
-            )
-            if not {'survey', 'survey_id'}.intersection(update_fields):
-                survey_id = stored_survey
-            if not {'option', 'option_id'}.intersection(update_fields):
-                option_id = stored_option
-        if option_id is not None and Option.objects.using(using).filter(
-            pk=option_id,
-        ).exclude(survey_id=survey_id).exists():
+    def _validate_option(self, using):
+        if self.option_id is not None and Option.objects.using(using).filter(
+            pk=self.option_id,
+        ).exclude(survey_id=self.survey_id).exists():
             raise ValidationError(
                 {'option': 'Choose an option from this survey.'},
             )

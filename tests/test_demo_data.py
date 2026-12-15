@@ -11,13 +11,15 @@ from django.utils import timezone
 from accounts.models import Profile
 from discussion.models import Comment
 from polls.models import Choice, Question
-from workspaces.models import Ballot, Membership, Option, Survey, Workspace
+from workspaces.models import (
+    Ballot, DemoIdentity, Membership, Option, Survey, Workspace,
+)
 
 
 User = get_user_model()
 MODELS = (
     User, Profile, Workspace, Membership, Survey, Option, Ballot, Comment,
-    Question, Choice,
+    Question, Choice, DemoIdentity,
 )
 
 
@@ -44,7 +46,7 @@ class DemoDataTests(TestCase):
     def test_exact_fixtures_and_repeat_load(self):
         self.load()
         self.assertEqual([model.objects.count() for model in MODELS],
-                         [5, 5, 2, 5, 6, 18, 2, 4, 5, 10])
+                         [5, 5, 2, 5, 6, 18, 2, 4, 5, 10, 6])
         for username in ('admin', 'ada', 'ben', 'cleo', 'dan'):
             user = User.objects.get(username=username)
             self.assertTrue(user.check_password(f'{username}password'))
@@ -91,6 +93,13 @@ class DemoDataTests(TestCase):
         self.load(force=True)
         self.assertEqual(snapshot(), before)
 
+    def test_repeat_load_does_not_restore_revoked_membership(self):
+        self.load(force=True)
+        Membership.objects.filter(user__username='ada').delete()
+        before = snapshot()
+        self.load(force=True)
+        self.assertEqual(snapshot(), before)
+
     def test_configured_administrator_is_reused(self):
         user = User.objects.create_superuser('operator', password='custom')
         outsider = User.objects.create_user('visitor', password='another')
@@ -118,5 +127,24 @@ class DemoDataTests(TestCase):
         User.objects.create_user('dan', 'dan@example.invalid')
         before = snapshot()
         with self.assertRaisesMessage(CommandError, "'dan' conflicts"):
+            self.load(force=True)
+        self.assertEqual(snapshot(), before)
+
+    def test_existing_profile_does_not_identify_demo_user(self):
+        user = User.objects.create_user('ada', 'ada@example.invalid')
+        Profile.objects.create(user=user, display_name='Ada', bio='Member')
+        before = snapshot()
+        with self.assertRaisesMessage(CommandError, "'ada' conflicts"):
+            self.load(force=True)
+        self.assertEqual(snapshot(), before)
+
+    def test_existing_workspace_is_not_given_demo_members(self):
+        workspace = Workspace.objects.create(name='North', slug='north')
+        owner = User.objects.create_user('organizer')
+        Membership.objects.create(
+            workspace=workspace, user=owner, role='owner',
+        )
+        before = snapshot()
+        with self.assertRaisesMessage(CommandError, "'north' conflicts"):
             self.load(force=True)
         self.assertEqual(snapshot(), before)

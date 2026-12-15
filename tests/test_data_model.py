@@ -58,3 +58,27 @@ class DataModelTests(TestCase):
         self.option.survey = self.other
         with self.assertRaisesMessage(ValidationError, 'has ballots'):
             self.option.save()
+
+    def test_related_manager_cannot_move_an_option_with_ballots(self):
+        ballot = Ballot.objects.create(
+            survey=self.survey, option=self.option, voter=self.user,
+            cast_at=self.survey.opens_at,
+        )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.other.option_set.add(ballot.option)
+        self.option.refresh_from_db()
+        self.assertEqual(self.option.survey_id, ballot.survey_id)
+
+    def test_bulk_ballot_writes_require_a_matching_option(self):
+        ballot = Ballot(
+            survey=self.other, option=self.option, voter=self.user,
+            cast_at=self.survey.opens_at,
+        )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Ballot.objects.bulk_create([ballot])
+        ballot.survey = self.survey
+        ballot.save()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Ballot.objects.filter(pk=ballot.pk).update(survey=self.other)
+        ballot.refresh_from_db()
+        self.assertEqual(ballot.survey_id, self.option.survey_id)

@@ -43,11 +43,11 @@ Keep `polls/`, its routes and the home redirect unchanged. No new voting, commen
 | `workspaces.Ballot` | `survey`, `option`, `voter`, `note`, `cast_at`; unique per survey and voter |
 | `discussion.Comment` | `survey`, `author`, `body`, `is_hidden`, `created_at` |
 
-Enforce both uniqueness rules in the database. A ballot’s option must belong to its survey. Use timezone-aware dates and a callable default for survey settings.
+Enforce both uniqueness rules in the database. A ballot’s option must belong to its survey even after bulk writes or moving options through a related manager. Use timezone-aware dates and a callable default for survey settings.
 
 ## Seed data
 
-Run `python manage.py load_demo` in one transaction. With `DEBUG` off, fail before writes unless given `--force`. This flag only permits the demo load. Preserve existing passwords, privileges and unrelated records. Reject conflicting identities, including an ordinary account occupying the administrator name. Repeating a successful load must leave all rows unchanged.
+Run `python manage.py load_demo` in one transaction. With `DEBUG` off, fail before writes unless given `--force`. This flag only permits the demo load. Preserve existing passwords, privileges and unrelated records. Reject conflicting identities, including an ordinary account occupying the administrator name. Repeating a successful load must leave all rows unchanged. Record the members and workspaces created by the loader in a private identity table. A matching slug, email or profile alone cannot establish that a row belongs to the demo.
 
 - Create five users with profiles. The default superuser is `admin` with password `adminpassword`. Ordinary users are `ada`, `ben`, `cleo` and `dan`. Each synthetic password is the username followed by `password`. List them in the README.
 - In `north`, Ada owns the workspace, Cleo edits and Ben votes. In `south`, Ben owns the workspace and Dan votes.
@@ -105,3 +105,13 @@ Follow [AGENTS.md](../../AGENTS.md) and the [specification workflow](README.md#h
 **Rationale and summary.** The launcher starts with debug off and the images already create an administrator. Specify the load order, identity handling and visibility rules while retaining the original polls pages.
 
 **Verification impact.** Verify repeat loads and configured administrators before checking page and API access in the second draft.
+
+### 2026-12-15 16:28 EST — Cover identity collisions and related writes
+
+**Source.** [Independent review of #7](https://github.com/zazzcode/vuln-django-play-plus/pull/7#issuecomment-7750409430).
+
+**Changed sections.** [Data model](#data-model) and [seed data](#seed-data).
+
+**Rationale and summary.** The loader needs to distinguish its own records from unrelated accounts and workspaces. A related manager can move options without calling model validation.
+
+**Verification impact.** AC1 compares full snapshots after identity conflicts and checks ballot consistency after related and bulk writes on both databases.

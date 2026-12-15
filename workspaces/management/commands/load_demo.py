@@ -10,7 +10,9 @@ from django.db import transaction
 
 from accounts.models import Profile
 from discussion.models import Comment
-from workspaces.models import Ballot, Membership, Option, Survey, Workspace
+from workspaces.models import (
+    Ballot, DemoIdentity, Membership, Option, Survey, Workspace,
+)
 
 
 SAMPLE_TIME = datetime(2020, 1, 2, 12, tzinfo=timezone.utc)
@@ -47,15 +49,17 @@ class Command(BaseCommand):
         )
         members = {username: self._member(username) for username in MEMBERS}
         published = {}
+        workspaces = Workspace.objects.select_for_update()
         for slug, name, roles, titles in WORKSPACES:
-            workspace, _ = Workspace.objects.get_or_create(
+            workspace, created = workspaces.get_or_create(
                 slug=slug, defaults={'name': name},
             )
-            for username, role in roles:
-                Membership.objects.get_or_create(
-                    workspace=workspace, user=members[username],
-                    defaults={'role': role},
-                )
+            self._identify(slug, created, workspace=workspace)
+            if created:
+                for username, role in roles:
+                    Membership.objects.create(
+                        workspace=workspace, user=members[username], role=role,
+                    )
             owner = members[roles[0][0]]
             for index, title in enumerate(titles):
                 survey, _ = Survey.objects.get_or_create(
@@ -111,9 +115,16 @@ class Command(BaseCommand):
             raise CommandError('The demo administrator account conflicts.')
         return administrator
 
+    def _identify(self, name, created, **target):
+        if created:
+            DemoIdentity.objects.get_or_create(name=name, defaults=target)
+        if not DemoIdentity.objects.filter(name=name, **target).exists():
+            raise CommandError(f'The demo identity {name!r} conflicts.')
+
     def _member(self, username):
         email = f'{username}@example.invalid'
-        user, created = get_user_model().objects.get_or_create(
+        users = get_user_model().objects.select_for_update()
+        user, created = users.get_or_create(
             username=username,
             defaults={
                 'email': email,
@@ -123,6 +134,7 @@ class Command(BaseCommand):
         if (user.email != email or user.is_staff or user.is_superuser
                 or not user.is_active):
             raise CommandError(f'The demo account {username!r} conflicts.')
+        self._identify(username, created, user=user)
         if created:
             Profile.objects.create(
                 user=user, display_name=username.capitalize(),
