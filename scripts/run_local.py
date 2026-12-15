@@ -76,6 +76,7 @@ def database_env(data, sqlite):
         yield env
         return
 
+    from fasteners import InterProcessLock
     from pixeltable_pgserver import get_server
     from psycopg.conninfo import conninfo_to_dict
 
@@ -89,8 +90,11 @@ def database_env(data, sqlite):
         server = get_server(
             data, cleanup_mode='delete', start=False, postgres_version=16,
         )
-        # Keep the library's long-path socket fallback private and temporary.
+        # pgserver 0.7.2 creates its shared lock at import time, before
+        # the instance has a private socket directory.
         server.runtime_path = Path(runtime)
+        server.lock_path = server.runtime_path / '.lockfile'
+        server._lock = InterProcessLock(server.lock_path)
         previous_umask = os.umask(0o077)
         try:
             server.start()

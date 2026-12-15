@@ -226,6 +226,17 @@ class LauncherTests(unittest.TestCase):
             timeout=60,
         )
 
+    def test_postgres_leaves_shared_temp_directory_untouched(self):
+        shared = self.parent.parent / 'shared'
+        shared.mkdir(mode=0o700)
+        self.env.update(dict.fromkeys(
+            ('TEMP', 'TMP', 'TMPDIR', 'HOME', 'XDG_RUNTIME_DIR'), str(shared),
+        ))
+        result = self.run_launcher('manage', 'check')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(list(shared.iterdir()), [])
+        self.assert_clean()
+
     def test_forwarded_commands_and_failed_manage_cleanup(self):
         for sqlite in (False, True):
             with self.subTest(sqlite=sqlite):
