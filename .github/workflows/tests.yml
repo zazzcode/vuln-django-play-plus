@@ -26,13 +26,19 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python scripts/answer_key.py --check
+      - run: >-
+          python -c "import subprocess, sys, tempfile;
+          d = tempfile.mkdtemp(prefix='scan-export-');
+          subprocess.run([sys.executable, 'scripts/export_scan_source.py', d], check=True);
+          subprocess.run([sys.executable, 'manage.py', 'check'], cwd=d, check=True)"
       - run: python scripts/run_local.py test
       - run: python scripts/run_local.py --sqlite test
       - run: >-
           python -m flake8 polls/tests.py polls/management setup.py
           accounts api discussion workspaces
           vuln_django/settings.py vuln_django/urls.py
-          scripts/run_local.py scripts/answer_key.py tests
+          scripts/run_local.py scripts/answer_key.py
+          scripts/export_scan_source.py tests
 
   micro:
     runs-on: ubuntu-latest

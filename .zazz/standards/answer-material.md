@@ -11,7 +11,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `.zazz/` | Specifications, the plan, these standards and the local handoff name every weakness |
 | `AGENTS.md` | Its lab rules describe how the weaknesses are built |
 | `CLAUDE.md`, `README.md` | Explain the lab and the dependency comparison |
-| `docs/` | Includes `docs/user-guide.md` with lab and test context and the planned scanning guide of specification 004 |
+| `docs/` | Includes `docs/user-guide.md` with lab and test context and `docs/scanning.md` (specification 004) |
 | `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
 | `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
 | `tests/test-micro.sh` | Verifies the micro container identity and synthetic admin login |
@@ -20,6 +20,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_run_local.py` | Follows the original database link and checks its result on both backends |
 | `tests/test_original_examples.py` | Proofs of the original app's key rows (specification 004) |
 | `tests/test_answer_key.py` | Verifies the answer key generator, checker and catalogue rows |
+| `tests/test_wording.py` | Verifies the scanner source export and checks new apps for forbidden wording |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 
