@@ -32,7 +32,7 @@ clean up automatically.
 
 Follow [local setup](README.md#local-setup) for separate environments.
 Run `python scripts/run_local.py serve` as an ordinary user to start the localhost
-server with a fresh database and five polls. Ctrl-C stops it and removes the data. Docker supplies the default synthetic administrator.
+server with a fresh database and [demo accounts](README.md#usage). Ctrl-C stops it and removes the data.
 
 **Testing and Code Quality:**
 ```bash
@@ -52,6 +52,7 @@ coverage run --source='.' manage.py test
   - `models.py`: Question and Choice models
   - `views.py`: Contains vulnerable views with CSRF exemptions
   - `templates/`: HTML templates for polls interface
+- **accounts/**, **workspaces/** and **discussion/** contain profiles, membership, surveys, votes and comments.
 - **templates/**: Shared templates including admin customizations
 
 ### Key Components
@@ -72,7 +73,7 @@ The application uses environment variables for configuration:
 
 - Uses Django's built-in testing framework
 - Coverage reporting available via coverage.py
-- The launcher migrates and runs `seed_polls` before `serve` and `manage`
+- The launcher migrates and runs `load_demo --force` before `serve` and `manage`
 
 ### CI/CD Integration
 
@@ -87,6 +88,6 @@ Other configurations include the following.
 
 - Docker admin credentials: admin/adminpassword
 - Application runs on port 8020 by default
-- Uses `seed_polls` for fixed test data
+- The demo loader calls `seed_polls` for the original questions
 - Request logging enabled via `django-request-logging`
 - Static files served from `/static/` URL path

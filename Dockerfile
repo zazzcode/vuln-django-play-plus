@@ -8,6 +8,9 @@ COPY vuln_django/ /opt/app/vuln_django/vuln_django
 COPY static/ /opt/app/vuln_django/static
 COPY templates/ /opt/app/vuln_django/templates
 COPY polls/ /opt/app/vuln_django/polls
+COPY accounts/ /opt/app/vuln_django/accounts
+COPY discussion/ /opt/app/vuln_django/discussion
+COPY workspaces/ /opt/app/vuln_django/workspaces
 COPY manage.py /opt/app/vuln_django/
 
 # Create a "micro" stage to run as a gunicorn container
@@ -23,7 +26,7 @@ CMD ["/usr/bin/setpriv", "--reuid=www-data", "--regid=www-data", "--init-groups"
 
 # Create a "dev" stage as the default final build target.
 #  - Includes sqlite and nginx
-#  - Runs data migrations and seeds poll data
+#  - Runs data migrations and loads demo data
 FROM base AS dev
 
 ARG DJANGO_SUPERUSER_USERNAME=admin
@@ -50,8 +53,8 @@ RUN ln -sf /dev/stdout /var/log/nginx/access.log \
 RUN chown -R www-data:www-data /opt/app \
 	&& python vuln_django/manage.py migrate
 RUN python vuln_django/manage.py createsuperuser --no-input \
-	&& chown -R www-data:www-data /opt/app \
-	&& python vuln_django/manage.py seed_polls
+	&& python vuln_django/manage.py load_demo --force \
+	&& chown -R www-data:www-data /opt/app
 
 STOPSIGNAL SIGINT
 CMD ["/opt/app/start-server.sh"]

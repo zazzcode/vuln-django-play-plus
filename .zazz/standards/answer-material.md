@@ -15,6 +15,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
 | `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
 | `tests/test-micro.sh` | Verifies the micro container identity and synthetic admin login |
+| `tests/test_data_model.py`, `tests/test_demo_data.py` | Describe the shared data relationships, identities and seed checks |
 | `tests/test_run_local.py` | Follows the original database link and checks its result on both backends |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |

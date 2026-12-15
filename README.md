@@ -33,7 +33,7 @@ python scripts/run_local.py serve
 ```
 
 Open [the polls](http://127.0.0.1:8020/polls/). Each start creates a private
-database, applies migrations and loads five polls. Stop with Ctrl-C. The
+database, applies migrations and loads the [demo data](#usage). Stop with Ctrl-C. The
 launcher stops the app and database and deletes the temporary data. The next
 start resets all votes. The development server serves local static files with
 debug off. Restart it to pick up code changes.
@@ -71,7 +71,7 @@ Stop any other instance on that port first.
 ### PostgreSQL and nginx
 
 Use this option to test the same temporary Postgres database behind nginx.
-The app container runs migrations, loads five polls and creates the synthetic
+The app container runs migrations, loads the demo and creates the synthetic
 administrator at startup. There is no separate database container.
 
 ```bash
@@ -101,8 +101,22 @@ Press Ctrl-C and run `docker compose down` when finished.
 ### Run the docker container
 ```docker run -it -p 127.0.0.1:8020:8020 vuln_django:latest```
 
-# Usage
+## Usage
 
-- Browse to the polls with http://127.0.0.1:8020/polls/
-- Docker administrator login http://127.0.0.1:8020/admin/
-    * admin:adminpassword
+Open [the original polls](http://127.0.0.1:8020/polls/) or sign in to
+[Django admin](http://127.0.0.1:8020/admin/) as the demo administrator.
+The launcher and both Docker setups include five polls, two workspaces,
+six surveys, eighteen options, two sample ballots and four comments.
+
+| Synthetic user | Password | North | South |
+| --- | --- | --- | --- |
+| `ada` | `adapassword` | Owner | — |
+| `ben` | `benpassword` | Voter | Owner |
+| `cleo` | `cleopassword` | Editor | — |
+| `dan` | `danpassword` | — | Voter |
+| `admin` | `adminpassword` | — | — |
+
+Only the administrator can use Django admin. The launcher runs migrations
+and `load_demo --force` on a fresh private database for each `serve` or
+`manage` command. For a persistent lab database, see the
+[user guide](docs/user-guide.md#choose-a-command).

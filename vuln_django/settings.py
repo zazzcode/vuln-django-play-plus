@@ -34,6 +34,9 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", '*').split(" ")
 # Application definition
 
 INSTALLED_APPS = [
+    "accounts",
+    "workspaces",
+    "discussion",
     'polls.apps.PollsConfig',
     'django.contrib.admin',
     'django.contrib.auth',

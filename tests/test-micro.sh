@@ -50,6 +50,12 @@ token=$(sed -n 's/.*name="csrfmiddlewaretoken" value="\([^"]*\)".*/\1/p' "$tmp/l
     --data-urlencode 'next=/admin/' "$admin" >"$tmp/login-result.html"
 "${request[@]}" -b "$tmp/cookies" "$base/admin/" >"$tmp/admin.html"
 grep -Fq 'Site administration' "$tmp/admin.html"
+"${request[@]}" -b "$tmp/cookies" "$base/admin/workspaces/survey/" >"$tmp/surveys.html"
+grep -Fxq '6 surveys' "$tmp/surveys.html"
+grep -Fq 'Community garden' "$tmp/surveys.html"
+grep -Fq 'Weekend market' "$tmp/surveys.html"
+"${request[@]}" -b "$tmp/cookies" "$base/admin/auth/user/?is_superuser__exact=1" >"$tmp/users.html"
+grep -Fxq '1 user' "$tmp/users.html"
 
 cluster=$("${compose[@]}" exec -T vuln-django sh -ec '
     for pidfile in /tmp/polls-lab-*/postmaster.pid; do
