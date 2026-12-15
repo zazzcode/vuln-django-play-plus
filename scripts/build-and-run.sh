@@ -16,7 +16,7 @@ $(dirname $0)/migrations.sh
 ${EXEC_CMD} python manage.py createsuperuser --no-input
 
 # Seed database with test data
-${EXEC_CMD} python manage.py seed polls --number=5
+${EXEC_CMD} python manage.py seed_polls
 
 # Run unit tests
 ${EXEC_CMD} python manage.py test

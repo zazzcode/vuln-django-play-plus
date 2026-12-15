@@ -9,7 +9,7 @@ services:
       - ./nginx.conf.micro:/etc/nginx/nginx.conf:ro
       - ./static:/opt/app/vuln_django/static:ro
     ports:
-      - 8020:8020
+      - "127.0.0.1:8020:8020"
     depends_on:
       - vuln-django
 

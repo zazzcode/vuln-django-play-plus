@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-[AGENTS.md](AGENTS.md) is authoritative for agent startup, rules and skills (`.agents/skills/`). The text below is from the original project.
+[AGENTS.md](AGENTS.md) is authoritative for agent startup, rules and skills (`.agents/skills/`). Use Python 3.13 with Django 5.2.5 by default or 5.2.20 for comparison.
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -39,27 +39,13 @@ docker-compose -f docker-micro.yml up --detach
 
 ### Local Development
 
-**Install Dependencies:**
-```bash
-pip install -r requirements.txt
-```
-
-**Run Development Server:**
-```bash
-python manage.py runserver 8020
-```
-
-**Database Operations:**
-```bash
-python manage.py migrate
-python manage.py createsuperuser --no-input
-python manage.py seed polls --number=5
-```
+Follow [local setup](README.md#local-setup) for separate environments, migrations,
+fixed sample data and the localhost server. Only Docker creates the default admin account.
 
 **Testing and Code Quality:**
 ```bash
 python manage.py test
-flake8 .
+flake8 <changed files>
 coverage run --source='.' manage.py test
 ```
 
@@ -80,25 +66,6 @@ coverage run --source='.' manage.py test
 **Database Support:**
 - SQLite (default for local development)
 - PostgreSQL (microservice deployment)
-- MySQL (supported via mysqlclient)
-
-**Vulnerable Endpoints:**
-- `/polls/inject/<str:injector_str>/`: XSS vulnerability demonstration
-- `/polls/sql_injector/`: SQL injection endpoint
-- `/polls/search/`: Search functionality with potential XSS
-
-**Security Features Disabled:**
-- CSRF protection disabled on key views (`@csrf_exempt`)
-- Debug mode configurable via environment variables
-- Relaxed ALLOWED_HOSTS setting
-
-### Docker Updates (2024)
-
-The Docker configuration has been updated to work with modern systems:
-- Base image upgraded from `python:3.7-buster` to `python:3.9-slim`
-- Added system dependencies for building Python packages (build-essential, libmysqlclient-dev, libpq-dev)
-- Updated Python dependencies to compatible versions while preserving vulnerabilities
-- Fixed dependency conflicts (e.g., Markdown version compatibility with martor)
 
 ### Environment Configuration
 
@@ -113,7 +80,7 @@ The application uses environment variables for configuration:
 - Uses Django's built-in testing framework
 - Run tests with `python manage.py test`
 - Coverage reporting available via coverage.py
-- Seeds test data with `python manage.py seed polls --number=5`
+- Seeds test data with `python manage.py seed_polls`
 
 ### CI/CD Integration
 
@@ -125,8 +92,8 @@ Multiple CI/CD configurations provided:
 
 ## Development Notes
 
-- Default admin credentials: admin/adminpassword
+- Docker admin credentials: admin/adminpassword
 - Application runs on port 8020 by default
-- Uses `django-seed` for generating test data
+- Uses `seed_polls` for fixed test data
 - Request logging enabled via `django-request-logging`
 - Static files served from `/static/` URL path

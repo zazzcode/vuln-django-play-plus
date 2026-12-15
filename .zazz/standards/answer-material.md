@@ -10,10 +10,13 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `scripts/answer_key.py` | Reads and checks the key |
 | `.zazz/` | Specifications, the plan, these standards and the local handoff name every weakness |
 | `AGENTS.md` | Its lab rules describe how the weaknesses are built |
-| `CLAUDE.md`, `README.md` | Their text from the original project describes some weaknesses |
+| `CLAUDE.md`, `README.md` | Explain the lab and the dependency comparison |
 | `docs/` | Any page that describes a weakness, such as the scanning guide of specification 004 |
 | `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
+| `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
+
+Keep `sca/requirements.txt` available for dependency scans. It contains the original pins without expected findings.
 
 The Git history contains the same answers, in earlier versions of these files and in commit and pull
 request text. A copy therefore starts with a new history; it is never a fork or a clone of this one.

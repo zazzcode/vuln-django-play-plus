@@ -6,7 +6,7 @@ Issue: [#1](https://github.com/zazzcode/vuln-django-play-plus/issues/1). Specifi
 
 Turn this small Django polls app into a lab for security scanners, like [vuln-nextjs](https://github.com/zazzcode/vuln-nextjs): many realistic flaws that need Django's ORM and a real data model, a safe twin for each, a local start without Docker, and a machine-readable answer key.
 
-## Current state
+## Starting point
 
 Read from the source on 2026-12-15; the app was not run.
 
@@ -34,7 +34,7 @@ Every step is one or more small draft pull requests; the split is in each specif
 
 | Step | Specification | Pull requests | Status |
 | --- | --- | --- | --- |
-| 1 | [001 Python and Django baseline](../specifications/001-python-django-baseline.md) | 1 | Not started |
+| 1 | [001 Python and Django baseline](../specifications/001-python-django-baseline.md) | 1 | [Draft #3](https://github.com/zazzcode/vuln-django-play-plus/pull/3) reviewed, awaiting owner merge |
 | 2 | [002 Postgres without Docker](../specifications/002-postgres-without-docker.md) | 2 | Not started |
 | 3 | [003 Shared data model and seed data](../specifications/003-shared-data-model.md) | 2 | Not started |
 | 4 | [004 Answer key](../specifications/004-answer-key.md) | 2 | Not started |
@@ -62,15 +62,16 @@ Steps 1 to 4 must be in this order. Steps 5 to 11 depend only on step 4, but wor
 | Value stored first, used later | SQL-007, HTML-001, TPL-003, DATA-001 |
 | Framework option with no effect | ACC-004, ACC-008, MASS-002 |
 
+## Owner decisions
+
+1. **Default Django release.** Use 5.2.5 for the lab and 5.2.20 for comparison. See the [version decision](../specifications/006-cve-2025-57833.md#version-decision).
+2. **Database.** Use real Postgres with temporary files through `pixeltable-pgserver` and keep SQLite as the fallback.
+3. **Old package pins.** Retain the original manifest for software composition analysis (SCA) only, separate from both runtime lanes in [001](../specifications/001-python-django-baseline.md).
+4. **Licence.** Leave the licence file absent. Clarify the terms with the original project before copying code elsewhere.
+
 ## Decisions for the owner
 
-The specifications use the first option until the owner says otherwise.
-
-1. **Default Django release.** 5.2.5, which is affected by CVE-2025-57833 and by 42 other CVEs in PyPI's data, with 5.2.20 as second lane; or the opposite.
-2. **Database.** Real Postgres with temporary files and no Node; or PGlite, purely in memory, with Node and one shared connection.
-3. **Old package pins.** Remove them; or keep them in a file that only audits read.
-4. **Licence.** The repository has no licence file. Clarify with the original project before copying code elsewhere.
-5. **Licence of the review fix skill.** `pr-feedback-resolution` comes from a project published under the GNU GPL version 3; the other skills come from an MIT project, whose licence is kept in `.agents/LICENSE-zazz-skills`. Keep the skill under its terms; or, as its author, allow it here without them; or replace it.
+**Licence of the review fix skill.** `pr-feedback-resolution` comes from a project published under the GNU GPL version 3; the other skills come from an MIT project, whose licence is kept in `.agents/LICENSE-zazz-skills`. Keep the skill under its terms; or, as its author, allow it here without them; or replace it.
 
 ## Done when
 

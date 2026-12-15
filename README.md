@@ -9,14 +9,44 @@ turns off the built in protections to prevent that.
 
 # Build and run
 
-## Prerequisites
+## Local setup
 
-If you are building on a Mac, you will need to have MySQL and PostgreSQL installed to satisfy dependencies for the MySQL and Postgres client modules listed in `requirements.txt`.
+Keep this training app on 127.0.0.1 and use synthetic data only. Python 3.13
+and SQLite are enough for local development. No database server or compiler is
+required. From the repository root, create the default Django 5.2.5 environment.
 
-```shell script
-brew install postgresql
-brew install mysql
+```bash
+python3.13 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_polls
+python manage.py test
+python manage.py runserver 127.0.0.1:8020 --insecure
 ```
+
+The `--insecure` flag lets Django serve the polls stylesheet and admin assets
+with `DEBUG` off. Use it only for local development on 127.0.0.1.
+
+Open [the polls](http://127.0.0.1:8020/polls/). Stop the server with Ctrl-C.
+Running `seed_polls` again keeps the same five sample polls.
+For local admin access, run `python manage.py createsuperuser` with synthetic details.
+
+To compare Django 5.2.20, use a separate environment with the same common packages.
+
+```bash
+deactivate
+python3.13 -m venv .venv-fixed
+. .venv-fixed/bin/activate
+python -m pip install -r requirements-fixed.txt
+python manage.py test
+```
+
+### Software composition analysis
+
+Give SCA tools [the original dependency inventory](sca/requirements.txt) to compare
+their reports on the same historical versions. This file is for scanning only.
+Keep its findings separate from those for the two installed environments.
 
 ## Using docker-compose
 
@@ -40,7 +70,7 @@ docker-compose build
 ```
 
 ### Microservice vuln_django
-The `docker-micro-pg` Docker Compose configuration builds a microservice version of vuln_django, with separate containers running an Nginx front-end, and PostgreSQL database. 
+The `docker-micro.yml` Docker Compose configuration builds a microservice version of vuln_django, with separate containers running an Nginx front-end, and PostgreSQL database.
 
 Build, run, and run data migrations:
 ```shell script
@@ -65,10 +95,10 @@ To do that plus run HawkScan against it, run:
 ```docker build -t vuln_django .```
 
 ### Run the docker container
-```docker run -it -p 8020:8020 vuln_django:latest```
+```docker run -it -p 127.0.0.1:8020:8020 vuln_django:latest```
 
 # Usage
 
-- Browse to the polls with http://localhost:8020/polls/
-- Administrator login http://localhost:8020/admin/
+- Browse to the polls with http://127.0.0.1:8020/polls/
+- Docker administrator login http://127.0.0.1:8020/admin/
     * admin:adminpassword

@@ -1,3 +1,8 @@
 .git
 **/*.sqlite3
 venv
+.venv*
+.zazz
+.agents
+sca
+**/__pycache__
