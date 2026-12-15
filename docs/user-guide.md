@@ -21,8 +21,8 @@ results show one vote. The application and database stay up while this command r
 The launcher uses **PostgreSQL 16** from `pixeltable-pgserver==0.7.2`.
 Postgres keeps its data in a private temporary directory on disk. This gives
 Django a real database with separate connections for requests and tests.
-You do not need Docker, Node, a database administrator account or a running
-database service.
+The local server and Django test suite run without nginx or Docker. They need
+no Node, database administrator account or running database service.
 
 ## Reset the lab
 

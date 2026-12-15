@@ -20,7 +20,8 @@ CVE-2025-57833 demonstration will compare the same feature on both versions.
 **PostgreSQL 16 is the default for the launcher**, including `serve` and `test`.
 No environment variable is needed. Use Python 3.13 and an ordinary user account.
 The `pixeltable-pgserver` package supplies the database and stores temporary
-files on disk. No Docker, Node or system database installation is required.
+files on disk. The launcher needs no nginx, Docker, Node or system database
+installation.
 
 From the repository root, create the Django 5.2.5 environment and start the app.
 
