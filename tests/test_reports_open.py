@@ -52,8 +52,10 @@ class OpenSurveySearchTests(TestCase):
     def test_main_open_surveys(self):
         # SQL-003 main: open_surveys on /reports/open/
         self.client.logout()
-        denied = self.client.get('/reports/open/')
-        self.assertEqual(denied.status_code, 302)
+        for path in ('/reports/open/', '/reports/open/weighted/',
+                     '/reports/open/search/'):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 302)
         self.client.force_login(self.editor)
 
         normal = self.client.get('/reports/open/', {'word': 'Published'})

@@ -91,8 +91,10 @@ class BallotNoteSearchTests(TestCase):
     def test_main_ballot_note_search(self):
         # SQL-001 main: ballot_search on /reports/ballots/
         self.client.logout()
-        denied = self.client.get('/reports/ballots/')
-        self.assertEqual(denied.status_code, 302)
+        for path in ('/reports/ballots/', '/reports/activity/',
+                     '/reports/history/'):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 302)
         self.client.force_login(self.editor)
 
         normal = self.client.get('/reports/ballots/', {'note': 'support'})

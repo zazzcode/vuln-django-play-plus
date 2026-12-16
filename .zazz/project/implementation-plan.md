@@ -39,7 +39,7 @@ Each specification defines its own split into draft pull requests. Once the pare
 | 3 | [003 Shared data model and seed data](../specifications/003-shared-data-model.md) | 2 | [Models and demo data #7](https://github.com/zazzcode/vuln-django-play-plus/pull/7) reviewed and fixed. [Member pages and API #8](https://github.com/zazzcode/vuln-django-play-plus/pull/8) reviewed and fixed. Owner merges #5, #7, then #8 |
 | 4 | [004 Answer key](../specifications/004-answer-key.md) | 2 | [Catalogue and checker #9](https://github.com/zazzcode/vuln-django-play-plus/pull/9) reviewed and fixed. [Export and wording #10](https://github.com/zazzcode/vuln-django-play-plus/pull/10) reviewed and fixed. Owner merges #5, #7, #8, #9, then #10 |
 | 5 | [006 CVE-2025-57833](../specifications/006-cve-2025-57833.md) | 1 | [Groups and dependency rows #11](https://github.com/zazzcode/vuln-django-play-plus/pull/11) reviewed and fixed. Owner merges #5, #7, #8, #9, #10, then #11 |
-| 6 | [005 SQL and ORM](../specifications/005-sql-and-orm.md) | 3 | Not started |
+| 6 | [005 SQL and ORM](../specifications/005-sql-and-orm.md) | 3 | [Searches, raw titles, extra filters and counts #12](https://github.com/zazzcode/vuln-django-play-plus/pull/12) reviewed and fixed (SQL-001..004). SQL-005..009 and ORM-001..003 not started. Owner merges #5, #7, #8, #9, #10, #11, then #12 |
 | 7 | [007 Access control and mass assignment](../specifications/007-access-and-assignment.md) | 3 | Not started |
 | 8 | [008 Accounts and logging](../specifications/008-accounts-and-logging.md) | 3 | Not started |
 | 9 | [009 Output and templates](../specifications/009-output-and-templates.md) | 3 | Not started |

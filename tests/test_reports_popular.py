@@ -54,8 +54,10 @@ class PopularSurveyTests(TestCase):
     def test_main_popular_surveys(self):
         # SQL-004 main: popular_surveys on /reports/popular/
         self.client.logout()
-        denied = self.client.get('/reports/popular/')
-        self.assertEqual(denied.status_code, 302)
+        for path in ('/reports/popular/', '/reports/options/',
+                     '/reports/popular/range/'):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 302)
         self.client.force_login(self.editor)
 
         normal = self.client.get('/reports/popular/', {'minimum': '0'})
