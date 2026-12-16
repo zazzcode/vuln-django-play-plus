@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "workspaces",
     "discussion",
     "reports",
+    "library",
     "api",
     "rest_framework",
     'polls.apps.PollsConfig',
@@ -153,6 +154,10 @@ PUBLIC_BASE_URL = os.environ.get(
 
 FEEDBACK_LOG = os.environ.get(
     'FEEDBACK_LOG', os.path.join(BASE_DIR, 'feedback.log'),
+)
+
+REPORT_DIR = os.environ.get(
+    'REPORT_DIR', os.path.join(BASE_DIR, 'report-files'),
 )
 
 EMAIL_BACKEND = os.environ.get(
