@@ -53,6 +53,11 @@ class BallotCastTests(TestCase):
         # ACC-009 variant: moderate
         moderate = f'/workspaces/surveys/{self.survey.pk}/moderate/'
         self.client.force_login(self.ben)
+        denied = self.client.post(moderate, {'note': NOTE})
+        self.assertEqual(denied.status_code, 403)
+        self.survey.refresh_from_db()
+        self.assertEqual(self.survey.details, '')
+
         self.client.cookies['workspace_role'] = 'editor'
         response = self.client.post(moderate, {'note': NOTE})
         self.assertEqual(response.status_code, 302)
@@ -73,7 +78,6 @@ class BallotCastTests(TestCase):
 
         self.client.force_login(self.ada)
         response = self.client.post(respond, {
-            'voter': self.ben.pk,
             'option': self.option.pk,
         })
         self.assertEqual(response.status_code, 302)
