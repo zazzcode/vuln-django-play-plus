@@ -21,6 +21,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_original_examples.py` | Proofs of the original app's key rows (specification 004) |
 | `tests/test_answer_key.py` | Verifies the answer key generator, checker and catalogue rows |
 | `tests/test_wording.py` | Verifies the scanner source export and checks new apps for forbidden wording |
+| `tests/test_option_groups.py` | Proofs of CVE-001 on both Django lanes and its preset safe twin (specification 006) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 

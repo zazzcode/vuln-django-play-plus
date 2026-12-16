@@ -256,6 +256,15 @@ class AnswerKeyTests(SimpleTestCase):
             for row in rows
         ]
         expected_inventory = [
+            ('CVE-001', 'main', 'CWE-89', 'reports/groups.py',
+             'option_groups'),
+            ('CVE-001', 'variant', 'CWE-89', 'api/groups.py',
+             'GroupView.get_queryset'),
+            ('CVE-001', 'twin', 'CWE-89', 'reports/groups.py',
+             'preset_groups'),
+            ('CVE-001-SCA', 'main', 'CWE-1395', 'requirements.txt', 'Django'),
+            ('CVE-001-SCA', 'twin', 'CWE-1395', 'requirements-fixed.txt',
+             'Django'),
             ('ORIG-001', 'main', 'CWE-89', 'polls/views.py', 'sql_injector'),
             ('ORIG-002', 'main', 'CWE-79', 'polls/views.py', 'inject'),
             ('ORIG-003', 'main', 'CWE-79',

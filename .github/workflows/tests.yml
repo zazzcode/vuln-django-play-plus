@@ -44,10 +44,45 @@ jobs:
       - run: python scripts/run_local.py --sqlite test
       - run: >-
           python -m flake8 polls/tests.py polls/management setup.py
-          accounts api discussion workspaces
+          accounts api discussion reports workspaces
           vuln_django/settings.py vuln_django/urls.py
           scripts/run_local.py scripts/answer_key.py
           scripts/export_scan_source.py tests
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install pip-audit
+      - run: |
+          python - <<'PY'
+          import json, subprocess, sys
+          def audit(req_file):
+              proc = subprocess.run(
+                  [sys.executable, '-m', 'pip_audit', '-r', req_file,
+                   '--no-deps', '--disable-pip', '--format', 'json'],
+                  capture_output=True, text=True,
+              )
+              data = json.loads(proc.stdout)
+              return {
+                  alias
+                  for dep in data.get('dependencies', [])
+                  for vuln in dep.get('vulns', [])
+                  for alias in [vuln.get('id'), *vuln.get('aliases', [])]
+              }
+          default_ids = audit('requirements.txt')
+          fixed_ids = audit('requirements-fixed.txt')
+          assert 'CVE-2025-57833' in default_ids, (
+              f'CVE-2025-57833 missing from requirements.txt audit: {default_ids}'
+          )
+          assert 'CVE-2025-57833' not in fixed_ids, (
+              'CVE-2025-57833 unexpectedly reported for requirements-fixed.txt'
+          )
+          print('pip-audit AC4 check passed')
+          PY
 
   micro:
     runs-on: ubuntu-latest
