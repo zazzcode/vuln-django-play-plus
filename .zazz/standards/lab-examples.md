@@ -34,4 +34,4 @@ A main location or variant that stops working is a regression. Restore it; do no
 
 ## IDs
 
-`<GROUP>-<number>`, permanent once merged. Groups: `ORIG`, `SQL`, `ORM`, `CVE`, `ACC`, `MASS`, `AUTH`, `LOG`, `HTML`, `TPL`, `OUT`, `CMD`, `CODE`, `FILE`, `NET`, `NAV`, `DATA`, `TEXT`, `CONF`, `INFO`, `RACE`. IDs appear in the specifications, the key and tests, never in application source.
+`<GROUP>-<number>`, permanent once merged. Groups: `ORIG`, `SQL`, `ORM`, `CVE`, `ACC`, `MASS`, `AUTH`, `LOG`, `HTML`, `TPL`, `OUT`, `CMD`, `CODE`, `FILE`, `NET`, `NAV`, `DATA`, `TEXT`, `CONF`, `INFO`, `RACE`, `CALL`. IDs appear in the specifications, the key and tests, never in application source.
