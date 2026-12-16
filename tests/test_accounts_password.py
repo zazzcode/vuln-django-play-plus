@@ -58,6 +58,7 @@ class RecoveryPasswordTests(TestCase):
         self.assertContains(page, 'csrfmiddlewaretoken')
         response = self.client.post('/accounts/recover/new-password/', {
             'code': CODE,
+            'user': 'ada',
             'password': NEW,
         })
         self.assertContains(response, 'The password is saved')
@@ -69,3 +70,13 @@ class RecoveryPasswordTests(TestCase):
             authenticate(username='ada', password='adapassword'),
         )
         self.assertIsNone(authenticate(username='ada', password=NEW))
+
+        RecoveryRequest.objects.create(user=self.ben, code='ben-normal')
+        normal = self.client.post('/accounts/recover/new-password/', {
+            'code': 'ben-normal',
+            'password': 'cedar-bridge',
+        })
+        self.assertContains(normal, 'The password is saved')
+        self.assertIsNotNone(
+            authenticate(username='ben', password='cedar-bridge'),
+        )

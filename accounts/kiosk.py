@@ -22,17 +22,17 @@ def kiosk_sign_in(request):
         if form.is_valid():
             username = form.cleaned_data['username']
             password = form.cleaned_data['password']
-            user = User.objects.filter(username=username).first()
-            if user is None:
+            if not User.objects.filter(username=username).exists():
                 message = 'No account uses this name'
-            elif not user.check_password(password):
-                message = 'That password is wrong'
             else:
-                user.backend = (
-                    'django.contrib.auth.backends.ModelBackend'
+                user = authenticate(
+                    request, username=username, password=password,
                 )
-                login(request, user)
-                return redirect('workspaces:list')
+                if user is None:
+                    message = 'That password is wrong'
+                else:
+                    login(request, user)
+                    return redirect('workspaces:list')
     return sign_in_page(request, 'Kiosk', message)
 
 

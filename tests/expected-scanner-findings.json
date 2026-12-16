@@ -919,7 +919,7 @@
       "cwe": "CWE-204",
       "source": "accounts/kiosk.py",
       "symbol": "kiosk_sign_in",
-      "line": 27,
+      "line": 26,
       "method": "POST",
       "route": "/accounts/kiosk/",
       "input": "form:username",

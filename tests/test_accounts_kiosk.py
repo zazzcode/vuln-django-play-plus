@@ -52,6 +52,17 @@ class KioskSignInTests(TestCase):
             int(self.client.session['_auth_user_id']), self.ada.pk,
         )
 
+        self.client.logout()
+        user = get_user_model()
+        user.objects.create_user(
+            'inactive', password='inactivepassword', is_active=False,
+        )
+        blocked = self.post_kiosk(
+            '/accounts/kiosk/', 'inactive', 'inactivepassword',
+        )
+        self.assertEqual(blocked.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
     def test_variant_sign_in(self):
         # AUTH-004 variant: SignInView
         unknown = self.client.post(
