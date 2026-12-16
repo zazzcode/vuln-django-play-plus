@@ -146,6 +146,15 @@ DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
+PUBLIC_BASE_URL = os.environ.get(
+    'PUBLIC_BASE_URL', 'http://127.0.0.1:8020',
+)
+
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.locmem.EmailBackend',
+)
+
 # SECURE_REFERRER_POLICY = 'no-referrer'
 
 LOGGING = {

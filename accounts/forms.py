@@ -57,3 +57,41 @@ class PasscodeForm(forms.Form):
 class TokenForm(forms.Form):
     name = forms.CharField(max_length=64)
     token = forms.CharField(max_length=255)
+
+
+class SignInForm(forms.Form):
+    username = forms.CharField(max_length=150)
+    password = forms.CharField(
+        max_length=128, widget=forms.PasswordInput,
+    )
+
+
+class AddressForm(forms.Form):
+    email = forms.EmailField()
+
+
+class CodeForm(forms.Form):
+    code = forms.CharField(max_length=255)
+
+
+class PasswordForForm(forms.Form):
+    code = forms.CharField(max_length=255)
+    user = forms.CharField(max_length=150)
+    password = forms.CharField(
+        max_length=128, widget=forms.PasswordInput,
+    )
+
+
+class StepForm(forms.Form):
+    user = forms.CharField(max_length=150, required=False)
+    code = forms.CharField(max_length=255, required=False)
+    password = forms.CharField(
+        max_length=128, required=False, widget=forms.PasswordInput,
+    )
+
+
+class OwnPasswordForm(forms.Form):
+    code = forms.CharField(max_length=255)
+    password = forms.CharField(
+        max_length=128, widget=forms.PasswordInput,
+    )

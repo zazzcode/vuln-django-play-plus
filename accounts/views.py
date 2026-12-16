@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.forms.models import model_to_dict
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
     AccountForm, ProfileForm, PublicProfileForm, details_form,
@@ -147,3 +147,13 @@ def join(request):
         'heading': 'Join',
         'form': form,
     })
+
+
+@require_GET
+def name_available(request):
+    name = request.GET.get('name', '')
+    match = User.objects.filter(username=name).first()
+    payload = {'taken': match is not None}
+    if match is not None:
+        payload['address'] = match.email
+    return JsonResponse(payload)

@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
-from . import passcodes, tokens, views
+from . import codes, kiosk, links, passcodes, recovery, tokens, views
 
 
 app_name = 'accounts'
@@ -30,4 +30,29 @@ urlpatterns = [
     path('tokens/check/', tokens.check_token, name='token_check'),
     path('tokens/device/', tokens.check_device, name='token_device'),
     path('tokens/verify/', tokens.verify_token, name='token_verify'),
+    path('kiosk/', kiosk.kiosk_sign_in, name='kiosk'),
+    path('desk/', kiosk.desk_sign_in, name='desk'),
+    path('recover/', recovery.request_recovery, name='recover'),
+    path('recover/start/', recovery.start_recovery, name='recover_start'),
+    path('names/', views.name_available, name='name_available'),
+    path('recover/code/', codes.new_code, name='recover_code'),
+    path('recover/link/', codes.link_code, name='recover_link'),
+    path('recover/letter/', codes.fresh_code, name='recover_letter'),
+    path('recover/mail/', recovery.mail_link, name='recover_mail'),
+    path('recover/mail/proxy/', links.proxy_mail,
+         name='recover_mail_proxy'),
+    path('recover/mail/fixed/', links.fixed_mail,
+         name='recover_mail_fixed'),
+    path('recover/confirm/', recovery.confirm_recovery,
+         name='recover_confirm'),
+    path('recover/finish/', recovery.finish_recovery,
+         name='recover_finish'),
+    path('recover/complete/', recovery.complete_recovery,
+         name='recover_complete'),
+    path('recover/password/', recovery.set_password_for,
+         name='recover_password'),
+    path('recover/step-two/', recovery.step_two,
+         name='recover_step_two'),
+    path('recover/new-password/', recovery.set_own_password,
+         name='recover_new_password'),
 ]

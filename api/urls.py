@@ -2,8 +2,8 @@ from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from . import (
-    ballots, comments, groups, memberships, search, surveys, users,
-    workspaces,
+    ballots, comments, groups, memberships, search, sessions, surveys,
+    users, workspaces,
 )
 
 
@@ -11,6 +11,7 @@ app_name = 'api'
 
 urlpatterns = [
     path('users/', users.UserCreateView.as_view(), name='users'),
+    path('sign-in/', sessions.SignInView.as_view(), name='sign_in'),
     path('groups/', groups.GroupView.as_view(), name='groups'),
     path('members/search/', search.MemberSearchView.as_view(),
          name='member_search'),
