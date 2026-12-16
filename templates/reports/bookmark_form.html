@@ -1,0 +1,12 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Bookmarks{% endblock %}
+{% block workspace_content %}
+<h1>Bookmarks</h1>
+<form method="post">
+  {% csrf_token %}
+  <label>Name <input type="text" name="name"></label>
+  <label>Field <input type="text" name="field"></label>
+  <label>Value <input type="text" name="value"></label>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

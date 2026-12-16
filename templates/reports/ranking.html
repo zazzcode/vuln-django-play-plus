@@ -1,0 +1,14 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Ranking{% endblock %}
+{% block workspace_content %}
+<h1>Ranking</h1>
+{% if options %}
+  <ol>
+    {% for option in options %}
+      <li>{{ option.text }} ({{ option.votes }})</li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p>No options matched the request.</p>
+{% endif %}
+{% endblock %}

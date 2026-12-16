@@ -1,0 +1,14 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Settings{% endblock %}
+{% block workspace_content %}
+<h1>Settings</h1>
+{% if rows %}
+  <ul>
+    {% for row in rows %}
+      <li>{{ row.title }}: {{ row.setting }}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No surveys matched the request.</p>
+{% endif %}
+{% endblock %}

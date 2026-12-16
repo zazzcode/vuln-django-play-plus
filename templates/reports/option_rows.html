@@ -1,0 +1,19 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Options{% endblock %}
+{% block workspace_content %}
+<h1>Options</h1>
+<form method="post">
+  {% csrf_token %}
+  <label>Ids <input type="text" name="ids"></label>
+  <button type="submit">Apply</button>
+</form>
+{% if options %}
+  <ul>
+    {% for option in options %}
+      <li>{{ option.text }} ({{ option.votes }})</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No options matched the request.</p>
+{% endif %}
+{% endblock %}
