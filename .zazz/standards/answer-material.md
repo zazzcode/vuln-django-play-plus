@@ -29,6 +29,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_access_close.py`, `tests/test_access_rename.py`, `tests/test_access_move.py`, `tests/test_access_manage.py`, `tests/test_access_report.py`, `tests/test_access_voting.py` | Proofs of ACC-004 to ACC-009 and their safe twins (specification [007](../specifications/007-access-and-assignment.md)) |
 | `tests/test_assignment.py` | Proofs of MASS-001 to MASS-004 and their safe twins (specification [007](../specifications/007-access-and-assignment.md)) |
 | `tests/test_accounts_passcodes.py`, `tests/test_accounts_register.py`, `tests/test_accounts_tokens.py` | Proofs of AUTH-001 to AUTH-003 and their safe twins (specification [008](../specifications/008-accounts-and-logging.md)) |
+| `tests/test_accounts_kiosk.py`, `tests/test_accounts_recover.py`, `tests/test_accounts_codes.py`, `tests/test_accounts_links.py`, `tests/test_accounts_confirm.py`, `tests/test_accounts_password.py` | Proofs of AUTH-004 to AUTH-009 and their safe twins (specification [008](../specifications/008-accounts-and-logging.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 
