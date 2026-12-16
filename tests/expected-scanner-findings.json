@@ -608,6 +608,236 @@
       "proof": null
     },
     {
+      "id": "ORM-001",
+      "role": "main",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "symbol": "member_directory",
+      "line": 15,
+      "method": "GET",
+      "route": "/reports/members/",
+      "input": "query:user__password__startswith",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filter-unpack",
+        "lookup"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_members.py"
+    },
+    {
+      "id": "ORM-001",
+      "role": "variant",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "api/search.py",
+      "symbol": "MemberSearchView.get_queryset",
+      "line": 12,
+      "method": "POST",
+      "route": "/api/members/search/",
+      "input": "json:user__password__startswith",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "q-object",
+        "loop",
+        "lookup"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_members.py"
+    },
+    {
+      "id": "ORM-001",
+      "role": "twin",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "controlFor": [
+        "ORM-001/main",
+        "ORM-001/variant"
+      ],
+      "symbol": "member_find",
+      "line": 24,
+      "method": "GET",
+      "route": "/reports/members/find/",
+      "input": "query:user__password__startswith",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowlist",
+        "filter-unpack"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_members.py"
+    },
+    {
+      "id": "ORM-002",
+      "role": "main",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "symbol": "people_fields",
+      "line": 32,
+      "method": "GET",
+      "route": "/reports/people/",
+      "input": "query:fields",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "values",
+        "lookup"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_people.py"
+    },
+    {
+      "id": "ORM-002",
+      "role": "variant",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "symbol": "PeopleSortedView.get_ordering",
+      "line": 52,
+      "method": "GET",
+      "route": "/reports/people/sorted/",
+      "input": "query:sort",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "ordering",
+        "lookup"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_people.py"
+    },
+    {
+      "id": "ORM-002",
+      "role": "twin",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "controlFor": [
+        "ORM-002/main",
+        "ORM-002/variant"
+      ],
+      "symbol": "people_columns",
+      "line": 40,
+      "method": "GET",
+      "route": "/reports/people/columns/",
+      "input": "query:fields",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowlist",
+        "values"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_people.py"
+    },
+    {
+      "id": "ORM-003",
+      "role": "main",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/codes.py",
+      "symbol": "redeem_code",
+      "line": 23,
+      "method": "POST",
+      "route": "/reports/codes/redeem/",
+      "input": "json:code__startswith",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filter-unpack",
+        "json"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_codes.py"
+    },
+    {
+      "id": "ORM-003",
+      "role": "variant",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/decorators.py",
+      "symbol": "with_code",
+      "line": 14,
+      "method": "POST",
+      "route": "/reports/codes/check/",
+      "input": "json:code__startswith",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "q-object",
+        "decorator",
+        "json"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_codes.py"
+    },
+    {
+      "id": "ORM-003",
+      "role": "twin",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/codes.py",
+      "controlFor": [
+        "ORM-003/main",
+        "ORM-003/variant"
+      ],
+      "symbol": "use_code",
+      "line": 47,
+      "method": "POST",
+      "route": "/reports/codes/use/",
+      "input": "json:code",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "fixed-field",
+        "get"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_codes.py"
+    },
+    {
       "id": "SQL-001",
       "role": "main",
       "class": "sql-injection",

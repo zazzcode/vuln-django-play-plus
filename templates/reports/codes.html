@@ -1,0 +1,15 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Codes{% endblock %}
+{% block workspace_content %}
+<h1>Codes</h1>
+{% if code %}
+  <p>{{ code.code }}</p>
+{% else %}
+  <p>No code matched the request.</p>
+{% endif %}
+<form method="post">
+  {% csrf_token %}
+  <label>Code <input type="text" name="code"></label>
+  <button type="submit">Apply</button>
+</form>
+{% endblock %}

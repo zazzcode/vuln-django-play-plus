@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import bookmarks, groups, ranking, saved, views
+from . import bookmarks, codes, directory, groups, ranking, saved, views
 
 
 app_name = 'reports'
@@ -39,4 +39,13 @@ urlpatterns = [
     path('options/adjust/', views.adjust_votes, name='adjust_votes'),
     path('options/clear/', views.clear_option_rows, name='clear_option_rows'),
     path('options/reset/', views.reset_option_rows, name='reset_option_rows'),
+    path('members/', directory.member_directory, name='member_directory'),
+    path('members/find/', directory.member_find, name='member_find'),
+    path('people/', directory.people_fields, name='people_fields'),
+    path('people/sorted/', directory.PeopleSortedView.as_view(),
+         name='people_sorted'),
+    path('people/columns/', directory.people_columns, name='people_columns'),
+    path('codes/redeem/', codes.redeem_code, name='redeem_code'),
+    path('codes/check/', codes.check_code, name='check_code'),
+    path('codes/use/', codes.use_code, name='use_code'),
 ]
