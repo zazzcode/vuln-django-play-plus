@@ -103,8 +103,11 @@ Press Ctrl-C and run `docker compose down` when finished.
 
 ## Usage
 
-Open [the original polls](http://127.0.0.1:8020/polls/) or sign in to
-[Django admin](http://127.0.0.1:8020/admin/) as the demo administrator.
+Open [Workspaces](http://127.0.0.1:8020/workspaces/) and sign in as
+`ben` with `benpassword` to compare voter and owner access.
+See [the walkthrough](docs/user-guide.md#explore-workspaces) for survey
+results, comments and the API. You can also open [the original polls](http://127.0.0.1:8020/polls/)
+or [Django admin](http://127.0.0.1:8020/admin/).
 The launcher and both Docker setups include five polls, two workspaces,
 six surveys, eighteen options, two sample ballots and four comments.
 

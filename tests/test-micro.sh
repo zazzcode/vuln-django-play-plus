@@ -39,15 +39,34 @@ fi
 "${request[@]}" "$base/static/admin/css/base.css" >"$tmp/admin.css"
 grep -Fq -- '--primary' "$tmp/admin.css"
 
-admin="$base/admin/login/?next=/admin/"
-"${request[@]}" -c "$tmp/cookies" "$admin" >"$tmp/login.html"
-token=$(sed -n 's/.*name="csrfmiddlewaretoken" value="\([^"]*\)".*/\1/p' "$tmp/login.html")
-[[ -n "$token" ]]
-"${request[@]}" -b "$tmp/cookies" -c "$tmp/cookies" -e "$admin" \
-    -H "Origin: $base" \
-    --data-urlencode "csrfmiddlewaretoken=$token" \
-    --data-urlencode 'username=admin' --data-urlencode 'password=adminpassword' \
-    --data-urlencode 'next=/admin/' "$admin" >"$tmp/login-result.html"
+login() {
+    local url="$base$1" username=$2 password=$3 expected=$4 token redirect
+    "${request[@]}" -c "$tmp/cookies" "$url" >"$tmp/login.html"
+    token=$(sed -n 's/.*name="csrfmiddlewaretoken" value="\([^"]*\)".*/\1/p' "$tmp/login.html")
+    [[ -n "$token" ]]
+    redirect=$("${request[@]}" -b "$tmp/cookies" -c "$tmp/cookies" -e "$url" \
+        -H "Origin: $base" --data-urlencode "csrfmiddlewaretoken=$token" \
+        --data-urlencode "username=$username" --data-urlencode "password=$password" \
+        -o /dev/null -w '%{redirect_url}' "$url")
+    [[ $redirect == "$base$expected" ]]
+}
+
+redirect=$("${request[@]}" -o /dev/null -w '%{redirect_url}' "$base/workspaces/")
+[[ $redirect == "$base/accounts/login/?next=/workspaces/" ]]
+status=$("${request[@]}" --no-fail -o /dev/null -w '%{http_code}' "$base/api/")
+[[ $status == 403 ]]
+login /accounts/login/ ada adapassword /workspaces/
+"${request[@]}" -b "$tmp/cookies" "$base/workspaces/" >"$tmp/workspaces.html"
+grep -Fq '/workspaces/north/' "$tmp/workspaces.html"
+if grep -Fq '/workspaces/south/' "$tmp/workspaces.html"; then
+    printf 'Unexpected workspace in Ada’s list.\n' >&2
+    exit 1
+fi
+status=$("${request[@]}" -b "$tmp/cookies" -o "$tmp/api.json" -w '%{http_code}' "$base/api/")
+[[ $status == 200 ]]
+grep -Fxq '{}' "$tmp/api.json"
+
+login '/admin/login/?next=/admin/' admin adminpassword /admin/
 "${request[@]}" -b "$tmp/cookies" "$base/admin/" >"$tmp/admin.html"
 grep -Fq 'Site administration' "$tmp/admin.html"
 "${request[@]}" -b "$tmp/cookies" "$base/admin/workspaces/survey/" >"$tmp/surveys.html"

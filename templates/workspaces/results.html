@@ -1,0 +1,20 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ survey.title }} results{% endblock %}
+{% block workspace_content %}
+<p><a href="{% url 'workspaces:survey' survey.workspace.slug survey.pk %}">{{ survey.title }}</a></p>
+<h1>Results</h1>
+{% if options %}
+  <table>
+    <thead>
+      <tr><th scope="col">Option</th><th scope="col">Votes</th></tr>
+    </thead>
+    <tbody>
+      {% for option in options %}
+        <tr><th scope="row">{{ option.text }}</th><td>{{ option.votes }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>There are no options to display.</p>
+{% endif %}
+{% endblock %}

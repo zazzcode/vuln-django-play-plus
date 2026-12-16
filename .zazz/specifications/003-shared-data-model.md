@@ -58,7 +58,7 @@ The launcher migrates and runs `load_demo --force` for `serve` and `manage` on i
 
 ## Pages and API
 
-Use Django’s login view at `/accounts/login/` and POST logout at `/accounts/logout/`. Set `LOGIN_URL`, send successful logins to the workspace list by default and return signed-out users to login. Use CSRF tokens and autoescape. Extend `public/base.html` through a shared template under `templates/` with workspace and account navigation. Add a workspace link on a home page only if one exists outside `polls/`.
+Use Django’s login view at `/accounts/login/` and POST logout at `/accounts/logout/`. Set `LOGIN_URL`, send successful logins to the workspace list by default and return signed-out users to login even when logout receives a different `next` value. Use CSRF tokens and autoescape. Extend `public/base.html` through a shared template under `templates/` with workspace and account navigation. Add a workspace link on a home page only if one exists outside `polls/`.
 
 | Route | Access |
 | --- | --- |
@@ -68,12 +68,12 @@ Use Django’s login view at `/accounts/login/` and POST logout at `/accounts/lo
 | `/discussion/<survey_id>/comments/` | Apply the same survey visibility and omit hidden comments |
 | `/api/` | Django REST framework 3.18.3 router root with session authentication and default `IsAuthenticated` |
 
-Protected HTML pages redirect anonymous users to login with `next`. Return 404 for inaccessible objects. Keep private profile details, passcodes and membership notes out of these pages.
+Protected HTML pages redirect anonymous users to login with `next`. Return 404 for inaccessible objects. Keep private profile details, passcodes and membership notes out of these pages. Exclude only these four new route groups from the request-body logger. Preserve its behavior on the original routes.
 
 ## Acceptance criteria
 
 - **AC1** Migrate and load twice on Postgres and SQLite. `tests/test_data_model.py` and `tests/test_demo_data.py` verify relationships, exact fixtures, unchanged rows, the debug guard and conflict rollback. Launcher and container checks verify the same demo and single configured administrator.
-- **AC2** Table-driven page tests verify login redirects, member access, non-member and mismatched-object 404s, draft visibility, hidden comments, sign-in and POST sign-out.
+- **AC2** Table-driven page tests verify login redirects, member access, non-member and mismatched-object 404s, draft visibility, hidden comments, sign-in and POST sign-out. Verify that rejected sign-ins and denied page requests omit passwords and cookies from logs.
 - **AC3** Request `/api/` anonymously and with a signed-in session. Expect 403 and 200 respectively.
 - **AC4** Review new code, URLs and model text against the [neutral naming rules](../standards/lab-examples.md#code) in both drafts.
 
@@ -90,9 +90,9 @@ Follow [AGENTS.md](../../AGENTS.md) and the [specification workflow](README.md#h
 
 ## Definition of done
 
-- [ ] Both Django lanes pass on both databases and both container setups work.
-- [ ] The README lists demo users, passwords and commands. The guide explains reset and access.
-- [ ] Each draft links its verification evidence and review resolution.
+- [x] Both Django lanes pass on both databases and both container setups work.
+- [x] The README lists demo users, passwords and commands. The guide explains reset and access.
+- [x] Each draft links its verification evidence and review resolution.
 
 ## Implementation and review change log
 
@@ -115,3 +115,23 @@ Follow [AGENTS.md](../../AGENTS.md) and the [specification workflow](README.md#h
 **Rationale and summary.** The loader needs to distinguish its own records from unrelated accounts and workspaces. A related manager can move options without calling model validation.
 
 **Verification impact.** AC1 compares full snapshots after identity conflicts and checks ballot consistency after related and bulk writes on both databases.
+
+### 2026-12-15 16:39 EST — Keep new sign-in data out of request logs
+
+**Source.** The first step 2 access tests showed a password on a rejected login and cookies on a denied request.
+
+**Changed sections.** [Pages and API](#pages-and-api) and [acceptance criteria](#acceptance-criteria).
+
+**Rationale and summary.** The four new route groups carry session data. The original routes retain their documented logging behavior.
+
+**Verification impact.** A regression test uses synthetic markers on both new and original routes.
+
+### 2026-12-15 16:46 EST — Verify return destinations and survey results
+
+**Source.** [Independent review of #8](https://github.com/zazzcode/vuln-django-play-plus/pull/8#issuecomment-7750873321).
+
+**Changed sections.** [Pages and API](#pages-and-api).
+
+**Rationale and summary.** Sign-in honors the permitted destination from the rendered form. Sign-out always returns to login.
+
+**Verification impact.** AC2 covers query and form destinations on logout, the hidden field on login and distinct results for different surveys.

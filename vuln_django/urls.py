@@ -16,11 +16,13 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from vuln_django import views
-from django.conf import settings
-from django.conf.urls.static import static
 
 urlpatterns = [
     path('', views.redirect_to_polls, name="index"),
+    path('accounts/', include('accounts.urls')),
+    path('workspaces/', include('workspaces.urls')),
+    path('discussion/', include('discussion.urls')),
+    path('api/', include('api.urls')),
     path('polls/', include('polls.urls')),
     path('admin/', admin.site.urls),
 ]

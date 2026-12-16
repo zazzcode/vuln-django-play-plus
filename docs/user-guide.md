@@ -28,6 +28,30 @@ If your browser cannot reach the site, check that the launcher is still
 running and use the port it printed. Opening a bookmark does not start
 the server. If another app uses 8020, use the second port shown below.
 
+## Explore workspaces
+
+Use the [demo accounts](../README.md#usage) only in this local lab. If you
+already installed the earlier polls app, run `python -m pip install -r requirements.txt`
+in the default environment or use `requirements-fixed.txt` in the comparison
+environment. Restart the launcher to load the new apps.
+
+1. Open [Workspaces](http://127.0.0.1:8020/workspaces/) and sign in as
+   `ben` with `benpassword`.
+2. Open **North**. Ben is a voter here and sees the two published surveys.
+   Open **Community garden** and follow the results and comments links.
+   The results include historical votes. Hidden comments stay out of the list.
+3. Return to Workspaces and open **South**. As its owner, Ben can also
+   see the draft. Editors can see drafts in their own workspace too.
+4. Open the [API root](http://127.0.0.1:8020/api/) in the same browser.
+   It returns an empty JSON object until resources are registered.
+   Sign out from the workspace pages and refresh the API. Expect HTTP 403.
+5. Sign in as `dan` with `danpassword`. Only South is listed.
+   [North](http://127.0.0.1:8020/workspaces/north/) returns HTTP 404.
+
+The original polls and workspace pages have separate entry links. The
+workspace pages are read-only. The demo administrator has no workspace
+memberships and can manage records in Django admin.
+
 ## Reset the lab
 
 1. Press Ctrl-C in the terminal running the lab. Wait for the command to finish.
@@ -148,7 +172,7 @@ when the outer Django suite uses SQLite.
 The [GitHub workflow](../.github/workflows/tests.yml) runs both database
 commands on Ubuntu and macOS for both Django versions. A separate Linux job
 runs `bash tests/test-micro.sh` on an unused port 8020. It builds the micro
-setup, checks the seeded page, static files and synthetic admin session through
+setup, checks the seeded page, static files, synthetic admin login, member session and API access through
 nginx, then checks database cleanup and removes the containers. You can run
 the same check locally with Docker Compose.
 

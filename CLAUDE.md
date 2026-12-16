@@ -53,6 +53,7 @@ coverage run --source='.' manage.py test
   - `views.py`: Contains vulnerable views with CSRF exemptions
   - `templates/`: HTML templates for polls interface
 - **accounts/**, **workspaces/** and **discussion/** contain profiles, membership, surveys, votes and comments.
+- **api/** supplies the session-authenticated Django REST framework router root. See [the workspace guide](docs/user-guide.md#explore-workspaces).
 - **templates/**: Shared templates including admin customizations
 
 ### Key Components

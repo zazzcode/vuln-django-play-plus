@@ -79,14 +79,16 @@ Read from the source on 2026-12-15. They get IDs `ORIG-001` and following.
 | Missing CSRF check | CWE-352 | `polls/views.py:64-81`, `polls/templates/polls/detail.html:12` | vote; the form has no token either |
 | Unpublished poll is shown and accepts votes | CWE-862 | `polls/views.py:66` | the detail and result views filter by date, this one does not |
 | Lost update | CWE-362 | `polls/views.py:76-77` | read, add one, save |
-| Secret and passwords in files | CWE-798 | `vuln_django/settings.py:22`, `Dockerfile:32-34`, `docker-micro.yml:19-21`, `stackhawk.yml:53-55`, `workspaces/management/commands/load_demo.py:108,131` | fallback key and synthetic demo accounts |
+| Secret and passwords in files | CWE-798 | `vuln_django/settings.py:22`, `Dockerfile:33-35`, `docker-micro.yml:19-21`, `stackhawk.yml:53-55`, `workspaces/management/commands/load_demo.py:108,131` | fallback key and synthetic demo accounts |
 | Weak settings | CWE-1188 | `vuln_django/settings.py:28,32` | any non-empty `DEBUG` value, also `False`, switches it on; every host is allowed |
 | Cookies without `Secure` | CWE-614 | `vuln_django/settings.py` | Django's default is not changed |
-| Request bodies in the log | CWE-532 | `vuln_django/settings.py:50,160-164` | the middleware logs headers and body at error level for 4xx and 5xx answers and hides only `Authorization` headers |
-| Container runs as root | CWE-250 | `Dockerfile:17-24` | `micro` runs its init process as root. Its launcher, database and web workers run as an ordinary user |
+| Request bodies in the log | CWE-532 | `vuln_django/settings.py:52,162-166`, `accounts/middleware.py:4-9` | on original routes the middleware logs headers and body at error level for 4xx and 5xx answers and hides only `Authorization` headers |
+| Container runs as root | CWE-250 | `Dockerfile:18-25` | `micro` runs its init process as root. Its launcher, database and web workers run as an ordinary user |
 | Outdated packages | CWE-1395 | `sca/requirements.txt` | original pins for inventory scans only. Track installed Django separately in 006 |
 
-Safe places in the present app: ORM queries in `polls/views.py:12-42`, escaped output in `detail.html`, `results.html`, `injector.html:9`, `search_detail.html:12` and `sequeleye.html:9`, the redirects in `polls/views.py:81` and `vuln_django/views.py:13`, password validators in `settings.py:99-124`, and scripts with integrity values in `public/base.html`.
+The workspace pages filter by membership and role. The API root requires a session. The new account, workspace, discussion and API sections omit the original request-body logger. See `tests/test_workspace_pages.py`.
+
+Safe places in the present app: ORM queries in `polls/views.py:12-42`, escaped output in `detail.html`, `results.html`, `injector.html:9`, `search_detail.html:12` and `sequeleye.html:9`, the redirects in `polls/views.py:81` and `vuln_django/views.py:13`, password validators in `settings.py:101-126`, and scripts with integrity values in `public/base.html`.
 
 Other `csrf_exempt` views only read, so they get no row of their own, except that the SQL page can also write. The function views `index`, `detail` and `results` have no route and get no row.
 

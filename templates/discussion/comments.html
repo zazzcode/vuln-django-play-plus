@@ -1,0 +1,15 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ survey.title }} comments{% endblock %}
+{% block workspace_content %}
+<p><a href="{% url 'workspaces:survey' survey.workspace.slug survey.pk %}">{{ survey.title }}</a></p>
+<h1>Comments</h1>
+{% if comments %}
+  <ul>
+    {% for comment in comments %}
+      <li><span class="preserve-lines">{{ comment.body }}</span></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>There are no comments to display.</p>
+{% endif %}
+{% endblock %}

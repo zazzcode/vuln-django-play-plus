@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     "accounts",
     "workspaces",
     "discussion",
+    "api",
+    "rest_framework",
     'polls.apps.PollsConfig',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -47,7 +49,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'request_logging.middleware.LoggingMiddleware',
+    'accounts.middleware.RequestLoggingMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -163,4 +165,18 @@ LOGGING = {
             'propagate': False,
         },
     },
+}
+
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'workspaces:list'
+LOGOUT_REDIRECT_URL = 'accounts:login'
+
+REST_FRAMEWORK = {
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
 }

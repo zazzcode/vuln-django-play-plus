@@ -29,8 +29,8 @@ jobs:
       - run: python scripts/run_local.py --sqlite test
       - run: >-
           python -m flake8 polls/tests.py polls/management setup.py
-          accounts discussion workspaces
-          vuln_django/settings.py scripts/run_local.py tests
+          accounts api discussion workspaces
+          vuln_django/settings.py vuln_django/urls.py scripts/run_local.py tests
 
   micro:
     runs-on: ubuntu-latest
