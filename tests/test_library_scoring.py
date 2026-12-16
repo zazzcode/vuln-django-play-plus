@@ -68,3 +68,6 @@ class ScoreFormulaTests(TestCase):
         unknown = self.client.get(path, {'name': '6*7'})
         self.assertEqual(unknown.status_code, 400)
         self.assertNotEqual(unknown.content.decode(), '42')
+        method = self.client.get(path, {'name': 'platform.system'})
+        self.assertEqual(method.status_code, 400)
+        self.assertNotEqual(method.content.decode(), platform.system())

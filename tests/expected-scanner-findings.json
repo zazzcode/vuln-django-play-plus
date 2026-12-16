@@ -1576,7 +1576,7 @@
       "cwe": "CWE-78",
       "source": "library/archives.py",
       "symbol": "pack_archive",
-      "line": 16,
+      "line": 18,
       "method": "POST",
       "route": "/library/archives/",
       "input": "form:name",
@@ -1626,7 +1626,7 @@
         "CMD-001/variant"
       ],
       "symbol": "pack_named_archive",
-      "line": 39,
+      "line": 43,
       "method": "POST",
       "route": "/library/archives/named/",
       "input": "form:name",
