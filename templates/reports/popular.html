@@ -1,0 +1,14 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Popular surveys{% endblock %}
+{% block workspace_content %}
+<h1>Popular surveys</h1>
+{% if surveys %}
+  <ul>
+    {% for survey in surveys %}
+      <li>{{ survey.title }} ({{ survey.total }})</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No surveys matched the request.</p>
+{% endif %}
+{% endblock %}
