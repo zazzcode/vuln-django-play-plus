@@ -26,6 +26,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_reports_ranking.py`, `tests/test_reports_tables.py`, `tests/test_reports_saved.py`, `tests/test_reports_settings.py`, `tests/test_reports_options.py` | Proofs of SQL-005 to SQL-009 and their safe twins (specification [005](../specifications/005-sql-and-orm.md)) |
 | `tests/test_reports_members.py`, `tests/test_reports_people.py`, `tests/test_reports_codes.py` | Proofs of ORM-001 to ORM-003 and their safe twins (specification [005](../specifications/005-sql-and-orm.md)) |
 | `tests/test_access_ballots.py`, `tests/test_access_comments.py`, `tests/test_access_removal.py` | Proofs of ACC-001 to ACC-003 and their safe twins (specification [007](../specifications/007-access-and-assignment.md)) |
+| `tests/test_access_close.py`, `tests/test_access_rename.py`, `tests/test_access_move.py`, `tests/test_access_manage.py`, `tests/test_access_report.py`, `tests/test_access_voting.py` | Proofs of ACC-004 to ACC-009 and their safe twins (specification [007](../specifications/007-access-and-assignment.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 
