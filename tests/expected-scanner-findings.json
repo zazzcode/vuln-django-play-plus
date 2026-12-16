@@ -1351,6 +1351,225 @@
       "proof": "tests/test_accounts_password.py"
     },
     {
+      "id": "AUTH-010",
+      "role": "main",
+      "class": "session-key",
+      "cwe": "CWE-384",
+      "source": "accounts/guest.py",
+      "symbol": "guest_sign_in",
+      "line": 30,
+      "method": "POST",
+      "route": "/accounts/guest/",
+      "input": "form:username",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "session-key"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_guest.py"
+    },
+    {
+      "id": "AUTH-010",
+      "role": "variant",
+      "class": "session-key",
+      "cwe": "CWE-384",
+      "source": "accounts/guest.py",
+      "symbol": "continue_session",
+      "line": 68,
+      "method": "GET",
+      "route": "/accounts/continue/",
+      "input": "query:s",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "session-store"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_guest.py"
+    },
+    {
+      "id": "AUTH-010",
+      "role": "twin",
+      "class": "session-key",
+      "cwe": "CWE-384",
+      "source": "accounts/guest.py",
+      "controlFor": [
+        "AUTH-010/main",
+        "AUTH-010/variant"
+      ],
+      "symbol": "visitor_sign_in",
+      "line": 53,
+      "method": "POST",
+      "route": "/accounts/visitor/",
+      "input": "form:username",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cycle-key"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_guest.py"
+    },
+    {
+      "id": "AUTH-011",
+      "role": "main",
+      "class": "attempt-limit",
+      "cwe": "CWE-307",
+      "source": "accounts/pins.py",
+      "symbol": "pin_sign_in",
+      "line": 43,
+      "method": "POST",
+      "route": "/accounts/pin/",
+      "input": "form:pin",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "no-counter"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_pin.py"
+    },
+    {
+      "id": "AUTH-011",
+      "role": "variant",
+      "class": "attempt-limit",
+      "cwe": "CWE-307",
+      "source": "accounts/pins.py",
+      "symbol": "counted_sign_in",
+      "line": 61,
+      "method": "POST",
+      "route": "/accounts/pin/counted/",
+      "input": "header:X-Forwarded-For",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "forwarded-for"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_pin.py"
+    },
+    {
+      "id": "AUTH-011",
+      "role": "twin",
+      "class": "attempt-limit",
+      "cwe": "CWE-307",
+      "source": "accounts/pins.py",
+      "controlFor": [
+        "AUTH-011/main",
+        "AUTH-011/variant"
+      ],
+      "symbol": "limited_sign_in",
+      "line": 82,
+      "method": "POST",
+      "route": "/accounts/pin/limited/",
+      "input": "form:pin",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cache-counter"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_pin.py"
+    },
+    {
+      "id": "AUTH-012",
+      "role": "main",
+      "class": "unsigned-token",
+      "cwe": "CWE-345",
+      "source": "api/authentication.py",
+      "symbol": "PlainTokenAuthentication",
+      "line": 40,
+      "method": "GET",
+      "route": "/api/me/",
+      "input": "header:Authorization",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "base64-json"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_api_access.py"
+    },
+    {
+      "id": "AUTH-012",
+      "role": "variant",
+      "class": "unsigned-token",
+      "cwe": "CWE-345",
+      "source": "api/authentication.py",
+      "symbol": "CompactTokenAuthentication",
+      "line": 53,
+      "method": "GET",
+      "route": "/api/me/compact/",
+      "input": "header:Authorization",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "optional-signature"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_api_access.py"
+    },
+    {
+      "id": "AUTH-012",
+      "role": "twin",
+      "class": "unsigned-token",
+      "cwe": "CWE-345",
+      "source": "api/authentication.py",
+      "controlFor": [
+        "AUTH-012/main",
+        "AUTH-012/variant"
+      ],
+      "symbol": "SignedTokenAuthentication",
+      "line": 75,
+      "method": "GET",
+      "route": "/api/me/signed/",
+      "input": "header:Authorization",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "signed-token"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_api_access.py"
+    },
+    {
       "id": "CVE-001",
       "role": "main",
       "class": "sql-injection",
@@ -1472,6 +1691,152 @@
         "requirements-pin"
       ],
       "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "LOG-001",
+      "role": "main",
+      "class": "sensitive-log",
+      "cwe": "CWE-532",
+      "source": "accounts/audit.py",
+      "symbol": "audited_sign_in",
+      "line": 28,
+      "method": "POST",
+      "route": "/accounts/audit-sign-in/",
+      "input": "form:password",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "post-dict"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_audit.py"
+    },
+    {
+      "id": "LOG-001",
+      "role": "variant",
+      "class": "sensitive-log",
+      "cwe": "CWE-532",
+      "source": "accounts/middleware.py",
+      "symbol": "TraceMiddleware",
+      "line": 23,
+      "method": "GET",
+      "route": "/accounts/trace/",
+      "input": "header:Authorization",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "headers"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_audit.py"
+    },
+    {
+      "id": "LOG-001",
+      "role": "twin",
+      "class": "sensitive-log",
+      "cwe": "CWE-532",
+      "source": "accounts/audit.py",
+      "controlFor": [
+        "LOG-001/main",
+        "LOG-001/variant"
+      ],
+      "symbol": "noted_sign_in",
+      "line": 55,
+      "method": "POST",
+      "route": "/accounts/noted-sign-in/",
+      "input": "form:password",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filtered-keys"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_audit.py"
+    },
+    {
+      "id": "LOG-002",
+      "role": "main",
+      "class": "log-line",
+      "cwe": "CWE-117",
+      "source": "accounts/audit.py",
+      "symbol": "logged_search",
+      "line": 103,
+      "method": "GET",
+      "route": "/accounts/search/",
+      "input": "query:q",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_audit.py"
+    },
+    {
+      "id": "LOG-002",
+      "role": "variant",
+      "class": "log-line",
+      "cwe": "CWE-117",
+      "source": "accounts/audit.py",
+      "symbol": "append_feedback",
+      "line": 124,
+      "method": "POST",
+      "route": "/accounts/feedback/",
+      "input": "form:text",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "text-file"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_audit.py"
+    },
+    {
+      "id": "LOG-002",
+      "role": "twin",
+      "class": "log-line",
+      "cwe": "CWE-117",
+      "source": "accounts/audit.py",
+      "controlFor": [
+        "LOG-002/main",
+        "LOG-002/variant"
+      ],
+      "symbol": "logged_find",
+      "line": 109,
+      "method": "GET",
+      "route": "/accounts/find/",
+      "input": "query:q",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "repr"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_audit.py"
     },
     {
       "id": "MASS-001",
@@ -2202,7 +2567,7 @@
       "cwe": "CWE-532",
       "source": "accounts/middleware.py",
       "symbol": "RequestLoggingMiddleware.__call__",
-      "line": 10,
+      "line": 14,
       "method": null,
       "route": null,
       "input": null,
