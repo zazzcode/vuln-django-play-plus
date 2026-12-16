@@ -23,3 +23,11 @@ class Comment(models.Model):
     @property
     def as_paragraph(self):
         return format_html('<p>{}</p>', self.body)
+
+
+class CertificateLayout(models.Model):
+    survey = models.ForeignKey('workspaces.Survey', on_delete=models.CASCADE)
+    body = models.TextField()
+
+    def __str__(self):
+        return f'Layout for {self.survey}'

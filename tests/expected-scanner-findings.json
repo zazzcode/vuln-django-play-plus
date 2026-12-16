@@ -3360,6 +3360,79 @@
       "proof": "tests/test_reports_codes.py"
     },
     {
+      "id": "OUT-001",
+      "role": "main",
+      "class": "csv-injection",
+      "cwe": "CWE-1236",
+      "source": "discussion/exports.py",
+      "symbol": "export_comments",
+      "line": 25,
+      "method": "GET",
+      "route": "/discussion/<int:survey_id>/export.csv",
+      "input": "model:Comment.body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "csv-writer"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_exports.py"
+    },
+    {
+      "id": "OUT-001",
+      "role": "variant",
+      "class": "csv-injection",
+      "cwe": "CWE-1236",
+      "source": "discussion/exports.py",
+      "symbol": "stream_comments",
+      "line": 41,
+      "method": "GET",
+      "route": "/discussion/<int:survey_id>/stream.csv",
+      "input": "model:Comment.body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "streaming"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_exports.py"
+    },
+    {
+      "id": "OUT-001",
+      "role": "twin",
+      "class": "csv-injection",
+      "cwe": "CWE-1236",
+      "source": "discussion/exports.py",
+      "controlFor": [
+        "OUT-001/main",
+        "OUT-001/variant"
+      ],
+      "symbol": "table_comments",
+      "line": 60,
+      "method": "GET",
+      "route": "/discussion/<int:survey_id>/table.csv",
+      "input": "model:Comment.body",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cell-prefix"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_exports.py"
+    },
+    {
       "id": "SQL-001",
       "role": "main",
       "class": "sql-injection",
@@ -4048,6 +4121,225 @@
         "sqlite"
       ],
       "proof": "tests/test_reports_options.py"
+    },
+    {
+      "id": "TPL-001",
+      "role": "main",
+      "class": "template-injection",
+      "cwe": "CWE-1336",
+      "source": "discussion/invitations.py",
+      "symbol": "preview_invitation",
+      "line": 19,
+      "method": "POST",
+      "route": "/discussion/invitations/preview/",
+      "input": "form:body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "django-template"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_invitations.py"
+    },
+    {
+      "id": "TPL-001",
+      "role": "variant",
+      "class": "template-injection",
+      "cwe": "CWE-1336",
+      "source": "discussion/invitations.py",
+      "symbol": "render_subject",
+      "line": 10,
+      "method": "POST",
+      "route": "/discussion/invitations/subject/",
+      "input": "form:subject",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "engine-from-string"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_invitations.py"
+    },
+    {
+      "id": "TPL-001",
+      "role": "twin",
+      "class": "template-injection",
+      "cwe": "CWE-1336",
+      "source": "discussion/invitations.py",
+      "controlFor": [
+        "TPL-001/main",
+        "TPL-001/variant"
+      ],
+      "symbol": "compose_invitation",
+      "line": 36,
+      "method": "POST",
+      "route": "/discussion/invitations/compose/",
+      "input": "form:body",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "context-value"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_invitations.py"
+    },
+    {
+      "id": "TPL-002",
+      "role": "main",
+      "class": "format-string",
+      "cwe": "CWE-134",
+      "source": "discussion/notices.py",
+      "symbol": "preview_notice",
+      "line": 11,
+      "method": "POST",
+      "route": "/discussion/notices/preview/",
+      "input": "form:text",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "str-format"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_notices.py"
+    },
+    {
+      "id": "TPL-002",
+      "role": "variant",
+      "class": "format-string",
+      "cwe": "CWE-134",
+      "source": "discussion/notices.py",
+      "symbol": "batch_notices",
+      "line": 18,
+      "method": "POST",
+      "route": "/discussion/notices/batch/",
+      "input": "form:text",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "format-map"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_notices.py"
+    },
+    {
+      "id": "TPL-002",
+      "role": "twin",
+      "class": "format-string",
+      "cwe": "CWE-134",
+      "source": "discussion/notices.py",
+      "controlFor": [
+        "TPL-002/main",
+        "TPL-002/variant"
+      ],
+      "symbol": "fill_notice",
+      "line": 26,
+      "method": "POST",
+      "route": "/discussion/notices/fill/",
+      "input": "form:text",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "string-template"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_notices.py"
+    },
+    {
+      "id": "TPL-003",
+      "role": "main",
+      "class": "template-injection",
+      "cwe": "CWE-1336",
+      "source": "discussion/certificates.py",
+      "symbol": "preview_certificate",
+      "line": 21,
+      "method": "POST",
+      "route": "/discussion/certificates/preview/",
+      "input": "form:layout",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "jinja-from-string"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_certificates.py"
+    },
+    {
+      "id": "TPL-003",
+      "role": "variant",
+      "class": "template-injection",
+      "cwe": "CWE-1336",
+      "source": "discussion/certificates.py",
+      "symbol": "StoredCertificate.get_context_data",
+      "line": 41,
+      "method": "POST",
+      "route": "/discussion/certificates/stored/",
+      "input": "model:CertificateLayout.body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "stored-layout"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_certificates.py"
+    },
+    {
+      "id": "TPL-003",
+      "role": "twin",
+      "class": "template-injection",
+      "cwe": "CWE-1336",
+      "source": "discussion/certificates.py",
+      "controlFor": [
+        "TPL-003/main",
+        "TPL-003/variant"
+      ],
+      "symbol": "print_certificate",
+      "line": 50,
+      "method": "POST",
+      "route": "/discussion/certificates/print/",
+      "input": "form:layout,form:name",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "fixed-layout"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_certificates.py"
     }
   ]
 }

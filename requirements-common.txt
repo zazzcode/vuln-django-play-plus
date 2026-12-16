@@ -7,4 +7,5 @@ coverage==7.6.12
 flake8==7.1.2
 pixeltable-pgserver==0.7.2
 Markdown==3.11.4
+Jinja2==3.1.6
 playwright==1.66.0

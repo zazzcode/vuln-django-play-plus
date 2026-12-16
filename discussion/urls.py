@@ -1,6 +1,8 @@
 from django.urls import path
 
-from . import badges, bulk, views
+from . import (
+    badges, bulk, certificates, exports, invitations, notices, views,
+)
 
 
 app_name = 'discussion'
@@ -25,6 +27,26 @@ urlpatterns = [
     path('themes/', views.themes, name='themes'),
     path('greeting/', views.greeting, name='greeting'),
     path('style/', views.page_style, name='style'),
+    path('invitations/preview/', invitations.preview_invitation,
+         name='invitation_preview'),
+    path('invitations/subject/', invitations.invitation_subject,
+         name='invitation_subject'),
+    path('invitations/compose/', invitations.compose_invitation,
+         name='invitation_compose'),
+    path('notices/preview/', notices.preview_notice, name='notice_preview'),
+    path('notices/batch/', notices.batch_notices, name='notice_batch'),
+    path('notices/fill/', notices.fill_notice, name='notice_fill'),
+    path('certificates/preview/', certificates.preview_certificate,
+         name='certificate_preview'),
+    path('certificates/stored/', certificates.StoredCertificate.as_view(),
+         name='certificate_stored'),
+    path('certificates/print/', certificates.print_certificate,
+         name='certificate_print'),
+    path('<int:survey_id>/export.csv', exports.export_comments,
+         name='export'),
+    path('<int:survey_id>/stream.csv', exports.stream_comments,
+         name='stream'),
+    path('<int:survey_id>/table.csv', exports.table_comments, name='table'),
     path('<int:survey_id>/chart/', views.survey_chart, name='chart'),
     path('<int:survey_id>/graph/', views.survey_graph, name='graph'),
     path('<int:survey_id>/feed/', views.comment_feed, name='feed'),
