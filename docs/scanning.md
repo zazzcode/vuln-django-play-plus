@@ -39,7 +39,8 @@ code from the new lab examples:
 ## Catalogue in this tree
 
 The full list, with routes and line anchors, is `tests/catalog.json`. This is
-the set that has proofs today.
+the set that has proofs today. For a human-readable map of each group, start at
+the [vulnerabilities index](vulnerabilities.md).
 
 | IDs | CWE | Subject |
 | --- | --- | --- |
@@ -50,9 +51,19 @@ the set that has proofs today.
 | ORM-001..003 | CWE-943 | Request data used as ORM lookup keys, selected fields, ordering, and a code lookup |
 | ACC-001..009 | CWE-639, CWE-862, CWE-863 | Object and role checks. `ACC-009-COOKIE` is an extra variant row for CWE-565 |
 | MASS-001..004 | CWE-915 | Mass assignment into a profile, membership, survey, or object attributes |
+| AUTH-001..012 | several | Passcodes, registration, recovery, sessions, PIN attempts, and access tokens |
+| LOG-001..002 | CWE-532, CWE-117 | Sign-in data in a log, and a line break in a log line |
+| HTML-001..007 | CWE-79 | Stored, reflected, and browser-side markup |
+| TPL-001..003 | CWE-1336, CWE-134 | Text used as a template |
+| OUT-001 | CWE-1236 | Spreadsheet export |
+| CMD-001, CMD-002, CODE-001 | CWE-78, CWE-88, CWE-95 | Archive command, search option, and a score formula |
 
-Accounts and logging, output and templates, files and commands, settings, and
-the branch examples are not in the catalogue yet.
+File paths, uploads, outgoing requests, redirects, imports, settings, and the
+branch examples are not in the catalogue yet. The
+[planned examples](vulnerabilities/not-yet.md) page lists them.
+
+The pins a composition scanner should see are listed in
+[defective dependency pins](defective-pins.md).
 
 Django fixed CVE-2025-57833 in 5.2.6. The advisory is
 [CVE-2025-57833](https://nvd.nist.gov/vuln/detail/CVE-2025-57833). The lab uses
