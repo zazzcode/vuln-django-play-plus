@@ -3,6 +3,230 @@
   "scopeNote": "expectedFinding: false means only: do not report this CWE here. It does not say that the code is safe in general. Findings outside listed locations are neither right nor wrong until somebody has looked at them.",
   "sources": [
     {
+      "id": "ACC-001",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/ballots.py",
+      "symbol": "ballot_detail",
+      "line": 9,
+      "method": "GET",
+      "route": "/workspaces/ballots/<int:pk>/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object-or-404"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_ballots.py"
+    },
+    {
+      "id": "ACC-001",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/ballots.py",
+      "symbol": "BallotDetail",
+      "line": 15,
+      "method": "GET",
+      "route": "/api/ballots/<int:pk>/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "retrieve-api-view",
+        "queryset"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_ballots.py"
+    },
+    {
+      "id": "ACC-001",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/ballots.py",
+      "controlFor": [
+        "ACC-001/main",
+        "ACC-001/variant"
+      ],
+      "symbol": "own_ballot_detail",
+      "line": 15,
+      "method": "GET",
+      "route": "/workspaces/my-ballots/<int:pk>/",
+      "input": "path:pk",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object-or-404",
+        "voter"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_ballots.py"
+    },
+    {
+      "id": "ACC-002",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/views.py",
+      "symbol": "CommentEdit",
+      "line": 25,
+      "method": "POST",
+      "route": "/discussion/comments/<int:pk>/edit/",
+      "input": "form:body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "update-view"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_comments.py"
+    },
+    {
+      "id": "ACC-002",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/comments.py",
+      "symbol": "CommentViewSet.get_object",
+      "line": 24,
+      "method": "PATCH",
+      "route": "/api/comments/<int:pk>/",
+      "input": "json:body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_comments.py"
+    },
+    {
+      "id": "ACC-002",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/views.py",
+      "controlFor": [
+        "ACC-002/main",
+        "ACC-002/variant"
+      ],
+      "symbol": "CommentRevise",
+      "line": 35,
+      "method": "POST",
+      "route": "/discussion/comments/<int:pk>/revise/",
+      "input": "form:body",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "update-view",
+        "author-queryset"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_comments.py"
+    },
+    {
+      "id": "ACC-003",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/views.py",
+      "symbol": "CommentDelete",
+      "line": 47,
+      "method": "POST",
+      "route": "/discussion/comments/<int:pk>/delete/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "delete-view"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_removal.py"
+    },
+    {
+      "id": "ACC-003",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/bulk.py",
+      "symbol": "clear_comments",
+      "line": 11,
+      "method": "POST",
+      "route": "/discussion/comments/clear/",
+      "input": "form:ids",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "loop",
+        "objects-get"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_removal.py"
+    },
+    {
+      "id": "ACC-003",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/bulk.py",
+      "controlFor": [
+        "ACC-003/main",
+        "ACC-003/variant"
+      ],
+      "symbol": "tidy_comments",
+      "line": 19,
+      "method": "POST",
+      "route": "/discussion/comments/tidy/",
+      "input": "form:ids",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "loop",
+        "author-queryset"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_removal.py"
+    },
+    {
       "id": "CVE-001",
       "role": "main",
       "class": "sql-injection",
