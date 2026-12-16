@@ -1,0 +1,10 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ survey.title }}{% endblock %}
+{% block workspace_content %}
+<h1>{{ survey.title }}</h1>
+{% for comment in comments %}
+  {{ comment.as_html }}
+{% empty %}
+  <p>No comments yet.</p>
+{% endfor %}
+{% endblock %}

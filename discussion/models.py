@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.db import models
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 
 
 class Comment(models.Model):
@@ -13,3 +15,11 @@ class Comment(models.Model):
 
     def __str__(self):
         return f'Comment by {self.author} on {self.survey}'
+
+    @property
+    def as_html(self):
+        return mark_safe(f'<p>{self.body}</p>')
+
+    @property
+    def as_paragraph(self):
+        return format_html('<p>{}</p>', self.body)
