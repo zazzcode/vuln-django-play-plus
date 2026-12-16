@@ -1,0 +1,33 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ heading }}{% endblock %}
+{% block workspace_content %}
+<h1>{{ heading }}</h1>
+<form method="post">
+  {% csrf_token %}
+  <p>
+    <label for="id_display_name">Display name</label>
+    <input id="id_display_name" name="display_name" maxlength="150"
+           value="{{ profile.display_name }}">
+  </p>
+  <p>
+    <label for="id_bio">Bio</label>
+    <textarea id="id_bio" name="bio">{{ profile.bio }}</textarea>
+  </p>
+  <p>
+    <label for="id_website">Website</label>
+    <input id="id_website" name="website" maxlength="255"
+           value="{{ profile.website }}">
+  </p>
+  <p>
+    <label for="id_theme">Theme</label>
+    <input id="id_theme" name="theme" maxlength="32"
+           value="{{ profile.theme }}">
+  </p>
+  <p>
+    <label for="id_phone">Phone</label>
+    <input id="id_phone" name="phone" maxlength="32"
+           value="{{ profile.phone }}">
+  </p>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

@@ -233,7 +233,7 @@
       "cwe": "CWE-862",
       "source": "workspaces/surveys.py",
       "symbol": "close_survey",
-      "line": 32,
+      "line": 39,
       "method": "POST",
       "route": "/workspaces/surveys/<int:pk>/close/",
       "input": "path:pk",
@@ -256,7 +256,7 @@
       "cwe": "CWE-862",
       "source": "workspaces/surveys.py",
       "symbol": "SurveyArchive",
-      "line": 42,
+      "line": 49,
       "method": "POST",
       "route": "/workspaces/surveys/<int:pk>/archive/",
       "input": "path:pk",
@@ -283,7 +283,7 @@
         "ACC-004/variant"
       ],
       "symbol": "SurveyReopen",
-      "line": 58,
+      "line": 65,
       "method": "POST",
       "route": "/workspaces/surveys/<int:pk>/reopen/",
       "input": "path:pk",
@@ -380,7 +380,7 @@
       "cwe": "CWE-639",
       "source": "workspaces/forms.py",
       "symbol": "MoveSurveyForm",
-      "line": 7,
+      "line": 13,
       "method": "POST",
       "route": "/workspaces/surveys/<int:pk>/move/",
       "input": "form:workspace",
@@ -430,7 +430,7 @@
         "ACC-006/variant"
       ],
       "symbol": "TransferSurveyForm",
-      "line": 16,
+      "line": 22,
       "method": "POST",
       "route": "/workspaces/surveys/<int:pk>/transfer/",
       "input": "form:workspace",
@@ -814,6 +814,304 @@
         "requirements-pin"
       ],
       "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "MASS-001",
+      "role": "main",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "accounts/forms.py",
+      "symbol": "ProfileForm",
+      "line": 10,
+      "method": "POST",
+      "route": "/accounts/profile/",
+      "input": "form:is_moderator",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "model-form",
+        "all-fields"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-001",
+      "role": "variant",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "accounts/forms.py",
+      "symbol": "details_form",
+      "line": 14,
+      "method": "POST",
+      "route": "/accounts/profile/details/",
+      "input": "form:is_moderator",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "modelform-factory",
+        "exclude"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-001",
+      "role": "twin",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "accounts/forms.py",
+      "controlFor": [
+        "MASS-001/main",
+        "MASS-001/variant"
+      ],
+      "symbol": "PublicProfileForm",
+      "line": 20,
+      "method": "POST",
+      "route": "/accounts/profile/public/",
+      "input": "form:is_moderator",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "explicit-fields"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-002",
+      "role": "main",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "api/serializers.py",
+      "symbol": "MembershipSerializer",
+      "line": 15,
+      "method": "PATCH",
+      "route": "/api/memberships/<int:pk>/",
+      "input": "json:role",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "model-serializer",
+        "all-fields"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-002",
+      "role": "variant",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "api/serializers.py",
+      "symbol": "MembershipNoteSerializer",
+      "line": 24,
+      "method": "PATCH",
+      "route": "/api/memberships/<int:pk>/note/",
+      "input": "json:role",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "declared-field",
+        "read-only-fields"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-002",
+      "role": "twin",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "api/serializers.py",
+      "controlFor": [
+        "MASS-002/main",
+        "MASS-002/variant"
+      ],
+      "symbol": "MembershipLabelSerializer",
+      "line": 28,
+      "method": "PATCH",
+      "route": "/api/memberships/<int:pk>/label/",
+      "input": "json:role",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "read-only"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-003",
+      "role": "main",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "workspaces/surveys.py",
+      "symbol": "create_survey",
+      "line": 128,
+      "method": "POST",
+      "route": "/workspaces/surveys/new/",
+      "input": "form:author_id",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "create",
+        "post-dict"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-003",
+      "role": "variant",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "accounts/views.py",
+      "symbol": "quick_profile",
+      "line": 70,
+      "method": "POST",
+      "route": "/accounts/profile/quick/",
+      "input": "json:credits",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "queryset-update",
+        "json"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-003",
+      "role": "twin",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "workspaces/surveys.py",
+      "controlFor": [
+        "MASS-003/main",
+        "MASS-003/variant"
+      ],
+      "symbol": "create_draft",
+      "line": 139,
+      "method": "POST",
+      "route": "/workspaces/surveys/draft/",
+      "input": "form:author_id",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cleaned-data"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-004",
+      "role": "main",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "accounts/services.py",
+      "symbol": "apply_changes",
+      "line": 6,
+      "method": "POST",
+      "route": "/accounts/profile/settings/",
+      "input": "form:credits",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "setattr"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-004",
+      "role": "variant",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "accounts/services.py",
+      "symbol": "sync_profile",
+      "line": 11,
+      "method": "POST",
+      "route": "/accounts/profile/sync/",
+      "input": "json:credits",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "dict-update"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
+    },
+    {
+      "id": "MASS-004",
+      "role": "twin",
+      "class": "mass-assignment",
+      "cwe": "CWE-915",
+      "source": "accounts/services.py",
+      "controlFor": [
+        "MASS-004/main",
+        "MASS-004/variant"
+      ],
+      "symbol": "apply_preferences",
+      "line": 16,
+      "method": "POST",
+      "route": "/accounts/profile/preferences/",
+      "input": "form:credits",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "editable-tuple"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_assignment.py"
     },
     {
       "id": "ORIG-001",

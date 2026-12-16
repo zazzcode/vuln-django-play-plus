@@ -5,8 +5,15 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 
-from .forms import MoveSurveyForm, TransferSurveyForm
-from .models import Membership, Survey
+from .forms import DraftSurveyForm, MoveSurveyForm, TransferSurveyForm
+from .models import Membership, Survey, Workspace
+
+
+def member_workspace(user):
+    membership = Membership.objects.filter(user=user).order_by('pk').first()
+    if membership is None:
+        raise PermissionDenied
+    return membership.workspace
 
 
 def can_edit(user, workspace):
@@ -100,5 +107,40 @@ def transfer_survey(request, pk):
     return render(request, 'workspaces/choice.html', {
         'heading': 'Transfer survey',
         'survey': survey,
+        'form': form,
+    })
+
+
+@login_required
+def create_survey(request):
+    if request.method != 'POST':
+        return render(request, 'workspaces/survey_new.html', {
+            'heading': 'New survey',
+        })
+    data = request.POST.dict()
+    data.pop('csrfmiddlewaretoken', None)
+    get_object_or_404(
+        Workspace,
+        pk=data.get('workspace_id'),
+        membership__user=request.user,
+    )
+    data.setdefault('author_id', request.user.pk)
+    Survey.objects.create(**data)
+    return redirect('workspaces:list')
+
+
+@login_required
+def create_draft(request):
+    workspace = member_workspace(request.user)
+    form = DraftSurveyForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        Survey.objects.create(
+            **form.cleaned_data,
+            author=request.user,
+            workspace=workspace,
+        )
+        return redirect('workspaces:list')
+    return render(request, 'workspaces/survey_form.html', {
+        'heading': 'Draft survey',
         'form': form,
     })

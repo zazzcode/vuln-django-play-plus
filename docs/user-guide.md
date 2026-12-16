@@ -3,7 +3,9 @@
 Use this lab on **127.0.0.1 only**, with synthetic data. It builds on
 [kaakaww/vuln_django_play](https://github.com/kaakaww/vuln_django_play).
 The original project provides the polls app. This fork adds a repeatable test
-environment for comparing application code and dependency scanners.
+environment for comparing application code and dependency scanners. The
+weaknesses that have proofs, including Django CVE-2025-57833, are listed in
+the [README](../README.md#weaknesses) and the [scanning guide](scanning.md#catalogue-in-this-tree).
 
 ## Start the lab
 

@@ -6,10 +6,35 @@ polls app, based on the [Django polls tutorial](https://docs.djangoproject.com/e
 
 We're extending that starting point to compare how well security tools detect
 vulnerabilities in application code and widely publicized CVEs in libraries and
-frameworks. The lab includes the original polls, a resettable PostgreSQL database,
-two Django versions and a separate dependency inventory. More application examples,
-comparison cases and a machine-readable answer key are planned. The planned Django
-CVE-2025-57833 demonstration will compare the same feature on both versions.
+frameworks. The lab includes the original polls flaws, a resettable PostgreSQL
+database, Django 5.2.5 and 5.2.20, and a separate dependency inventory. The
+machine-readable list is `tests/catalog.json`. Give scanners only the export
+described in the [scanning guide](docs/scanning.md).
+
+## Weaknesses
+
+Each extension example has a main location, a variant, and a safe twin. The
+original polls flaws do not have twins.
+
+| IDs | CWE | What is in this tree |
+| --- | --- | --- |
+| ORIG-001..025 | several | Original polls app: SQL injection, cross-site scripting, CSRF, missing access checks, hardcoded secrets, and the preserved SCA inventory |
+| CVE-001 | CWE-89 | [CVE-2025-57833](https://nvd.nist.gov/vuln/detail/CVE-2025-57833), SQL injection in a `FilteredRelation` column alias. Present on Django 5.2.5. Django 5.2.20 rejects the same request |
+| CVE-001-SCA | CWE-1395 | Dependency row for that CVE: report it on `requirements.txt` (Django 5.2.5), not on `requirements-fixed.txt` (Django 5.2.20) |
+| SQL-001..009 | CWE-89 | Request data built into SQL: search, `raw()`, `extra()`, `RawSQL`, sort, identifiers, a saved query, JSON operators, and statements that write |
+| ORM-001..003 | CWE-943 | Request data used as ORM lookup keys, field lists, ordering, and a code lookup |
+| ACC-001..009 | CWE-639, CWE-862, CWE-863 | Missing or misplaced object and role checks. `ACC-009-COOKIE` is the extra CWE-565 row for an unsigned cookie |
+| MASS-001..004 | CWE-915 | Request data copied into a profile, a membership, a survey, or object attributes |
+
+Accounts and logging, output and templates, files and commands, settings, and
+the branch examples are specified and not in the catalogue yet.
+
+CVE-2025-57833 is the Django SQL-injection comparison. Affected releases include
+5.2 before 5.2.6. This lab pins 5.2.5, the last affected 5.2 release, and
+compares it with 5.2.20. The group report is on `/reports/groups/` and on the
+API. A preset-alias twin of that report is safe on both versions. Django 5.2.5
+also carries later advisories, including CVE-2025-64459. Those are not separate
+catalogue rows. The lab stays on 127.0.0.1.
 
 **Run only on 127.0.0.1 with synthetic data.** Never publish this app.
 
