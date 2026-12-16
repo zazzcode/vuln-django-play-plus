@@ -1,7 +1,9 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from . import ballots, comments, groups, search, surveys, workspaces
+from . import (
+    ballots, comments, groups, memberships, search, surveys, workspaces,
+)
 
 
 app_name = 'api'
@@ -18,6 +20,12 @@ urlpatterns = [
     ),
     path('surveys/<int:pk>/', surveys.SurveyMove.as_view(),
          name='survey_move'),
+    path('memberships/<int:pk>/', memberships.MembershipEdit.as_view(),
+         name='membership'),
+    path('memberships/<int:pk>/note/', memberships.MembershipNote.as_view(),
+         name='membership_note'),
+    path('memberships/<int:pk>/label/',
+         memberships.MembershipLabel.as_view(), name='membership_label'),
     path('workspaces/<int:pk>/report/',
          workspaces.WorkspaceReport.as_view(), name='workspace_report'),
     path('workspaces/<int:pk>/export/',

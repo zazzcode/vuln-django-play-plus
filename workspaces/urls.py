@@ -9,6 +9,8 @@ urlpatterns = [
     path('', views.workspace_list, name='list'),
     path('ballots/<int:pk>/', ballots.ballot_detail, name='ballot'),
     path('my-ballots/<int:pk>/', ballots.own_ballot_detail, name='my_ballot'),
+    path('surveys/new/', surveys.create_survey, name='survey_new'),
+    path('surveys/draft/', surveys.create_draft, name='survey_draft'),
     path('surveys/<int:pk>/close/', surveys.close_survey,
          name='survey_close'),
     path('surveys/<int:pk>/archive/', surveys.SurveyArchive.as_view(),
