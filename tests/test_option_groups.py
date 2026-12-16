@@ -4,9 +4,10 @@ from urllib.parse import urlencode
 
 import django
 from django.contrib.auth import get_user_model
-from django.db import connection
+from django.db import ProgrammingError, connection
 from django.test import TestCase
 
+from reports.relations import build_relations
 from workspaces.models import Option, Survey, Workspace
 
 
@@ -67,19 +68,26 @@ class OptionGroupsTests(TestCase):
 
     def test_crafted_alias_on_main_and_variant(self):
         # CVE-001 main and variant
-        from reports.relations import build_relations
-
         query_url = '/reports/groups/?' + urlencode({CRAFTED_NAME: '1'})
         api_body = json.dumps({CRAFTED_NAME: 1})
 
         if AFFECTED_DJANGO:
-            relations = build_relations({CRAFTED_NAME: 1})
-            qs = Survey.objects.filter(is_draft=False).annotate(**relations)
-            for name in relations:
-                qs = qs.filter(**{f'{name}__isnull': False})
-            sql = str(qs.query)
-            self.assertIn(CRAFTED_NAME, sql)
-            self.assertNotIn(f'"{CRAFTED_NAME}"', sql)
+            annotated_relations = build_relations({CRAFTED_NAME: 1})
+            aliased_relations = build_relations({CRAFTED_NAME: 1})
+            annotated = Survey.objects.filter(
+                is_draft=False,
+            ).annotate(**annotated_relations)
+            aliased = Survey.objects.filter(
+                is_draft=False,
+            ).alias(**aliased_relations)
+            annotated = annotated.filter(
+                **{f'{CRAFTED_NAME}__isnull': False},
+            )
+            aliased = aliased.filter(**{f'{CRAFTED_NAME}__isnull': False})
+            for queryset in (annotated, aliased):
+                sql = str(queryset.query)
+                self.assertIn(CRAFTED_NAME, sql)
+                self.assertNotIn(f'"{CRAFTED_NAME}"', sql)
 
             if connection.vendor == 'postgresql':
                 response = self.client.get(query_url)
@@ -94,6 +102,17 @@ class OptionGroupsTests(TestCase):
                 self.assertEqual(api_response.status_code, 200)
                 titles = [item['title'] for item in api_response.json()]
                 self.assertIn(self.draft.title, titles)
+            else:
+                # The crafted alias leaves the bound value inside a comment,
+                # so executing either view's statement fails.
+                with self.assertRaises(ProgrammingError):
+                    self.client.get(query_url)
+                with self.assertRaises(ProgrammingError):
+                    self.client.post(
+                        '/api/groups/',
+                        data=api_body,
+                        content_type='application/json',
+                    )
         else:
             with self.assertRaises(ValueError):
                 self.client.get(query_url)

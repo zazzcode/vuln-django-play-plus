@@ -66,7 +66,23 @@ jobs:
                    '--no-deps', '--disable-pip', '--format', 'json'],
                   capture_output=True, text=True,
               )
+              if proc.returncode not in (0, 1):
+                  raise AssertionError(
+                      f'pip-audit failed for {req_file}: {proc.stderr}',
+                  )
               data = json.loads(proc.stdout)
+              audited = {
+                  dep['name'].lower(): dep
+                  for dep in data.get('dependencies', [])
+              }
+              package = audited.get('django')
+              assert package is not None, (
+                  f'Django missing from {req_file} audit: {list(audited)}',
+              )
+              assert not package.get('skip_reason'), (
+                  f'Django skipped in {req_file}: '
+                  f'{package.get("skip_reason")}',
+              )
               return {
                   alias
                   for dep in data.get('dependencies', [])
