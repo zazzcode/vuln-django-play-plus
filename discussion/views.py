@@ -114,3 +114,55 @@ class CommentDelete(LoginRequiredMixin, DeleteView):
         return reverse(
             'discussion:comments', args=[self.object.survey_id],
         )
+
+
+def chart_document(title, comments):
+    return {
+        'title': title,
+        'count': comments.count(),
+    }
+
+
+@login_required
+def survey_chart(request, survey_id):
+    survey, comments = open_comments(request.user, survey_id)
+    title = request.GET.get('title', survey.title)
+    chart = json.dumps(chart_document(title, comments))
+    return render(request, 'discussion/chart.html', {
+        'survey': survey, 'chart': chart,
+    })
+
+
+@login_required
+def preview(request):
+    return render(request, 'discussion/preview.html')
+
+
+@login_required
+def survey_graph(request, survey_id):
+    survey, comments = open_comments(request.user, survey_id)
+    title = request.GET.get('title', survey.title)
+    return render(request, 'discussion/graph.html', {
+        'survey': survey,
+        'chart': chart_document(title, comments),
+    })
+
+
+@login_required
+def themes(request):
+    theme = request.GET.get('theme', 'plain')
+    return render(request, 'discussion/themes.html', {'theme': theme})
+
+
+@login_required
+def greeting(request):
+    name = request.GET.get('name', '')
+    return render(request, 'discussion/greeting.html', {'name': name})
+
+
+@login_required
+def page_style(request):
+    return render(request, 'discussion/style.html', {
+        'theme': request.GET.get('theme', 'plain'),
+        'name': request.GET.get('name', ''),
+    })

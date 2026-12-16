@@ -6,3 +6,5 @@ Faker==15.3.4
 coverage==7.6.12
 flake8==7.1.2
 pixeltable-pgserver==0.7.2
+Markdown==3.11.4
+playwright==1.66.0

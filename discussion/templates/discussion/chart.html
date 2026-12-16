@@ -1,0 +1,6 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ survey.title }}{% endblock %}
+{% block workspace_content %}
+<h1>{{ survey.title }}</h1>
+<script>const chart = {{ chart|safe }}</script>
+{% endblock %}
