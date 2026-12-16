@@ -16,3 +16,22 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.display_name
+
+
+class AccessToken(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+    )
+    name = models.CharField(max_length=64)
+    value = models.CharField(max_length=255)
+    digest = models.CharField(max_length=128, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'name'], name='access_token_user_name',
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
