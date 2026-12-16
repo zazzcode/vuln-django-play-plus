@@ -28,7 +28,9 @@ class PeopleFieldTests(TestCase):
             email='ben@example.invalid',
             password='benpassword',
         )
-        Profile.objects.create(user=cls.ada, display_name=ADA)
+        Profile.objects.create(
+            user=cls.ada, display_name=ADA, phone='555-0199',
+        )
         Profile.objects.create(user=cls.ben, display_name=BEN)
 
     def setUp(self):
@@ -89,3 +91,4 @@ class PeopleFieldTests(TestCase):
         self.assertContains(opened, ADA)
         self.assertNotContains(opened, self.ada.password)
         self.assertNotContains(opened, self.ben.password)
+        self.assertNotContains(opened, '555-0199')

@@ -10,6 +10,8 @@ from .models import BallotCode
 def with_code(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
+        if request.method != 'POST':
+            return view(request, *args, **kwargs)
         payload = json.loads(request.body or b'{}')
         match = BallotCode.objects.filter(Q(**payload)).first()
         if match is None:

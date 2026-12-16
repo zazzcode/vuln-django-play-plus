@@ -39,7 +39,7 @@ def people_columns(request):
         name for name in request.GET.getlist('fields')
         if name in PEOPLE_FIELDS
     ]
-    rows = Profile.objects.values(*chosen)
+    rows = Profile.objects.values(*(chosen or PEOPLE_FIELDS))
     return render(request, 'reports/people.html', {'rows': rows})
 
 

@@ -31,6 +31,8 @@ def redeem_code(request):
 @login_required
 @with_code
 def check_code(request):
+    if request.method != 'POST':
+        return render(request, 'reports/codes.html')
     return render(
         request, 'reports/codes.html',
         {'code': _mark_used(request.ballot_code)},

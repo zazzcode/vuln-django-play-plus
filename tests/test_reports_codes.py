@@ -80,6 +80,11 @@ class BallotCodeTests(TestCase):
         })
         self.assertEqual(missed.status_code, 404)
 
+        BallotCode.objects.filter(code=CODE).update(used_at=None)
+        preview = self.client.get('/reports/codes/check/')
+        self.assertEqual(preview.status_code, 200)
+        self.assertIsNone(BallotCode.objects.get(code=CODE).used_at)
+
     def test_twin_use_code(self):
         # ORM-003 twin: use_code
         normal = self.post_json('/reports/codes/use/', {'code': CODE})

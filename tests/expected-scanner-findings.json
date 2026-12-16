@@ -791,7 +791,7 @@
       "cwe": "CWE-943",
       "source": "reports/decorators.py",
       "symbol": "with_code",
-      "line": 14,
+      "line": 16,
       "method": "POST",
       "route": "/reports/codes/check/",
       "input": "json:code__startswith",
@@ -820,7 +820,7 @@
         "ORM-003/variant"
       ],
       "symbol": "use_code",
-      "line": 47,
+      "line": 49,
       "method": "POST",
       "route": "/reports/codes/use/",
       "input": "json:code",
