@@ -403,7 +403,7 @@
       "cwe": "CWE-639",
       "source": "api/serializers.py",
       "symbol": "SurveyMoveSerializer",
-      "line": 8,
+      "line": 11,
       "method": "PATCH",
       "route": "/api/surveys/<int:pk>/",
       "input": "json:workspace",
@@ -693,6 +693,226 @@
       "proof": "tests/test_access_voting.py"
     },
     {
+      "id": "AUTH-001",
+      "role": "main",
+      "class": "weak-password-hash",
+      "cwe": "CWE-916",
+      "source": "accounts/passcodes.py",
+      "symbol": "store_passcode",
+      "line": 22,
+      "method": "POST",
+      "route": "/accounts/passcodes/",
+      "input": "form:passcode",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "md5"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_passcodes.py"
+    },
+    {
+      "id": "AUTH-001",
+      "role": "variant",
+      "class": "weak-password-hash",
+      "cwe": "CWE-916",
+      "source": "accounts/passcodes.py",
+      "symbol": "store_kiosk_passcode",
+      "line": 29,
+      "method": "POST",
+      "route": "/accounts/passcodes/kiosk/",
+      "input": "form:passcode",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "pbkdf2",
+        "shared-salt"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_passcodes.py"
+    },
+    {
+      "id": "AUTH-001",
+      "role": "twin",
+      "class": "weak-password-hash",
+      "cwe": "CWE-916",
+      "source": "accounts/passcodes.py",
+      "controlFor": [
+        "AUTH-001/main",
+        "AUTH-001/variant"
+      ],
+      "symbol": "store_desk_passcode",
+      "line": 37,
+      "method": "POST",
+      "route": "/accounts/passcodes/desk/",
+      "input": "form:passcode",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "password-hasher"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_passcodes.py"
+    },
+    {
+      "id": "AUTH-002",
+      "role": "main",
+      "class": "plaintext-password",
+      "cwe": "CWE-256",
+      "source": "accounts/views.py",
+      "symbol": "register",
+      "line": 124,
+      "method": "POST",
+      "route": "/accounts/register/",
+      "input": "form:password",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "model-save"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_register.py"
+    },
+    {
+      "id": "AUTH-002",
+      "role": "variant",
+      "class": "plaintext-password",
+      "cwe": "CWE-256",
+      "source": "api/serializers.py",
+      "symbol": "UserCreateSerializer",
+      "line": 41,
+      "method": "POST",
+      "route": "/api/users/",
+      "input": "json:password",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "model-serializer"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_register.py"
+    },
+    {
+      "id": "AUTH-002",
+      "role": "twin",
+      "class": "plaintext-password",
+      "cwe": "CWE-256",
+      "source": "accounts/views.py",
+      "controlFor": [
+        "AUTH-002/main",
+        "AUTH-002/variant"
+      ],
+      "symbol": "join",
+      "line": 139,
+      "method": "POST",
+      "route": "/accounts/join/",
+      "input": "form:password",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "create-user"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_register.py"
+    },
+    {
+      "id": "AUTH-003",
+      "role": "main",
+      "class": "timing-comparison",
+      "cwe": "CWE-208",
+      "source": "accounts/tokens.py",
+      "symbol": "token_matches",
+      "line": 10,
+      "method": "POST",
+      "route": "/accounts/tokens/check/",
+      "input": "source",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "equality"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_tokens.py"
+    },
+    {
+      "id": "AUTH-003",
+      "role": "variant",
+      "class": "timing-comparison",
+      "cwe": "CWE-208",
+      "source": "accounts/tokens.py",
+      "symbol": "digest_matches",
+      "line": 17,
+      "method": "POST",
+      "route": "/accounts/tokens/device/",
+      "input": "source",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "character-loop"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_tokens.py"
+    },
+    {
+      "id": "AUTH-003",
+      "role": "twin",
+      "class": "timing-comparison",
+      "cwe": "CWE-208",
+      "source": "accounts/tokens.py",
+      "controlFor": [
+        "AUTH-003/main",
+        "AUTH-003/variant"
+      ],
+      "symbol": "token_verified",
+      "line": 23,
+      "method": "POST",
+      "route": "/accounts/tokens/verify/",
+      "input": "source",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "constant-time"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_accounts_tokens.py"
+    },
+    {
       "id": "CVE-001",
       "role": "main",
       "class": "sql-injection",
@@ -822,7 +1042,7 @@
       "cwe": "CWE-915",
       "source": "accounts/forms.py",
       "symbol": "ProfileForm",
-      "line": 10,
+      "line": 16,
       "method": "POST",
       "route": "/accounts/profile/",
       "input": "form:is_moderator",
@@ -846,7 +1066,7 @@
       "cwe": "CWE-915",
       "source": "accounts/forms.py",
       "symbol": "details_form",
-      "line": 14,
+      "line": 20,
       "method": "POST",
       "route": "/accounts/profile/details/",
       "input": "form:is_moderator",
@@ -874,7 +1094,7 @@
         "MASS-001/variant"
       ],
       "symbol": "PublicProfileForm",
-      "line": 20,
+      "line": 26,
       "method": "POST",
       "route": "/accounts/profile/public/",
       "input": "form:is_moderator",
@@ -897,7 +1117,7 @@
       "cwe": "CWE-915",
       "source": "api/serializers.py",
       "symbol": "MembershipSerializer",
-      "line": 15,
+      "line": 18,
       "method": "PATCH",
       "route": "/api/memberships/<int:pk>/",
       "input": "json:role",
@@ -921,7 +1141,7 @@
       "cwe": "CWE-915",
       "source": "api/serializers.py",
       "symbol": "MembershipNoteSerializer",
-      "line": 24,
+      "line": 27,
       "method": "PATCH",
       "route": "/api/memberships/<int:pk>/note/",
       "input": "json:role",
@@ -949,7 +1169,7 @@
         "MASS-002/variant"
       ],
       "symbol": "MembershipLabelSerializer",
-      "line": 28,
+      "line": 31,
       "method": "PATCH",
       "route": "/api/memberships/<int:pk>/label/",
       "input": "json:role",
@@ -996,7 +1216,7 @@
       "cwe": "CWE-915",
       "source": "accounts/views.py",
       "symbol": "quick_profile",
-      "line": 70,
+      "line": 75,
       "method": "POST",
       "route": "/accounts/profile/quick/",
       "input": "json:credits",

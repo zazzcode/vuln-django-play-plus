@@ -1,14 +1,19 @@
 import json
 
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.forms.models import model_to_dict
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import ProfileForm, PublicProfileForm, details_form
+from .forms import (
+    AccountForm, ProfileForm, PublicProfileForm, details_form,
+)
 from .models import Profile
 from .services import apply_changes, apply_preferences, sync_profile
+
+User = get_user_model()
 
 
 def profile_for(user):
@@ -107,4 +112,38 @@ def profile_preferences(request):
     return render(request, 'accounts/preferences.html', {
         'heading': 'Preferences',
         'profile': profile,
+    })
+
+
+def register(request):
+    if request.method == 'POST':
+        form = AccountForm(request.POST)
+        if form.is_valid():
+            User(
+                username=form.cleaned_data['username'],
+                password=form.cleaned_data['password'],
+            ).save()
+            return redirect('accounts:login')
+    else:
+        form = AccountForm()
+    return render(request, 'accounts/signup.html', {
+        'heading': 'Create an account',
+        'form': form,
+    })
+
+
+def join(request):
+    if request.method == 'POST':
+        form = AccountForm(request.POST)
+        if form.is_valid():
+            User.objects.create_user(
+                username=form.cleaned_data['username'],
+                password=form.cleaned_data['password'],
+            )
+            return redirect('accounts:login')
+    else:
+        form = AccountForm()
+    return render(request, 'accounts/signup.html', {
+        'heading': 'Join',
+        'form': form,
     })

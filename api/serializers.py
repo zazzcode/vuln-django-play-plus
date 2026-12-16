@@ -1,6 +1,9 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from workspaces.models import Membership, Workspace
+
+User = get_user_model()
 
 
 class SurveyMoveSerializer(serializers.Serializer):
@@ -30,3 +33,9 @@ class MembershipLabelSerializer(serializers.ModelSerializer):
     class Meta:
         model = Membership
         fields = ['role', 'note']
+
+
+class UserCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['username', 'password']

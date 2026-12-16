@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
-from . import views
+from . import passcodes, tokens, views
 
 
 app_name = 'accounts'
@@ -20,4 +20,14 @@ urlpatterns = [
     path('profile/sync/', views.profile_sync, name='profile_sync'),
     path('profile/preferences/', views.profile_preferences,
          name='profile_preferences'),
+    path('passcodes/', passcodes.set_passcode, name='passcodes'),
+    path('passcodes/kiosk/', passcodes.set_kiosk_passcode,
+         name='passcodes_kiosk'),
+    path('passcodes/desk/', passcodes.set_desk_passcode,
+         name='passcodes_desk'),
+    path('register/', views.register, name='register'),
+    path('join/', views.join, name='join'),
+    path('tokens/check/', tokens.check_token, name='token_check'),
+    path('tokens/device/', tokens.check_device, name='token_device'),
+    path('tokens/verify/', tokens.verify_token, name='token_verify'),
 ]
