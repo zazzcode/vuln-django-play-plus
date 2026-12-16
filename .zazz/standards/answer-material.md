@@ -24,6 +24,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_option_groups.py` | Proofs of CVE-001 on both Django lanes and its preset safe twin (specification [006](../specifications/006-cve-2025-57833.md)) |
 | `tests/test_reports_ballots.py`, `tests/test_reports_surveys.py`, `tests/test_reports_open.py`, `tests/test_reports_popular.py` | Proofs of SQL-001 to SQL-004 and their safe twins (specification [005](../specifications/005-sql-and-orm.md)) |
 | `tests/test_reports_ranking.py`, `tests/test_reports_tables.py`, `tests/test_reports_saved.py`, `tests/test_reports_settings.py`, `tests/test_reports_options.py` | Proofs of SQL-005 to SQL-009 and their safe twins (specification [005](../specifications/005-sql-and-orm.md)) |
+| `tests/test_reports_members.py`, `tests/test_reports_people.py`, `tests/test_reports_codes.py` | Proofs of ORM-001 to ORM-003 and their safe twins (specification [005](../specifications/005-sql-and-orm.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 

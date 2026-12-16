@@ -1,0 +1,14 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Members{% endblock %}
+{% block workspace_content %}
+<h1>Members</h1>
+{% if profiles %}
+  <ul>
+    {% for profile in profiles %}
+      <li>{{ profile.display_name }}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No members matched the request.</p>
+{% endif %}
+{% endblock %}

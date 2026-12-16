@@ -103,7 +103,7 @@ Preserve the micro container’s default root process as recorded in the [origin
 
 Remove the separate database service, database environment variables and obsolete migration script. Update its callers to wait for a ready application with a timeout. A later management process would use a different database.
 
-Run GitHub Actions on stacked pull requests as well as pull requests to `main`. For each combination of Ubuntu or macOS and the two requirements files, run both launcher test commands from AC5. Keep the baseline dependency, Django, migration and lint checks. Run the Compose smoke test on Linux and always tear down its containers.
+Run GitHub Actions on stacked pull requests as well as pull requests to `main`. For each of the two requirements files, run both launcher test commands from AC5 on Ubuntu. Keep the baseline dependency, Django, migration and lint checks. Run the Compose smoke test on Linux and always tear down its containers. macOS Intel runners are not used.
 
 ## Acceptance criteria
 
@@ -133,7 +133,7 @@ Use real launcher subprocesses in `tests/test_run_local.py`. Allow up to 60 seco
 ## Definition of done
 
 - [ ] Step 1 records AC1–5 evidence, startup timing, process group behavior and the container root probe.
-- [ ] Step 2 verifies AC6 in Linux CI and runs Postgres and SQLite tests on Linux and macOS in both Django lanes.
+- [ ] Step 2 verifies AC6 in Linux CI and runs Postgres and SQLite tests on Ubuntu in both Django lanes.
 
 ## Implementation and review change log
 
@@ -193,3 +193,15 @@ the user guide. Check the links and run the documented smoke check locally.
 **Rationale and verification.** The first check sent a Referer only. Include the browser
 Origin and preserve the original Host with its port at the proxy. Verify that Django
 accepts the synthetic login and serves the authenticated admin page.
+
+### 2026-12-16 14:15 EST — Drop macOS Intel from CI
+
+**Source.** Owner. macOS Intel runners are end of life, and those jobs were stopping at the runner limit.
+
+**Changed sections.** [Micro containers and CI](#micro-containers-and-ci) and [definition of done](#definition-of-done).
+
+**Rationale.** The hosted Intel jobs did not finish. Ubuntu already runs both Django lanes and both databases.
+
+**Summary.** The test matrix is Ubuntu only.
+
+**Verification impact.** Pull requests no longer wait on `macos-15-intel`. Local macOS runs are unchanged.

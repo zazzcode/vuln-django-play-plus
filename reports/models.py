@@ -25,6 +25,15 @@ class SavedView(models.Model):
         return self.name
 
 
+class BallotCode(models.Model):
+    survey = models.ForeignKey(Survey, on_delete=models.CASCADE)
+    code = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return self.code
+
+
 class Bookmark(models.Model):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
