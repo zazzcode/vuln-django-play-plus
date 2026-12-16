@@ -614,7 +614,7 @@
       "cwe": "CWE-89",
       "source": "reports/views.py",
       "symbol": "ballot_search",
-      "line": 38,
+      "line": 42,
       "method": "GET",
       "route": "/reports/ballots/",
       "input": "query:note",
@@ -691,7 +691,7 @@
       "cwe": "CWE-89",
       "source": "reports/views.py",
       "symbol": "survey_titles",
-      "line": 65,
+      "line": 69,
       "method": "GET",
       "route": "/reports/surveys/",
       "input": "query:title",
@@ -744,7 +744,7 @@
         "SQL-002/variant"
       ],
       "symbol": "survey_lookup",
-      "line": 81,
+      "line": 85,
       "method": "GET",
       "route": "/reports/surveys/lookup/",
       "input": "query:title",
@@ -768,7 +768,7 @@
       "cwe": "CWE-89",
       "source": "reports/views.py",
       "symbol": "open_surveys",
-      "line": 89,
+      "line": 93,
       "method": "GET",
       "route": "/reports/open/",
       "input": "query:word",
@@ -820,7 +820,7 @@
         "SQL-003/variant"
       ],
       "symbol": "open_survey_search",
-      "line": 105,
+      "line": 109,
       "method": "GET",
       "route": "/reports/open/search/",
       "input": "query:word",
@@ -844,7 +844,7 @@
       "cwe": "CWE-89",
       "source": "reports/views.py",
       "symbol": "popular_surveys",
-      "line": 117,
+      "line": 121,
       "method": "GET",
       "route": "/reports/popular/",
       "input": "query:minimum",
@@ -896,7 +896,7 @@
         "SQL-004/variant"
       ],
       "symbol": "popular_in_range",
-      "line": 141,
+      "line": 145,
       "method": "GET",
       "route": "/reports/popular/range/",
       "input": "query:minimum",
@@ -913,6 +913,389 @@
         "sqlite"
       ],
       "proof": "tests/test_reports_popular.py"
+    },
+    {
+      "id": "SQL-005",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "ranking",
+      "line": 177,
+      "method": "GET",
+      "route": "/reports/ranking/",
+      "input": "query:sort",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "cursor",
+        "order-by"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ranking.py"
+    },
+    {
+      "id": "SQL-005",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/ranking.py",
+      "symbol": "RankingMixin.get_queryset",
+      "line": 11,
+      "method": "GET",
+      "route": "/reports/ranking/live/",
+      "input": "query:sort",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "rawsql",
+        "mixin",
+        "order-by"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ranking.py"
+    },
+    {
+      "id": "SQL-005",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-005/main",
+        "SQL-005/variant"
+      ],
+      "symbol": "ranking_board",
+      "line": 185,
+      "method": "GET",
+      "route": "/reports/ranking/board/",
+      "input": "query:sort",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "column-dict",
+        "f-string"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ranking.py"
+    },
+    {
+      "id": "SQL-006",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "table_rows",
+      "line": 198,
+      "method": "GET",
+      "route": "/reports/tables/",
+      "input": "query:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "sql-composition",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_tables.py"
+    },
+    {
+      "id": "SQL-006",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/columns.py",
+      "symbol": "select_columns",
+      "line": 2,
+      "method": "GET",
+      "route": "/reports/columns/",
+      "input": "query:fields",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "comprehension",
+        "string-concat"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_tables.py"
+    },
+    {
+      "id": "SQL-006",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-006/main",
+        "SQL-006/variant"
+      ],
+      "symbol": "table_view",
+      "line": 212,
+      "method": "GET",
+      "route": "/reports/tables/view/",
+      "input": "query:name",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "column-dict",
+        "identifier"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_tables.py"
+    },
+    {
+      "id": "SQL-007",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/saved.py",
+      "symbol": "run_saved_view",
+      "line": 24,
+      "method": "GET",
+      "route": "/reports/saved/<int:view_id>/run/",
+      "input": "form:condition",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "string-concat",
+        "stored",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_saved.py"
+    },
+    {
+      "id": "SQL-007",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/signals.py",
+      "symbol": "refresh_saved_count",
+      "line": 12,
+      "method": "POST",
+      "route": "/reports/saved/",
+      "input": "form:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "string-concat",
+        "signal",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_saved.py"
+    },
+    {
+      "id": "SQL-007",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/bookmarks.py",
+      "controlFor": [
+        "SQL-007/main",
+        "SQL-007/variant"
+      ],
+      "symbol": "run_bookmark",
+      "line": 40,
+      "method": "GET",
+      "route": "/reports/bookmarks/<int:bookmark_id>/run/",
+      "input": "form:value",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "column-dict"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_saved.py"
+    },
+    {
+      "id": "SQL-008",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "settings_by_key",
+      "line": 225,
+      "method": "GET",
+      "route": "/reports/settings/",
+      "input": "query:key",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "json",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_settings.py"
+    },
+    {
+      "id": "SQL-008",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/json_filters.py",
+      "symbol": "theme_clause",
+      "line": 2,
+      "method": "GET",
+      "route": "/reports/settings/theme/",
+      "input": "query:theme",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "percent-format",
+        "json",
+        "helper"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_settings.py"
+    },
+    {
+      "id": "SQL-008",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-008/main",
+        "SQL-008/variant"
+      ],
+      "symbol": "settings_value",
+      "line": 250,
+      "method": "GET",
+      "route": "/reports/settings/value/",
+      "input": "query:key",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "json"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_settings.py"
+    },
+    {
+      "id": "SQL-009",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "adjust_votes",
+      "line": 264,
+      "method": "POST",
+      "route": "/reports/options/adjust/",
+      "input": "form:option",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "cursor",
+        "update"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_options.py"
+    },
+    {
+      "id": "SQL-009",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/maintenance.py",
+      "symbol": "clear_options",
+      "line": 9,
+      "method": "POST",
+      "route": "/reports/options/clear/",
+      "input": "form:ids",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "string-concat",
+        "cursor",
+        "delete"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_options.py"
+    },
+    {
+      "id": "SQL-009",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/maintenance.py",
+      "controlFor": [
+        "SQL-009/main",
+        "SQL-009/variant"
+      ],
+      "symbol": "reset_options",
+      "line": 19,
+      "method": "POST",
+      "route": "/reports/options/reset/",
+      "input": "form:ids",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "cursor",
+        "update"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_options.py"
     }
   ]
 }

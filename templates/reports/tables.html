@@ -1,0 +1,14 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Tables{% endblock %}
+{% block workspace_content %}
+<h1>Tables</h1>
+{% if rows %}
+  <ul>
+    {% for row in rows %}
+      <li>{% for key, value in row.items %}{{ value }} {% endfor %}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No rows matched the request.</p>
+{% endif %}
+{% endblock %}

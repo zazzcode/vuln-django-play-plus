@@ -1,0 +1,18 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Adjust votes{% endblock %}
+{% block workspace_content %}
+<h1>Adjust votes</h1>
+<form method="post">
+  {% csrf_token %}
+  <label>Amount <input type="text" name="amount"></label>
+  <label>Option <input type="text" name="option"></label>
+  <button type="submit">Apply</button>
+</form>
+{% if options %}
+  <ul>
+    {% for option in options %}
+      <li>{{ option.text }} ({{ option.votes }})</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}
