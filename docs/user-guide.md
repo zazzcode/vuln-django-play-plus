@@ -24,13 +24,20 @@ Django a real database with separate connections for requests and tests.
 The local server and Django test suite run without nginx or Docker. They need
 no Node, database administrator account or running database service.
 
+If your browser cannot reach the site, check that the launcher is still
+running and use the port it printed. Opening a bookmark does not start
+the server. If another app uses 8020, use the second port shown below.
+
 ## Reset the lab
 
 1. Press Ctrl-C in the terminal running the lab. Wait for the command to finish.
 2. Run `python scripts/run_local.py serve` again.
 3. Open the same poll. The choices start at zero votes again.
 
-Each run applies migrations and loads the same five polls and ten choices.
+Each start loads five polls, ten choices and the [workspace demo](../README.md#usage).
+In [Django admin](http://127.0.0.1:8020/admin/), open **Surveys** to see
+the six records. Each workspace has a draft. The vote totals include
+historical votes beyond the two sample ballots.
 Stopping the launcher discards votes and other changes. A second instance
 gets its own database, so you can compare two runs without resetting the first.
 In another terminal, activate the desired environment and run
@@ -92,12 +99,17 @@ does not use or reset that file.
 
 ```bash
 python manage.py migrate
-python manage.py seed_polls
+python manage.py load_demo --force
 python manage.py runserver 127.0.0.1:8020 --insecure
 ```
 
-Use `--insecure` for localhost development only. To add a synthetic admin account
-to the persistent database, run `python manage.py createsuperuser`.
+Use these commands only on a local lab database with synthetic data.
+With debug off, the loader requires `--force`. Repeating a load leaves
+the existing demo rows in place. The loader records which members and
+workspaces it created. If a name conflicts with unrelated data, loading
+stops and rolls back. It does not restore memberships you removed.
+For a clean reset, use the temporary
+launcher. The test command leaves seeding to the individual tests.
 
 ## Run through nginx
 
@@ -116,9 +128,9 @@ launcher in the Django container. The proxy reaches Gunicorn on their shared
 loopback interface. Only nginx publishes a host port.
 
 The micro setup passes `serve --gunicorn --create-superuser` and supplies the
-[synthetic Docker administrator](../README.md#usage). A normal local launch
-does not create that account. Every new micro run starts with the original
-sample data. To stop and remove the containers, use the following command.
+[synthetic administrator](../README.md#usage) before loading the demo.
+Both Docker setups reuse their configured administrator. The launcher
+creates the default administrator on a fresh local run. To stop and remove the containers, use the following command.
 
 ```bash
 docker compose -f docker-micro.yml down

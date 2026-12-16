@@ -134,12 +134,12 @@ def commands(options):
         yield [*manage, 'test', *options.arguments]
         return
     yield [*manage, 'migrate', '--noinput']
-    yield [*manage, 'seed_polls']
+    if options.create_superuser:
+        yield [*manage, 'createsuperuser', '--noinput']
+    yield [*manage, 'load_demo', '--force']
     if options.command == 'manage':
         yield [*manage, *options.arguments]
         return
-    if options.create_superuser:
-        yield [*manage, 'createsuperuser', '--noinput']
     address = f'127.0.0.1:{options.port}'
     if options.gunicorn:
         yield [

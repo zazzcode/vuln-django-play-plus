@@ -4,7 +4,7 @@
 | --- | --- |
 | Issue | [#1](https://github.com/zazzcode/vuln-django-play-plus/issues/1) |
 | Depends on | [002](002-postgres-without-docker.md) |
-| Branch | `shared-data-model`, from `main` |
+| Branch | `shared-data-model-1`, then `shared-data-model-2` under the [stack rules](../standards/pr-process.md#dependent-drafts) |
 | Review shape | see [Order of work](#order-of-work) |
 | Run log | `.zazz/ephemeral/003-shared-data-model-run-log.md`, not committed |
 
@@ -12,27 +12,24 @@ Read first: [AGENTS.md](../../AGENTS.md), the [plan](../project/implementation-p
 
 ## Capability
 
-Polls get workspaces: members with roles own surveys, vote and comment. This gives every later example real owners, roles and relations. It contains no intended flaw.
+Members sign in and browse their workspaces, surveys, results and comments. Fixed demo data includes votes and comments. This foundation adds no intended flaws.
 
 ## Scope
 
-| Path | Change | Reason |
+| Step | Paths | Work |
 | --- | --- | --- |
-| `accounts/`, `workspaces/`, `discussion/` | New | apps with models, admin, migration, safe list and detail pages |
-| `api/` | New | Django REST framework: router, session authentication, `IsAuthenticated` as default |
-| `workspaces/management/commands/load_demo.py` | New | seed data, replaces `seed_polls` |
-| `vuln_django/settings.py`, `vuln_django/urls.py` | Modified | apps, `LOGIN_URL`, prefixes `/accounts/`, `/workspaces/`, `/discussion/`, `/manage/`, `/api/` |
-| `requirements-common.txt` | Modified | `djangorestframework` 3.18 |
-| `scripts/run_local.py` | Modified | calls `load_demo` |
-| `tests/test_data_model.py`, `tests/test_demo_data.py` | New | proofs |
+| 1 | `accounts/`, `workspaces/`, `discussion/`, `vuln_django/settings.py` | Register apps, models, admin, migrations and `workspaces/management/commands/load_demo.py` |
+| 1 | `scripts/run_local.py`, `tests/test_run_local.py`, `tests/test_data_model.py`, `tests/test_demo_data.py` | Integrate and prove demo loading |
+| 2 | The three apps, `templates/`, `vuln_django/urls.py`, `vuln_django/settings.py`, `api/`, `requirements-common.txt`, `tests/` | Pages, authentication, API root and access tests |
+| Both | `Dockerfile`, `.github/workflows/tests.yml`, `tests/test-micro.sh`, `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs/user-guide.md` | Copy installed apps into both images, cover changed files in CI and keep startup instructions current |
 
-Out of scope: `polls/` stays untouched. Its last route takes any single path part, so nothing new may be placed under `/polls/`.
+Keep `polls/`, its routes and the home redirect unchanged. No new voting, commenting, editing or resource API endpoints. Reserve `/manage/` without registering routes.
 
 ## Decisions
 
-- **`Survey` is a new model instead of new columns on `Question`.** The existing pages list every `Question`, so private surveys there would add flaws that nobody planned.
-- **Django's `User` stays.** Extra data is in `Profile`.
-- **Seed data is fixed,** so that tests and documentation can name rows.
+- Keep Django’s `User` for existing logins and store extra fields in `Profile`.
+- Use a separate `Survey` because the original pages list every `Question`.
+- Use fixed records so tests and documentation can identify the same data on either backend.
 
 ## Data model
 
@@ -46,40 +43,75 @@ Out of scope: `polls/` stays untouched. Its last route takes any single path par
 | `workspaces.Ballot` | `survey`, `option`, `voter`, `note`, `cast_at`; unique per survey and voter |
 | `discussion.Comment` | `survey`, `author`, `body`, `is_hidden`, `created_at` |
 
+Enforce both uniqueness rules in the database. A ballot’s option must belong to its survey even after bulk writes or moving options through a related manager. Use timezone-aware dates and a callable default for survey settings.
+
 ## Seed data
 
-- Users `admin` (superuser), `ada`, `ben`, `cleo`, `dan`. Passwords are synthetic, follow one pattern and are listed in the README.
-- Workspace `north`: `ada` owner, `cleo` editor, `ben` voter. Workspace `south`: `ben` owner, `dan` voter.
-- Six surveys, at least one draft per workspace, three options each with different votes. Ballots of `ada` and `ben`. Four comments, one hidden, one with the body `=1+1`.
-- The five fixed polls of `seed_polls`.
+Run `python manage.py load_demo` in one transaction. With `DEBUG` off, fail before writes unless given `--force`. This flag only permits the demo load. Preserve existing passwords, privileges and unrelated records. Reject conflicting identities, including an ordinary account occupying the administrator name. Repeating a successful load must leave all rows unchanged. Record the members and workspaces created by the loader in a private identity table. A matching slug, email or profile alone cannot establish that a row belongs to the demo.
 
-`load_demo` may run twice without duplicates. It refuses to run when `DEBUG` is off unless `--force` is given.
+- Create five users with profiles. The default superuser is `admin` with password `adminpassword`. Ordinary users are `ada`, `ben`, `cleo` and `dan`. Each synthetic password is the username followed by `password`. List them in the README.
+- In `north`, Ada owns the workspace, Cleo edits and Ben votes. In `south`, Ben owns the workspace and Dan votes.
+- Create three surveys per workspace, including a draft in each. Give each survey three ordered options with distinct historical vote totals. Include a ballot each for Ada and Ben on published surveys in their workspaces. These sample ballots represent only part of the totals.
+- Create four comments, one hidden and one with body `=1+1`. Use fixed timestamps. Call the existing `seed_polls` command for five polls and ten choices.
 
-## Pages
+The launcher migrates and runs `load_demo --force` for `serve` and `manage` on its private database. Leave `test` unseeded. In both Docker setups create the configured superuser before loading the demo. Reuse that account as the demo administrator, including when its username differs from `admin`. Never create a second privileged account. Keep the existing micro startup option and synthetic login working.
 
-Safe and tested: sign-in and sign-out with Django's views, workspace list and detail for members, survey detail and result, comment list. They share `public/base.html` and get entries in the navigation.
+## Pages and API
+
+Use Django’s login view at `/accounts/login/` and POST logout at `/accounts/logout/`. Set `LOGIN_URL`, send successful logins to the workspace list by default and return signed-out users to login. Use CSRF tokens and autoescape. Extend `public/base.html` through a shared template under `templates/` with workspace and account navigation. Add a workspace link on a home page only if one exists outside `polls/`.
+
+| Route | Access |
+| --- | --- |
+| `/workspaces/` | List only the signed-in user’s memberships |
+| `/workspaces/<slug>/` | Members see published surveys. Owners and editors also see drafts |
+| `/workspaces/<slug>/surveys/<pk>/` and its `results/` child | Require the same visibility and a matching workspace |
+| `/discussion/<survey_id>/comments/` | Apply the same survey visibility and omit hidden comments |
+| `/api/` | Django REST framework 3.18.3 router root with session authentication and default `IsAuthenticated` |
+
+Protected HTML pages redirect anonymous users to login with `next`. Return 404 for inaccessible objects. Keep private profile details, passcodes and membership notes out of these pages.
 
 ## Acceptance criteria
 
-- **AC1** `migrate` and `load_demo` work on Postgres and SQLite, and a second `load_demo` changes nothing. Verified by `tests/test_demo_data.py`.
-- **AC2** A non-member gets 404 for workspace, survey and comments; an anonymous user is sent to sign-in. Verified for every new page by a table-driven test.
-- **AC3** The API root needs a signed-in user.
-- **AC4** Model text and code have neutral names, per the [rules for examples](../standards/lab-examples.md).
+- **AC1** Migrate and load twice on Postgres and SQLite. `tests/test_data_model.py` and `tests/test_demo_data.py` verify relationships, exact fixtures, unchanged rows, the debug guard and conflict rollback. Launcher and container checks verify the same demo and single configured administrator.
+- **AC2** Table-driven page tests verify login redirects, member access, non-member and mismatched-object 404s, draft visibility, hidden comments, sign-in and POST sign-out.
+- **AC3** Request `/api/` anonymously and with a signed-in session. Expect 403 and 200 respectively.
+- **AC4** Review new code, URLs and model text against the [neutral naming rules](../standards/lab-examples.md#code) in both drafts.
 
 ## Test strategy
 
-One table with page, user and expected status covers access. One test counts seeded rows. No tests for Django itself.
+Run `python manage.py makemigrations --check --dry-run`, `python scripts/run_local.py test` and `python scripts/run_local.py --sqlite test` in both Django environments. Compare full seed snapshots including IDs and password hashes. Check a custom administrator and the default login. Run `bash tests/test-micro.sh` and smoke-test the all-in-one image. Check rendered list contents as well as response codes.
 
 ## Order of work
 
-1. Apps, models, migrations, `load_demo`.
-2. Pages and API root.
+1. Deliver AC1 and AC4. Write failing model and loader tests first. Assign apps, settings, migrations, loader and their tests to one contributor. Integrate the launcher, Docker, CI and docs separately.
+2. After step 1 passes checks and independent review with findings resolved, deliver AC2–4. Start with the access tests, then add pages and the API root. Integrate dependencies, images and documentation. Repeat AC1.
+
+Follow [AGENTS.md](../../AGENTS.md) and the [specification workflow](README.md#how-to-implement-one). The lead coordinates one checkout, serializes shared edits and maintains the plan and run log. Obtain one independent review per draft. The owner merges in order.
 
 ## Definition of done
 
-- [ ] Both lanes and both databases are green.
-- [ ] README lists users and commands.
+- [ ] Both Django lanes pass on both databases and both container setups work.
+- [ ] The README lists demo users, passwords and commands. The guide explains reset and access.
+- [ ] Each draft links its verification evidence and review resolution.
 
-## Change log
+## Implementation and review change log
 
-Accepted changes to this contract are edited in place above and listed here with date, source and reason. No changes yet.
+### 2026-12-15 16:11 EST — Align the two drafts with the launcher
+
+**Source.** Pre-implementation review of 002 and the owner’s stack workflow.
+
+**Changed sections.** [Scope](#scope), [seed data](#seed-data), [pages and API](#pages-and-api), [acceptance criteria](#acceptance-criteria) and [order of work](#order-of-work).
+
+**Rationale and summary.** The launcher starts with debug off and the images already create an administrator. Specify the load order, identity handling and visibility rules while retaining the original polls pages.
+
+**Verification impact.** Verify repeat loads and configured administrators before checking page and API access in the second draft.
+
+### 2026-12-15 16:28 EST — Cover identity collisions and related writes
+
+**Source.** [Independent review of #7](https://github.com/zazzcode/vuln-django-play-plus/pull/7#issuecomment-7750409430).
+
+**Changed sections.** [Data model](#data-model) and [seed data](#seed-data).
+
+**Rationale and summary.** The loader needs to distinguish its own records from unrelated accounts and workspaces. A related manager can move options without calling model validation.
+
+**Verification impact.** AC1 compares full snapshots after identity conflicts and checks ballot consistency after related and bulk writes on both databases.

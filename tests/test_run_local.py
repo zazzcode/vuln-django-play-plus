@@ -34,8 +34,9 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def fetch(url, data=None):
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+def fetch(url, data=None, opener=None):
+    if opener is None:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(url, data=data, timeout=2) as response:
         return response.read().decode()
 
@@ -57,6 +58,7 @@ class LauncherTests(unittest.TestCase):
             PGHOSTADDR='127.0.0.1',
             PGPORT='1',
         )
+        self.env.pop('DJANGO_SUPERUSER_USERNAME', None)
 
     def command(self, *args, sqlite=False):
         options = ['--sqlite'] if sqlite else []
@@ -180,6 +182,39 @@ class LauncherTests(unittest.TestCase):
         self.assert_clean()
 
     @unittest.skipUnless(os.name == 'posix', 'POSIX shutdown signals')
+    def test_configured_admin_can_browse_demo_surveys(self):
+        self.env.update(
+            DJANGO_SUPERUSER_USERNAME='organizer',
+            DJANGO_SUPERUSER_PASSWORD='samplepassword',
+            DJANGO_SUPERUSER_EMAIL='organizer@example.com',
+        )
+        with self.serve('--create-superuser', sqlite=True) as (url, _, _):
+            opener = urllib.request.build_opener(
+                urllib.request.ProxyHandler({}),
+                urllib.request.HTTPCookieProcessor(),
+            )
+            login = url + '/admin/login/'
+            form = fetch(login, opener=opener)
+            token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"',
+                              form)
+            self.assertIsNotNone(token)
+            data = urllib.parse.urlencode({
+                'csrfmiddlewaretoken': token[1],
+                'username': 'organizer',
+                'password': 'samplepassword',
+                'next': '/admin/workspaces/survey/',
+            }).encode()
+            surveys = fetch(login, data, opener)
+            self.assertIn('6 surveys', surveys.splitlines())
+            self.assertIn('Community garden', surveys)
+            self.assertIn('Weekend market', surveys)
+            users = fetch(url + '/admin/auth/user/?is_superuser__exact=1',
+                          opener=opener)
+            self.assertIn('1 user', users.splitlines())
+            self.assertIn('>organizer</a>', users)
+        self.assert_clean()
+
+    @unittest.skipUnless(os.name == 'posix', 'POSIX shutdown signals')
     def test_sqlite_serves_seeded_data_and_cleans_up(self):
         with self.serve(sqlite=True) as (url, page, child):
             self.assert_seeded(url, page)
@@ -253,13 +288,16 @@ class LauncherTests(unittest.TestCase):
                 result = self.run_launcher(
                     'manage', 'shell', '-c',
                     'from polls.models import Question; '
-                    'print(Question.objects.count())',
+                    'from workspaces.models import Survey; '
+                    'from django.contrib.auth.models import User; '
+                    'print(Question.objects.count(), Survey.objects.count(), '
+                    'User.objects.get(is_superuser=True).username)',
                     sqlite=sqlite,
                 )
                 self.assertEqual(
                     result.returncode, 0, result.stdout + result.stderr,
                 )
-                self.assertEqual(result.stdout.splitlines()[-1], '5')
+                self.assertEqual(result.stdout.splitlines()[-1], '5 6 admin')
                 self.assert_clean()
 
         result = self.run_launcher('manage', 'missing_command')
