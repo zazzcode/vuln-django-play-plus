@@ -171,11 +171,11 @@ Proof: a token written by the test for `ada` is accepted in main and variant; 40
 
 | | Request | Code | Idea |
 | --- | --- | --- | --- |
-| Main | POST /accounts/audit-sign-in/ | accounts/audit.py `audited_sign_in` | `logger.info("sign-in %s", request.POST.dict())` |
-| Variant | any request below /accounts/trace/ | accounts/middleware.py `TraceMiddleware` | logs all headers, with `Cookie` and `Authorization` |
-| Safe twin | POST /accounts/noted-sign-in/ | accounts/audit.py `noted_sign_in` | logs a comprehension without the keys `password`, `code` and `token` |
+| Main | POST /accounts/audit-sign-in/ (`password`, `token`) | accounts/audit.py `audited_sign_in` | `logger.info("sign-in %s", request.POST.dict())` writes the password and the API token |
+| Variant | any request below /accounts/trace/ | accounts/middleware.py `TraceMiddleware` | logs headers, including `Authorization` and `Cookie` |
+| Safe twin | POST /accounts/noted-sign-in/ | accounts/audit.py `noted_sign_in` | logs a comprehension without the keys `password`, `code`, `token`, and `authorization` |
 
-Proof: `assertLogs`: the test password appears in main, the test cookie in the variant, neither in the twin.
+Proof: `assertLogs`. The test password and the posted API token appear in the main log. The `Authorization` value appears in the variant. None of those values appear in the twin. A normal sign-in still logs.
 
 ### LOG-002 Line breaks in the log (CWE-117)
 
@@ -217,4 +217,26 @@ Each pull request contains code, tests and answer key rows for its examples, and
 
 ## Change log
 
-Accepted changes to this contract are edited in place above and listed here with date, source and reason. No changes yet.
+### 2026-12-16 15:05 EST — Log an API token
+
+**Source.** Owner. Sensitive logging should show an API token, not only a password.
+
+**Changed sections.** LOG-001.
+
+**Rationale.** The example has to be the value a scanner is measured on. An API token in the body and in `Authorization` is that value.
+
+**Summary.** The main log includes the posted `token`. The variant log includes `Authorization`. The twin omits `token` and `authorization`.
+
+**Verification impact.** The LOG-001 proof asserts the synthetic token.
+
+### 2026-12-16 15:10 EST — Also log the password
+
+**Source.** Owner. The same example should log a password as well as an API token.
+
+**Changed sections.** LOG-001.
+
+**Rationale.** A sign-in body carries the password. A trace of headers carries the API token in `Authorization`. Both are the values a scanner is measured on.
+
+**Summary.** The main log includes `password` and `token`. The variant log includes `Authorization`. The twin omits `password`, `token`, and `authorization`.
+
+**Verification impact.** The LOG-001 proof asserts the test password in the main log and the synthetic token in both the main log and the variant.

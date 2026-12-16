@@ -37,6 +37,16 @@ class AccessToken(models.Model):
         return self.name
 
 
+class Pin(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+    )
+    digest = models.CharField(max_length=128)
+
+    def __str__(self):
+        return str(self.user_id)
+
+
 class RecoveryRequest(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE,

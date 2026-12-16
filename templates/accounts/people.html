@@ -1,0 +1,20 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ heading }}{% endblock %}
+{% block workspace_content %}
+<h1>{{ heading }}</h1>
+{% if note %}
+<p id="note">{{ note }}</p>
+{% endif %}
+<form method="get">
+  <label for="q">Name</label>
+  <input id="q" type="text" name="q" value="{{ q }}">
+  <button type="submit">Find</button>
+</form>
+<ul id="people">
+  {% for person in people %}
+  <li>{{ person.username }}</li>
+  {% empty %}
+  <li>No matches</li>
+  {% endfor %}
+</ul>
+{% endblock %}
