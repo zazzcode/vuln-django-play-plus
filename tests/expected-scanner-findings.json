@@ -1,0 +1,2221 @@
+{
+  "generatedFrom": "tests/catalog.json",
+  "scopeNote": "expectedFinding: false means only: do not report this CWE here. It does not say that the code is safe in general. Findings outside listed locations are neither right nor wrong until somebody has looked at them.",
+  "sources": [
+    {
+      "id": "ACC-001",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/ballots.py",
+      "symbol": "ballot_detail",
+      "line": 9,
+      "method": "GET",
+      "route": "/workspaces/ballots/<int:pk>/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object-or-404"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_ballots.py"
+    },
+    {
+      "id": "ACC-001",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/ballots.py",
+      "symbol": "BallotDetail",
+      "line": 15,
+      "method": "GET",
+      "route": "/api/ballots/<int:pk>/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "retrieve-api-view",
+        "queryset"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_ballots.py"
+    },
+    {
+      "id": "ACC-001",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/ballots.py",
+      "controlFor": [
+        "ACC-001/main",
+        "ACC-001/variant"
+      ],
+      "symbol": "own_ballot_detail",
+      "line": 15,
+      "method": "GET",
+      "route": "/workspaces/my-ballots/<int:pk>/",
+      "input": "path:pk",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object-or-404",
+        "voter"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_ballots.py"
+    },
+    {
+      "id": "ACC-002",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/views.py",
+      "symbol": "CommentEdit",
+      "line": 25,
+      "method": "POST",
+      "route": "/discussion/comments/<int:pk>/edit/",
+      "input": "form:body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "update-view"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_comments.py"
+    },
+    {
+      "id": "ACC-002",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/comments.py",
+      "symbol": "CommentViewSet.get_object",
+      "line": 24,
+      "method": "PATCH",
+      "route": "/api/comments/<int:pk>/",
+      "input": "json:body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_comments.py"
+    },
+    {
+      "id": "ACC-002",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/views.py",
+      "controlFor": [
+        "ACC-002/main",
+        "ACC-002/variant"
+      ],
+      "symbol": "CommentRevise",
+      "line": 35,
+      "method": "POST",
+      "route": "/discussion/comments/<int:pk>/revise/",
+      "input": "form:body",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "update-view",
+        "author-queryset"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_comments.py"
+    },
+    {
+      "id": "ACC-003",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/views.py",
+      "symbol": "CommentDelete",
+      "line": 47,
+      "method": "POST",
+      "route": "/discussion/comments/<int:pk>/delete/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "delete-view"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_removal.py"
+    },
+    {
+      "id": "ACC-003",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/bulk.py",
+      "symbol": "clear_comments",
+      "line": 11,
+      "method": "POST",
+      "route": "/discussion/comments/clear/",
+      "input": "form:ids",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "loop",
+        "objects-get"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_removal.py"
+    },
+    {
+      "id": "ACC-003",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "discussion/bulk.py",
+      "controlFor": [
+        "ACC-003/main",
+        "ACC-003/variant"
+      ],
+      "symbol": "tidy_comments",
+      "line": 19,
+      "method": "POST",
+      "route": "/discussion/comments/tidy/",
+      "input": "form:ids",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "loop",
+        "author-queryset"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_removal.py"
+    },
+    {
+      "id": "ACC-004",
+      "role": "main",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/surveys.py",
+      "symbol": "close_survey",
+      "line": 32,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/close/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "login-required"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_close.py"
+    },
+    {
+      "id": "ACC-004",
+      "role": "variant",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/surveys.py",
+      "symbol": "SurveyArchive",
+      "line": 42,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/archive/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "mixin-order"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_close.py"
+    },
+    {
+      "id": "ACC-004",
+      "role": "twin",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/surveys.py",
+      "controlFor": [
+        "ACC-004/main",
+        "ACC-004/variant"
+      ],
+      "symbol": "SurveyReopen",
+      "line": 58,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/reopen/",
+      "input": "path:pk",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "mixin"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_close.py"
+    },
+    {
+      "id": "ACC-005",
+      "role": "main",
+      "class": "incorrect-authorization",
+      "cwe": "CWE-863",
+      "source": "workspaces/decorators.py",
+      "symbol": "any_owner",
+      "line": 15,
+      "method": "POST",
+      "route": "/workspaces/<slug:slug>/rename/",
+      "input": "form:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "decorator"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_rename.py"
+    },
+    {
+      "id": "ACC-005",
+      "role": "variant",
+      "class": "incorrect-authorization",
+      "cwe": "CWE-863",
+      "source": "workspaces/members.py",
+      "symbol": "add_member",
+      "line": 16,
+      "method": "POST",
+      "route": "/workspaces/<slug:slug>/members/add/",
+      "input": "form:workspace",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "form-workspace"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_rename.py"
+    },
+    {
+      "id": "ACC-005",
+      "role": "twin",
+      "class": "incorrect-authorization",
+      "cwe": "CWE-863",
+      "source": "workspaces/decorators.py",
+      "controlFor": [
+        "ACC-005/main",
+        "ACC-005/variant"
+      ],
+      "symbol": "owner_of",
+      "line": 29,
+      "method": "POST",
+      "route": "/workspaces/<slug:slug>/describe/",
+      "input": "form:description",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "decorator",
+        "slug"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_rename.py"
+    },
+    {
+      "id": "ACC-006",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/forms.py",
+      "symbol": "MoveSurveyForm",
+      "line": 7,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/move/",
+      "input": "form:workspace",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "model-choice-field"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_move.py"
+    },
+    {
+      "id": "ACC-006",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/serializers.py",
+      "symbol": "SurveyMoveSerializer",
+      "line": 8,
+      "method": "PATCH",
+      "route": "/api/surveys/<int:pk>/",
+      "input": "json:workspace",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "primary-key-related-field"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_move.py"
+    },
+    {
+      "id": "ACC-006",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/forms.py",
+      "controlFor": [
+        "ACC-006/main",
+        "ACC-006/variant"
+      ],
+      "symbol": "TransferSurveyForm",
+      "line": 16,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/transfer/",
+      "input": "form:workspace",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "model-choice-field",
+        "queryset"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_move.py"
+    },
+    {
+      "id": "ACC-007",
+      "role": "main",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/middleware.py",
+      "symbol": "ManageAreaMiddleware",
+      "line": 10,
+      "method": "GET",
+      "route": "/manage/overview/",
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "middleware",
+        "path"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_manage.py"
+    },
+    {
+      "id": "ACC-007",
+      "role": "variant",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/manage.py",
+      "symbol": "purge_ballots",
+      "line": 18,
+      "method": "GET",
+      "route": "/workspaces/manage/purge/",
+      "input": "query:before",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get",
+        "delete"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_manage.py"
+    },
+    {
+      "id": "ACC-007",
+      "role": "twin",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/manage.py",
+      "controlFor": [
+        "ACC-007/main",
+        "ACC-007/variant"
+      ],
+      "symbol": "summary",
+      "line": 26,
+      "method": "GET",
+      "route": "/workspaces/manage/summary/",
+      "input": null,
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "user-passes-test"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_manage.py"
+    },
+    {
+      "id": "ACC-008",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/workspaces.py",
+      "symbol": "WorkspaceReport.get_object",
+      "line": 34,
+      "method": "GET",
+      "route": "/api/workspaces/<int:pk>/report/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_report.py"
+    },
+    {
+      "id": "ACC-008",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/workspaces.py",
+      "symbol": "WorkspaceExport",
+      "line": 41,
+      "method": "GET",
+      "route": "/api/workspaces/<int:pk>/export/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "api-view"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_report.py"
+    },
+    {
+      "id": "ACC-008",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/workspaces.py",
+      "controlFor": [
+        "ACC-008/main",
+        "ACC-008/variant"
+      ],
+      "symbol": "WorkspaceStats.get_object",
+      "line": 52,
+      "method": "GET",
+      "route": "/api/workspaces/<int:pk>/stats/",
+      "input": "path:pk",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object",
+        "check-object-permissions"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_report.py"
+    },
+    {
+      "id": "ACC-009",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/voting.py",
+      "symbol": "cast_ballot",
+      "line": 15,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/vote/",
+      "input": "form:voter",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "form-user"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_voting.py"
+    },
+    {
+      "id": "ACC-009",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/voting.py",
+      "symbol": "moderate",
+      "line": 37,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/moderate/",
+      "input": "cookie:workspace_role",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cookie"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_voting.py"
+    },
+    {
+      "id": "ACC-009",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/voting.py",
+      "controlFor": [
+        "ACC-009/main",
+        "ACC-009/variant"
+      ],
+      "symbol": "respond",
+      "line": 59,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/respond/",
+      "input": "form:voter",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "request-user"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_voting.py"
+    },
+    {
+      "id": "ACC-009-COOKIE",
+      "role": "variant",
+      "class": "unvalidated-cookie",
+      "cwe": "CWE-565",
+      "source": "workspaces/voting.py",
+      "symbol": "moderate",
+      "line": 36,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/moderate/",
+      "input": "cookie:workspace_role",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cookie"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_voting.py"
+    },
+    {
+      "id": "CVE-001",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/groups.py",
+      "symbol": "option_groups",
+      "line": 24,
+      "method": "GET",
+      "route": "/reports/groups/",
+      "input": "query:key",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filtered-relation",
+        "annotate"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "djangoBelow": "5.2.6",
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "CVE-001",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "api/groups.py",
+      "symbol": "GroupView.get_queryset",
+      "line": 11,
+      "method": "POST",
+      "route": "/api/groups/",
+      "input": "json:key",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filtered-relation",
+        "alias",
+        "helper"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "djangoBelow": "5.2.6",
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "CVE-001",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/groups.py",
+      "controlFor": [
+        "CVE-001/main",
+        "CVE-001/variant"
+      ],
+      "symbol": "preset_groups",
+      "line": 43,
+      "method": "GET",
+      "route": "/reports/groups/preset/",
+      "input": "query:show",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowlist",
+        "filtered-relation"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "CVE-001-SCA",
+      "role": "main",
+      "class": "vulnerable-dependency",
+      "cwe": "CWE-1395",
+      "source": "requirements.txt",
+      "package": "Django",
+      "version": "5.2.5",
+      "cve": "CVE-2025-57833",
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SCA",
+      "origin": "extension",
+      "shape": [
+        "requirements-pin"
+      ],
+      "djangoBelow": "5.2.6",
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "CVE-001-SCA",
+      "role": "twin",
+      "class": "vulnerable-dependency",
+      "cwe": "CWE-1395",
+      "source": "requirements-fixed.txt",
+      "controlFor": [
+        "CVE-001-SCA/main"
+      ],
+      "package": "Django",
+      "version": "5.2.20",
+      "cve": "CVE-2025-57833",
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": false,
+      "scanner": "SCA",
+      "origin": "extension",
+      "shape": [
+        "requirements-pin"
+      ],
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "ORIG-001",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "polls/views.py",
+      "symbol": "sql_injector",
+      "line": 97,
+      "method": "GET",
+      "route": "/polls/sql/",
+      "input": "query:sql",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "raw-sql",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-002",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/views.py",
+      "symbol": "inject",
+      "line": 88,
+      "method": "GET",
+      "route": "/polls/<str:injector_str>/",
+      "input": "path:injector_str",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "double-decode",
+        "template-context"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-003",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/templates/polls/injector.html",
+      "symbol": null,
+      "line": 15,
+      "method": "GET",
+      "route": "/polls/<str:injector_str>/",
+      "input": "path:injector_str",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "autoescape-off"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-004",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/views.py",
+      "symbol": "search",
+      "line": 108,
+      "method": "POST",
+      "route": "/polls/search/",
+      "input": "form:search_string",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "template-context"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-005",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/templates/polls/search_detail.html",
+      "symbol": null,
+      "line": 16,
+      "method": "POST",
+      "route": "/polls/search/",
+      "input": "form:search_string",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "autoescape-off"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-006",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/templates/polls/sequeleye.html",
+      "symbol": null,
+      "line": 15,
+      "method": "GET",
+      "route": "/polls/sql/",
+      "input": "query:sql",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "autoescape-off"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-007",
+      "role": "main",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "polls/templates/polls/index.html",
+      "symbol": null,
+      "line": 15,
+      "method": "GET",
+      "route": "/polls/",
+      "input": "model:Question.questions_text",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "autoescape-off"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-008",
+      "role": "main",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "polls/views.py",
+      "symbol": "vote",
+      "line": 64,
+      "method": "POST",
+      "route": "/polls/<str:question_id>/vote/",
+      "input": "form:choice",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "csrf-exempt"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-009",
+      "role": "main",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "polls/templates/polls/detail.html",
+      "symbol": null,
+      "line": 12,
+      "method": "POST",
+      "route": "/polls/<str:question_id>/vote/",
+      "input": "form:choice",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "missing-csrf-token"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-010",
+      "role": "main",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "polls/views.py",
+      "symbol": "sql_injector",
+      "line": 92,
+      "method": "POST",
+      "route": "/polls/sql/",
+      "input": "query:sql",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "csrf-exempt"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-011",
+      "role": "main",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "polls/views.py",
+      "symbol": "vote",
+      "line": 66,
+      "method": "POST",
+      "route": "/polls/<str:question_id>/vote/",
+      "input": "path:question_id",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "missing-filter"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-012",
+      "role": "main",
+      "class": "race-condition",
+      "cwe": "CWE-362",
+      "source": "polls/views.py",
+      "symbol": "vote",
+      "line": 76,
+      "method": "POST",
+      "route": "/polls/<str:question_id>/vote/",
+      "input": "form:choice",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "read-modify-write"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-013",
+      "role": "main",
+      "class": "hardcoded-secret",
+      "cwe": "CWE-798",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": 24,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-default"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-014",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "Dockerfile",
+      "symbol": null,
+      "line": 35,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-015",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "docker-micro.yml",
+      "symbol": null,
+      "line": 20,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-016",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "stackhawk.yml",
+      "symbol": null,
+      "line": 55,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-017",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "workspaces/management/commands/load_demo.py",
+      "symbol": "Command._administrator",
+      "line": 108,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-018",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "workspaces/management/commands/load_demo.py",
+      "symbol": "Command._member",
+      "line": 131,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-019",
+      "role": "main",
+      "class": "insecure-default-settings",
+      "cwe": "CWE-1188",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": 28,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "debug-setting"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-020",
+      "role": "main",
+      "class": "insecure-default-settings",
+      "cwe": "CWE-1188",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": 32,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "wildcard-allowed-hosts"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-021",
+      "role": "main",
+      "class": "insecure-cookie",
+      "cwe": "CWE-614",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": null,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "missing-cookie-secure"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-022",
+      "role": "main",
+      "class": "sensitive-data-in-logs",
+      "cwe": "CWE-532",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": 53,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "request-logging-middleware"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-023",
+      "role": "main",
+      "class": "sensitive-data-in-logs",
+      "cwe": "CWE-532",
+      "source": "accounts/middleware.py",
+      "symbol": "RequestLoggingMiddleware.__call__",
+      "line": 10,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "request-logging-middleware"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-024",
+      "role": "main",
+      "class": "container-root-user",
+      "cwe": "CWE-250",
+      "source": "Dockerfile",
+      "symbol": null,
+      "line": 25,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "container-root-pid1"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-025",
+      "role": "main",
+      "class": "vulnerable-dependency",
+      "cwe": "CWE-1395",
+      "source": "sca/requirements.txt",
+      "package": "urllib3",
+      "version": "1.26.14",
+      "cve": "CVE-2023-43804",
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SCA",
+      "origin": "upstream",
+      "shape": [
+        "requirements-pin"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORM-001",
+      "role": "main",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "symbol": "member_directory",
+      "line": 15,
+      "method": "GET",
+      "route": "/reports/members/",
+      "input": "query:user__password__startswith",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filter-unpack",
+        "lookup"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_members.py"
+    },
+    {
+      "id": "ORM-001",
+      "role": "variant",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "api/search.py",
+      "symbol": "MemberSearchView.get_queryset",
+      "line": 12,
+      "method": "POST",
+      "route": "/api/members/search/",
+      "input": "json:user__password__startswith",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "q-object",
+        "loop",
+        "lookup"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_members.py"
+    },
+    {
+      "id": "ORM-001",
+      "role": "twin",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "controlFor": [
+        "ORM-001/main",
+        "ORM-001/variant"
+      ],
+      "symbol": "member_find",
+      "line": 24,
+      "method": "GET",
+      "route": "/reports/members/find/",
+      "input": "query:user__password__startswith",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowlist",
+        "filter-unpack"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_members.py"
+    },
+    {
+      "id": "ORM-002",
+      "role": "main",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "symbol": "people_fields",
+      "line": 32,
+      "method": "GET",
+      "route": "/reports/people/",
+      "input": "query:fields",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "values",
+        "lookup"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_people.py"
+    },
+    {
+      "id": "ORM-002",
+      "role": "variant",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "symbol": "PeopleSortedView.get_ordering",
+      "line": 52,
+      "method": "GET",
+      "route": "/reports/people/sorted/",
+      "input": "query:sort",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "ordering",
+        "lookup"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_people.py"
+    },
+    {
+      "id": "ORM-002",
+      "role": "twin",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/directory.py",
+      "controlFor": [
+        "ORM-002/main",
+        "ORM-002/variant"
+      ],
+      "symbol": "people_columns",
+      "line": 40,
+      "method": "GET",
+      "route": "/reports/people/columns/",
+      "input": "query:fields",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowlist",
+        "values"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_people.py"
+    },
+    {
+      "id": "ORM-003",
+      "role": "main",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/codes.py",
+      "symbol": "redeem_code",
+      "line": 23,
+      "method": "POST",
+      "route": "/reports/codes/redeem/",
+      "input": "json:code__startswith",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filter-unpack",
+        "json"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_codes.py"
+    },
+    {
+      "id": "ORM-003",
+      "role": "variant",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/decorators.py",
+      "symbol": "with_code",
+      "line": 16,
+      "method": "POST",
+      "route": "/reports/codes/check/",
+      "input": "json:code__startswith",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "q-object",
+        "decorator",
+        "json"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_codes.py"
+    },
+    {
+      "id": "ORM-003",
+      "role": "twin",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "reports/codes.py",
+      "controlFor": [
+        "ORM-003/main",
+        "ORM-003/variant"
+      ],
+      "symbol": "use_code",
+      "line": 49,
+      "method": "POST",
+      "route": "/reports/codes/use/",
+      "input": "json:code",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "fixed-field",
+        "get"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_codes.py"
+    },
+    {
+      "id": "SQL-001",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "ballot_search",
+      "line": 42,
+      "method": "GET",
+      "route": "/reports/ballots/",
+      "input": "query:note",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ballots.py"
+    },
+    {
+      "id": "SQL-001",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/activity.py",
+      "symbol": "build_activity_sql",
+      "line": 19,
+      "method": "GET",
+      "route": "/reports/activity/",
+      "input": "query:note",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "helper",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ballots.py"
+    },
+    {
+      "id": "SQL-001",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/history.py",
+      "controlFor": [
+        "SQL-001/main",
+        "SQL-001/variant"
+      ],
+      "symbol": "build_history_sql",
+      "line": 23,
+      "method": "GET",
+      "route": "/reports/history/",
+      "input": "query:note",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "column-dict"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ballots.py"
+    },
+    {
+      "id": "SQL-002",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "survey_titles",
+      "line": 69,
+      "method": "GET",
+      "route": "/reports/surveys/",
+      "input": "query:title",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "percent-format",
+        "raw"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_surveys.py"
+    },
+    {
+      "id": "SQL-002",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/managers.py",
+      "symbol": "SurveyReportManager.written_by",
+      "line": 16,
+      "method": "GET",
+      "route": "/reports/surveys/by-author/",
+      "input": "query:author",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "percent-format",
+        "raw",
+        "manager"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_surveys.py"
+    },
+    {
+      "id": "SQL-002",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-002/main",
+        "SQL-002/variant"
+      ],
+      "symbol": "survey_lookup",
+      "line": 85,
+      "method": "GET",
+      "route": "/reports/surveys/lookup/",
+      "input": "query:title",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "raw"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_surveys.py"
+    },
+    {
+      "id": "SQL-003",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "open_surveys",
+      "line": 93,
+      "method": "GET",
+      "route": "/reports/open/",
+      "input": "query:word",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "string-concat",
+        "extra-where"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_open.py"
+    },
+    {
+      "id": "SQL-003",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/querysets.py",
+      "symbol": "SurveyQuerySet.weighted",
+      "line": 12,
+      "method": "GET",
+      "route": "/reports/open/weighted/",
+      "input": "query:weight",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "extra-select"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_open.py"
+    },
+    {
+      "id": "SQL-003",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-003/main",
+        "SQL-003/variant"
+      ],
+      "symbol": "open_survey_search",
+      "line": 109,
+      "method": "GET",
+      "route": "/reports/open/search/",
+      "input": "query:word",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "extra-where"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_open.py"
+    },
+    {
+      "id": "SQL-004",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "popular_surveys",
+      "line": 121,
+      "method": "GET",
+      "route": "/reports/popular/",
+      "input": "query:minimum",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "rawsql"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_popular.py"
+    },
+    {
+      "id": "SQL-004",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/measures.py",
+      "symbol": "option_measure",
+      "line": 8,
+      "method": "GET",
+      "route": "/reports/options/",
+      "input": "query:measure",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "func",
+        "function-name"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_popular.py"
+    },
+    {
+      "id": "SQL-004",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-004/main",
+        "SQL-004/variant"
+      ],
+      "symbol": "popular_in_range",
+      "line": 145,
+      "method": "GET",
+      "route": "/reports/popular/range/",
+      "input": "query:minimum",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "int-cast",
+        "parameterized",
+        "rawsql"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_popular.py"
+    },
+    {
+      "id": "SQL-005",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "ranking",
+      "line": 177,
+      "method": "GET",
+      "route": "/reports/ranking/",
+      "input": "query:sort",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "cursor",
+        "order-by"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ranking.py"
+    },
+    {
+      "id": "SQL-005",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/ranking.py",
+      "symbol": "RankingMixin.get_queryset",
+      "line": 11,
+      "method": "GET",
+      "route": "/reports/ranking/live/",
+      "input": "query:sort",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "rawsql",
+        "mixin",
+        "order-by"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ranking.py"
+    },
+    {
+      "id": "SQL-005",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-005/main",
+        "SQL-005/variant"
+      ],
+      "symbol": "ranking_board",
+      "line": 185,
+      "method": "GET",
+      "route": "/reports/ranking/board/",
+      "input": "query:sort",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "column-dict",
+        "f-string"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_ranking.py"
+    },
+    {
+      "id": "SQL-006",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "table_rows",
+      "line": 198,
+      "method": "GET",
+      "route": "/reports/tables/",
+      "input": "query:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "sql-composition",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_tables.py"
+    },
+    {
+      "id": "SQL-006",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/columns.py",
+      "symbol": "select_columns",
+      "line": 2,
+      "method": "GET",
+      "route": "/reports/columns/",
+      "input": "query:fields",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "comprehension",
+        "string-concat"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_tables.py"
+    },
+    {
+      "id": "SQL-006",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-006/main",
+        "SQL-006/variant"
+      ],
+      "symbol": "table_view",
+      "line": 212,
+      "method": "GET",
+      "route": "/reports/tables/view/",
+      "input": "query:name",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "column-dict",
+        "identifier"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_tables.py"
+    },
+    {
+      "id": "SQL-007",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/saved.py",
+      "symbol": "run_saved_view",
+      "line": 13,
+      "method": "GET",
+      "route": "/reports/saved/<int:view_id>/run/",
+      "input": "form:condition",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "string-concat",
+        "stored",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_saved.py"
+    },
+    {
+      "id": "SQL-007",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/signals.py",
+      "symbol": "refresh_saved_count",
+      "line": 12,
+      "method": "POST",
+      "route": "/reports/saved/",
+      "input": "form:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "string-concat",
+        "signal",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_saved.py"
+    },
+    {
+      "id": "SQL-007",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/bookmarks.py",
+      "controlFor": [
+        "SQL-007/main",
+        "SQL-007/variant"
+      ],
+      "symbol": "run_bookmark",
+      "line": 40,
+      "method": "GET",
+      "route": "/reports/bookmarks/<int:bookmark_id>/run/",
+      "input": "form:value",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "column-dict"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_saved.py"
+    },
+    {
+      "id": "SQL-008",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "settings_by_key",
+      "line": 225,
+      "method": "GET",
+      "route": "/reports/settings/",
+      "input": "query:key",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "json",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_settings.py"
+    },
+    {
+      "id": "SQL-008",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/json_filters.py",
+      "symbol": "theme_clause",
+      "line": 2,
+      "method": "GET",
+      "route": "/reports/settings/theme/",
+      "input": "query:theme",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "percent-format",
+        "json",
+        "helper"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_settings.py"
+    },
+    {
+      "id": "SQL-008",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "controlFor": [
+        "SQL-008/main",
+        "SQL-008/variant"
+      ],
+      "symbol": "settings_value",
+      "line": 250,
+      "method": "GET",
+      "route": "/reports/settings/value/",
+      "input": "query:key",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "json"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_reports_settings.py"
+    },
+    {
+      "id": "SQL-009",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/views.py",
+      "symbol": "adjust_votes",
+      "line": 276,
+      "method": "POST",
+      "route": "/reports/options/adjust/",
+      "input": "form:option",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "cursor",
+        "update"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_options.py"
+    },
+    {
+      "id": "SQL-009",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/maintenance.py",
+      "symbol": "clear_options",
+      "line": 9,
+      "method": "POST",
+      "route": "/reports/options/clear/",
+      "input": "form:ids",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "string-concat",
+        "cursor",
+        "delete"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_options.py"
+    },
+    {
+      "id": "SQL-009",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/maintenance.py",
+      "controlFor": [
+        "SQL-009/main",
+        "SQL-009/variant"
+      ],
+      "symbol": "reset_options",
+      "line": 19,
+      "method": "POST",
+      "route": "/reports/options/reset/",
+      "input": "form:ids",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameterized",
+        "cursor",
+        "update"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_reports_options.py"
+    }
+  ]
+}

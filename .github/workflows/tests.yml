@@ -10,11 +10,10 @@ permissions:
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel]
         requirements: [requirements.txt, requirements-fixed.txt]
     steps:
       - uses: actions/checkout@v4
@@ -25,12 +24,80 @@ jobs:
       - run: python -m pip check
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
+      - run: python scripts/answer_key.py --check
+      - run: |
+          python - <<'PY'
+          import subprocess, sys, tempfile
+          with tempfile.TemporaryDirectory(prefix='scan-export-') as d:
+              subprocess.run(
+                  [sys.executable, 'scripts/export_scan_source.py', d],
+                  check=True,
+              )
+              subprocess.run(
+                  [sys.executable, 'manage.py', 'check'],
+                  cwd=d,
+                  check=True,
+              )
+          PY
       - run: python scripts/run_local.py test
       - run: python scripts/run_local.py --sqlite test
       - run: >-
           python -m flake8 polls/tests.py polls/management setup.py
-          accounts api discussion workspaces
-          vuln_django/settings.py vuln_django/urls.py scripts/run_local.py tests
+          accounts api discussion reports workspaces
+          vuln_django/settings.py vuln_django/urls.py
+          scripts/run_local.py scripts/answer_key.py
+          scripts/export_scan_source.py tests
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install pip-audit
+      - run: |
+          python - <<'PY'
+          import json, subprocess, sys
+          def audit(req_file):
+              proc = subprocess.run(
+                  [sys.executable, '-m', 'pip_audit', '-r', req_file,
+                   '--no-deps', '--disable-pip', '--format', 'json'],
+                  capture_output=True, text=True,
+              )
+              if proc.returncode not in (0, 1):
+                  raise AssertionError(
+                      f'pip-audit failed for {req_file}: {proc.stderr}',
+                  )
+              data = json.loads(proc.stdout)
+              audited = {
+                  dep['name'].lower(): dep
+                  for dep in data.get('dependencies', [])
+              }
+              package = audited.get('django')
+              assert package is not None, (
+                  f'Django missing from {req_file} audit: {list(audited)}',
+              )
+              assert not package.get('skip_reason'), (
+                  f'Django skipped in {req_file}: '
+                  f'{package.get("skip_reason")}',
+              )
+              return {
+                  alias
+                  for dep in data.get('dependencies', [])
+                  for vuln in dep.get('vulns', [])
+                  for alias in [vuln.get('id'), *vuln.get('aliases', [])]
+              }
+          default_ids = audit('requirements.txt')
+          fixed_ids = audit('requirements-fixed.txt')
+          assert 'CVE-2025-57833' in default_ids, (
+              f'CVE-2025-57833 missing from requirements.txt audit: {default_ids}'
+          )
+          assert 'CVE-2025-57833' not in fixed_ids, (
+              'CVE-2025-57833 unexpectedly reported for requirements-fixed.txt'
+          )
+          print('pip-audit AC4 check passed')
+          PY
 
   micro:
     runs-on: ubuntu-latest

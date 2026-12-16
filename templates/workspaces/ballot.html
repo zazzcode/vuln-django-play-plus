@@ -1,0 +1,7 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ ballot.survey.title }}{% endblock %}
+{% block workspace_content %}
+<p><a href="{% url 'workspaces:survey' ballot.survey.workspace.slug ballot.survey.pk %}">{{ ballot.survey.title }}</a></p>
+<h1>{{ ballot.option.text }}</h1>
+<p class="preserve-lines">{{ ballot.note }}</p>
+{% endblock %}

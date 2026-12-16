@@ -11,13 +11,22 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `.zazz/` | Specifications, the plan, these standards and the local handoff name every weakness |
 | `AGENTS.md` | Its lab rules describe how the weaknesses are built |
 | `CLAUDE.md`, `README.md` | Explain the lab and the dependency comparison |
-| `docs/` | Includes `docs/user-guide.md` with lab and test context and the planned scanning guide of specification 004 |
+| `docs/` | Includes `docs/user-guide.md` with lab and test context and `docs/scanning.md` (specification 004) |
 | `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
 | `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
 | `tests/test-micro.sh` | Verifies the micro container identity and synthetic admin login |
 | `tests/test_data_model.py`, `tests/test_demo_data.py` | Describe the shared data relationships, identities and seed checks |
 | `tests/test_workspace_pages.py` | Exercises membership, drafts, comment visibility and session access |
 | `tests/test_run_local.py` | Follows the original database link and checks its result on both backends |
+| `tests/test_original_examples.py` | Proofs of the original app's key rows (specification 004) |
+| `tests/test_answer_key.py` | Verifies the answer key generator, checker and catalogue rows |
+| `tests/test_wording.py` | Verifies the scanner source export and checks new apps for forbidden wording |
+| `tests/test_option_groups.py` | Proofs of CVE-001 on both Django lanes and its preset safe twin (specification [006](../specifications/006-cve-2025-57833.md)) |
+| `tests/test_reports_ballots.py`, `tests/test_reports_surveys.py`, `tests/test_reports_open.py`, `tests/test_reports_popular.py` | Proofs of SQL-001 to SQL-004 and their safe twins (specification [005](../specifications/005-sql-and-orm.md)) |
+| `tests/test_reports_ranking.py`, `tests/test_reports_tables.py`, `tests/test_reports_saved.py`, `tests/test_reports_settings.py`, `tests/test_reports_options.py` | Proofs of SQL-005 to SQL-009 and their safe twins (specification [005](../specifications/005-sql-and-orm.md)) |
+| `tests/test_reports_members.py`, `tests/test_reports_people.py`, `tests/test_reports_codes.py` | Proofs of ORM-001 to ORM-003 and their safe twins (specification [005](../specifications/005-sql-and-orm.md)) |
+| `tests/test_access_ballots.py`, `tests/test_access_comments.py`, `tests/test_access_removal.py` | Proofs of ACC-001 to ACC-003 and their safe twins (specification [007](../specifications/007-access-and-assignment.md)) |
+| `tests/test_access_close.py`, `tests/test_access_rename.py`, `tests/test_access_move.py`, `tests/test_access_manage.py`, `tests/test_access_report.py`, `tests/test_access_voting.py` | Proofs of ACC-004 to ACC-009 and their safe twins (specification [007](../specifications/007-access-and-assignment.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 

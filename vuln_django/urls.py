@@ -16,13 +16,16 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from vuln_django import views
+from workspaces.manage import overview
 
 urlpatterns = [
     path('', views.redirect_to_polls, name="index"),
     path('accounts/', include('accounts.urls')),
     path('workspaces/', include('workspaces.urls')),
     path('discussion/', include('discussion.urls')),
+    path('reports/', include('reports.urls')),
     path('api/', include('api.urls')),
     path('polls/', include('polls.urls')),
     path('admin/', admin.site.urls),
+    path('manage/overview/', overview, name='manage_overview'),
 ]

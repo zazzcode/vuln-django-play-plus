@@ -1,0 +1,12 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Comments{% endblock %}
+{% block workspace_content %}
+<h1>Comments</h1>
+<form method="post">
+  {% csrf_token %}
+  <label>Ids
+    <input type="text" name="ids">
+  </label>
+  <button type="submit">Apply</button>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Options by measure{% endblock %}
+{% block workspace_content %}
+<h1>Options by chosen measure</h1>
+<ul>
+  {% for option in options %}
+    <li>{{ option.text }} ({{ option.value }})</li>
+  {% endfor %}
+</ul>
+{% endblock %}

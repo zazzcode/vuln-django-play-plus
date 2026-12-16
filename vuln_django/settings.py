@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "accounts",
     "workspaces",
     "discussion",
+    "reports",
     "api",
     "rest_framework",
     'polls.apps.PollsConfig',
@@ -55,6 +56,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'workspaces.middleware.ManageAreaMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]

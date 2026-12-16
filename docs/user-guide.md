@@ -170,7 +170,8 @@ and check reset, isolation and shutdown. They exercise both backends even
 when the outer Django suite uses SQLite.
 
 The [GitHub workflow](../.github/workflows/tests.yml) runs both database
-commands on Ubuntu and macOS for both Django versions. A separate Linux job
+commands on Ubuntu for both Django versions. macOS Intel runners are no
+longer in that workflow. A separate Linux job
 runs `bash tests/test-micro.sh` on an unused port 8020. It builds the micro
 setup, checks the seeded page, static files, synthetic admin login, member session and API access through
 nginx, then checks database cleanup and removes the containers. You can run

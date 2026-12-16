@@ -1,6 +1,28 @@
+from django.urls import path
 from rest_framework.routers import DefaultRouter
+
+from . import ballots, comments, groups, search, surveys, workspaces
 
 
 app_name = 'api'
 
-urlpatterns = DefaultRouter().urls
+urlpatterns = [
+    path('groups/', groups.GroupView.as_view(), name='groups'),
+    path('members/search/', search.MemberSearchView.as_view(),
+         name='member_search'),
+    path('ballots/<int:pk>/', ballots.BallotDetail.as_view(), name='ballot'),
+    path(
+        'comments/<int:pk>/',
+        comments.CommentViewSet.as_view({'patch': 'partial_update'}),
+        name='comment',
+    ),
+    path('surveys/<int:pk>/', surveys.SurveyMove.as_view(),
+         name='survey_move'),
+    path('workspaces/<int:pk>/report/',
+         workspaces.WorkspaceReport.as_view(), name='workspace_report'),
+    path('workspaces/<int:pk>/export/',
+         workspaces.WorkspaceExport.as_view(), name='workspace_export'),
+    path('workspaces/<int:pk>/stats/',
+         workspaces.WorkspaceStats.as_view(), name='workspace_stats'),
+    *DefaultRouter().urls,
+]

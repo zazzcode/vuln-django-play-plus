@@ -1,0 +1,14 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Open surveys{% endblock %}
+{% block workspace_content %}
+<h1>Open surveys</h1>
+{% if surveys %}
+  <ul>
+    {% for survey in surveys %}
+      <li>{{ survey.title }}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No surveys matched the request.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Remove comment{% endblock %}
+{% block workspace_content %}
+<h1>Remove comment</h1>
+<p class="preserve-lines">{{ comment.body }}</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Remove</button>
+</form>
+{% endblock %}
