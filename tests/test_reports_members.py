@@ -25,7 +25,7 @@ class MemberDirectoryTests(TestCase):
         )
         Profile.objects.create(user=cls.ada, display_name=ADA)
         Profile.objects.create(user=cls.ben, display_name=BEN)
-        cls.prefix = cls.ada.password[:24]
+        cls.prefix = cls.ada.password
         cls.miss = 'zzz-no-such-prefix'
 
     def setUp(self):
