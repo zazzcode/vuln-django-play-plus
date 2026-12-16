@@ -50,7 +50,7 @@ class CompactTokenAuthentication(BearerAuthentication):
         if not token:
             return None
         try:
-            if '.' in token:
+            if ':' in token:
                 payload = signing.loads(
                     token, salt=ACCESS_SALT, max_age=3600,
                 )

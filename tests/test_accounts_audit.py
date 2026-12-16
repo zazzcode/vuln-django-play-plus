@@ -71,6 +71,14 @@ class SearchLogTests(TestCase):
 
     def test_main_search(self):
         # LOG-002 main: logged_search
+        for path in (
+            '/accounts/search/',
+            '/accounts/feedback/',
+            '/accounts/find/',
+        ):
+            self.assertEqual(self.client.get(path).status_code, 302)
+
+        self.client.force_login(self.ada)
         with self.assertLogs('accounts.audit', level='INFO') as captured:
             response = self.client.get(
                 '/accounts/search/', {'q': 'a\nsecond'},
@@ -83,6 +91,7 @@ class SearchLogTests(TestCase):
 
     def test_variant_feedback(self):
         # LOG-002 variant: append_feedback
+        self.client.force_login(self.ada)
         page = self.client.get('/accounts/feedback/')
         self.assertContains(page, 'csrfmiddlewaretoken')
         with tempfile.TemporaryDirectory() as folder:
@@ -100,6 +109,7 @@ class SearchLogTests(TestCase):
 
     def test_twin_find(self):
         # LOG-002 twin: logged_find
+        self.client.force_login(self.ada)
         with self.assertLogs('accounts.audit', level='INFO') as captured:
             plain = self.client.get('/accounts/find/', {'q': 'ada'})
         self.assertEqual(plain.status_code, 200)

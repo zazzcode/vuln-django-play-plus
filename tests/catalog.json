@@ -2544,7 +2544,7 @@
     "cwe": "CWE-345",
     "source": "api/authentication.py",
     "symbol": "CompactTokenAuthentication",
-    "anchor": "if '.' in token:",
+    "anchor": "if ':' in token:",
     "method": "GET",
     "route": "/api/me/compact/",
     "input": "header:Authorization",

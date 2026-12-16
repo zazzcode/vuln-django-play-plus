@@ -70,13 +70,21 @@ class PinAttemptTests(TestCase):
         self.client.logout()
         cache.clear()
 
-        for _ in range(5):
-            wrong = self.post_pin('/accounts/pin/limited/', WRONG)
+        for index in range(5):
+            wrong = self.post_pin(
+                '/accounts/pin/limited/', WRONG,
+                forwarded=f'203.0.113.{index}',
+            )
             self.assertEqual(wrong.status_code, 200)
             self.assertContains(wrong, 'That PIN is wrong')
-        for _ in range(4):
-            later = self.post_pin('/accounts/pin/limited/', WRONG)
+        for index in range(5, 9):
+            later = self.post_pin(
+                '/accounts/pin/limited/', WRONG,
+                forwarded=f'203.0.113.{index}',
+            )
             self.assertEqual(later.status_code, 429)
-        tenth = self.post_pin('/accounts/pin/limited/', PIN)
+        tenth = self.post_pin(
+            '/accounts/pin/limited/', PIN, forwarded='203.0.113.50',
+        )
         self.assertEqual(tenth.status_code, 429)
         self.assertNotIn('_auth_user_id', self.client.session)

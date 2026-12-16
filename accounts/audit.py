@@ -3,6 +3,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from .forms import FeedbackForm, RecordForm
@@ -98,18 +99,21 @@ def people_page(request, heading, q):
     })
 
 
+@login_required
 def logged_search(request):
     q = request.GET.get('q', '')
     logger.info(f'search {q}')
     return people_page(request, 'Search', q)
 
 
+@login_required
 def logged_find(request):
     q = request.GET.get('q', '')
     logger.info('find %r', q)
     return people_page(request, 'Find', q)
 
 
+@login_required
 def append_feedback(request):
     message = ''
     form = FeedbackForm()

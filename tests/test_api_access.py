@@ -26,6 +26,8 @@ class AccessTokenTests(TestCase):
 
     def test_main_plain(self):
         # AUTH-012 main: PlainTokenAuthentication
+        for path in ('/api/me/', '/api/me/compact/', '/api/me/signed/'):
+            self.assertEqual(self.client.get(path).status_code, 401)
         response = self.fetch('/api/me/', forged_token(self.ada))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['username'], 'ada')
@@ -35,6 +37,15 @@ class AccessTokenTests(TestCase):
         response = self.fetch('/api/me/compact/', forged_token(self.ada))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['username'], 'ada')
+
+        signed = signing.dumps({'id': self.ada.pk}, salt=ACCESS_SALT)
+        valid = self.fetch('/api/me/compact/', signed)
+        self.assertEqual(valid.status_code, 200)
+        self.assertEqual(valid.json()['username'], 'ada')
+
+        tampered = signed[:-1] + ('a' if signed[-1] != 'a' else 'b')
+        rejected = self.fetch('/api/me/compact/', tampered)
+        self.assertEqual(rejected.status_code, 401)
 
     def test_twin_signed(self):
         # AUTH-012 twin: SignedTokenAuthentication
