@@ -3278,7 +3278,7 @@
     "cwe": "CWE-1236",
     "source": "discussion/exports.py",
     "symbol": "table_comments",
-    "anchor": "value[:1] in '=+-@\\t\\r'",
+    "anchor": "value and value[0] in '=+-@\\t\\r'",
     "method": "GET",
     "route": "/discussion/<int:survey_id>/table.csv",
     "input": "model:Comment.body",

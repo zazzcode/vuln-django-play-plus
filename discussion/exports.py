@@ -57,7 +57,7 @@ def table_comments(request, survey_id):
     for comment in comments:
         cells = []
         for value in (comment.author.username, comment.body):
-            if value[:1] in '=+-@\t\r':
+            if value and value[0] in '=+-@\t\r':
                 value = "'" + value
             cells.append(value)
         writer.writerow(cells)

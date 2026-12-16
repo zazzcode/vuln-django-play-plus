@@ -36,7 +36,7 @@ class CommentExportTests(TestCase):
         cls.survey = workspace_for(cls.ada)
 
     def setUp(self):
-        for body in (PLAIN, *PREFIXED):
+        for body in (PLAIN, '', *PREFIXED):
             Comment.objects.create(
                 survey=self.survey, author=self.ada, body=body,
                 created_at=OPENED,
@@ -57,7 +57,7 @@ class CommentExportTests(TestCase):
         formula = [cell for cell in cells if FORMULA in cell]
         self.assertEqual(formula, [FORMULA])
         self.assertTrue(formula[0].startswith('='))
-        self.assertEqual(sorted(cells), sorted((PLAIN, *PREFIXED)))
+        self.assertEqual(sorted(cells), sorted((PLAIN, '', *PREFIXED)))
 
     def test_variant_stream(self):
         # OUT-001 variant: stream_comments
@@ -71,7 +71,7 @@ class CommentExportTests(TestCase):
         formula = [cell for cell in cells if FORMULA in cell]
         self.assertEqual(formula, [FORMULA])
         self.assertTrue(formula[0].startswith('='))
-        self.assertEqual(sorted(cells), sorted((PLAIN, *PREFIXED)))
+        self.assertEqual(sorted(cells), sorted((PLAIN, '', *PREFIXED)))
 
     def test_twin_table(self):
         # OUT-001 twin: table_comments
@@ -87,5 +87,5 @@ class CommentExportTests(TestCase):
         self.assertTrue(formula[0].startswith("'"))
         self.assertEqual(
             sorted(cells),
-            sorted((PLAIN, *("'" + body for body in PREFIXED))),
+            sorted((PLAIN, '', *("'" + body for body in PREFIXED))),
         )
