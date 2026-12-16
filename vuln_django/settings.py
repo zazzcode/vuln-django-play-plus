@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "accounts",
     "workspaces",
     "discussion",
+    "reports",
     "api",
     "rest_framework",
     'polls.apps.PollsConfig',

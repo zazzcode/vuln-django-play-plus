@@ -3,6 +3,129 @@
   "scopeNote": "expectedFinding: false means only: do not report this CWE here. It does not say that the code is safe in general. Findings outside listed locations are neither right nor wrong until somebody has looked at them.",
   "sources": [
     {
+      "id": "CVE-001",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/groups.py",
+      "symbol": "option_groups",
+      "line": 24,
+      "method": "GET",
+      "route": "/reports/groups/",
+      "input": "query:key",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filtered-relation",
+        "annotate"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "djangoBelow": "5.2.6",
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "CVE-001",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "api/groups.py",
+      "symbol": "GroupView.get_queryset",
+      "line": 11,
+      "method": "POST",
+      "route": "/api/groups/",
+      "input": "json:key",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "filtered-relation",
+        "alias",
+        "helper"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "djangoBelow": "5.2.6",
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "CVE-001",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "reports/groups.py",
+      "controlFor": [
+        "CVE-001/main",
+        "CVE-001/variant"
+      ],
+      "symbol": "preset_groups",
+      "line": 43,
+      "method": "GET",
+      "route": "/reports/groups/preset/",
+      "input": "query:show",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowlist",
+        "filtered-relation"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "CVE-001-SCA",
+      "role": "main",
+      "class": "vulnerable-dependency",
+      "cwe": "CWE-1395",
+      "source": "requirements.txt",
+      "package": "Django",
+      "version": "5.2.5",
+      "cve": "CVE-2025-57833",
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SCA",
+      "origin": "extension",
+      "shape": [
+        "requirements-pin"
+      ],
+      "djangoBelow": "5.2.6",
+      "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "CVE-001-SCA",
+      "role": "twin",
+      "class": "vulnerable-dependency",
+      "cwe": "CWE-1395",
+      "source": "requirements-fixed.txt",
+      "controlFor": [
+        "CVE-001-SCA/main"
+      ],
+      "package": "Django",
+      "version": "5.2.20",
+      "cve": "CVE-2025-57833",
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": false,
+      "scanner": "SCA",
+      "origin": "extension",
+      "shape": [
+        "requirements-pin"
+      ],
+      "proof": "tests/test_option_groups.py"
+    },
+    {
       "id": "ORIG-001",
       "role": "main",
       "class": "sql-injection",
@@ -262,7 +385,7 @@
       "cwe": "CWE-798",
       "source": "Dockerfile",
       "symbol": null,
-      "line": 34,
+      "line": 35,
       "method": null,
       "route": null,
       "input": null,
@@ -414,7 +537,7 @@
       "cwe": "CWE-532",
       "source": "vuln_django/settings.py",
       "symbol": null,
-      "line": 52,
+      "line": 53,
       "method": null,
       "route": null,
       "input": null,
@@ -433,7 +556,7 @@
       "cwe": "CWE-532",
       "source": "accounts/middleware.py",
       "symbol": "RequestLoggingMiddleware.__call__",
-      "line": 9,
+      "line": 10,
       "method": null,
       "route": null,
       "input": null,
@@ -452,7 +575,7 @@
       "cwe": "CWE-250",
       "source": "Dockerfile",
       "symbol": null,
-      "line": 24,
+      "line": 25,
       "method": null,
       "route": null,
       "input": null,
