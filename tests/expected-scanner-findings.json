@@ -227,6 +227,472 @@
       "proof": "tests/test_access_removal.py"
     },
     {
+      "id": "ACC-004",
+      "role": "main",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/surveys.py",
+      "symbol": "close_survey",
+      "line": 32,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/close/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "login-required"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_close.py"
+    },
+    {
+      "id": "ACC-004",
+      "role": "variant",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/surveys.py",
+      "symbol": "SurveyArchive",
+      "line": 42,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/archive/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "mixin-order"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_close.py"
+    },
+    {
+      "id": "ACC-004",
+      "role": "twin",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/surveys.py",
+      "controlFor": [
+        "ACC-004/main",
+        "ACC-004/variant"
+      ],
+      "symbol": "SurveyReopen",
+      "line": 58,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/reopen/",
+      "input": "path:pk",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "mixin"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_close.py"
+    },
+    {
+      "id": "ACC-005",
+      "role": "main",
+      "class": "incorrect-authorization",
+      "cwe": "CWE-863",
+      "source": "workspaces/decorators.py",
+      "symbol": "any_owner",
+      "line": 15,
+      "method": "POST",
+      "route": "/workspaces/<slug:slug>/rename/",
+      "input": "form:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "decorator"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_rename.py"
+    },
+    {
+      "id": "ACC-005",
+      "role": "variant",
+      "class": "incorrect-authorization",
+      "cwe": "CWE-863",
+      "source": "workspaces/members.py",
+      "symbol": "add_member",
+      "line": 16,
+      "method": "POST",
+      "route": "/workspaces/<slug:slug>/members/add/",
+      "input": "form:workspace",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "form-workspace"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_rename.py"
+    },
+    {
+      "id": "ACC-005",
+      "role": "twin",
+      "class": "incorrect-authorization",
+      "cwe": "CWE-863",
+      "source": "workspaces/decorators.py",
+      "controlFor": [
+        "ACC-005/main",
+        "ACC-005/variant"
+      ],
+      "symbol": "owner_of",
+      "line": 29,
+      "method": "POST",
+      "route": "/workspaces/<slug:slug>/describe/",
+      "input": "form:description",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "decorator",
+        "slug"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_rename.py"
+    },
+    {
+      "id": "ACC-006",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/forms.py",
+      "symbol": "MoveSurveyForm",
+      "line": 7,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/move/",
+      "input": "form:workspace",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "model-choice-field"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_move.py"
+    },
+    {
+      "id": "ACC-006",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/serializers.py",
+      "symbol": "SurveyMoveSerializer",
+      "line": 8,
+      "method": "PATCH",
+      "route": "/api/surveys/<int:pk>/",
+      "input": "json:workspace",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "primary-key-related-field"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_move.py"
+    },
+    {
+      "id": "ACC-006",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/forms.py",
+      "controlFor": [
+        "ACC-006/main",
+        "ACC-006/variant"
+      ],
+      "symbol": "TransferSurveyForm",
+      "line": 16,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/transfer/",
+      "input": "form:workspace",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "model-choice-field",
+        "queryset"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_move.py"
+    },
+    {
+      "id": "ACC-007",
+      "role": "main",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/middleware.py",
+      "symbol": "ManageAreaMiddleware",
+      "line": 10,
+      "method": "GET",
+      "route": "/manage/overview/",
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "middleware",
+        "path"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_manage.py"
+    },
+    {
+      "id": "ACC-007",
+      "role": "variant",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/manage.py",
+      "symbol": "purge_ballots",
+      "line": 18,
+      "method": "GET",
+      "route": "/workspaces/manage/purge/",
+      "input": "query:before",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get",
+        "delete"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_manage.py"
+    },
+    {
+      "id": "ACC-007",
+      "role": "twin",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "workspaces/manage.py",
+      "controlFor": [
+        "ACC-007/main",
+        "ACC-007/variant"
+      ],
+      "symbol": "summary",
+      "line": 26,
+      "method": "GET",
+      "route": "/workspaces/manage/summary/",
+      "input": null,
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "user-passes-test"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_manage.py"
+    },
+    {
+      "id": "ACC-008",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/workspaces.py",
+      "symbol": "WorkspaceReport.get_object",
+      "line": 34,
+      "method": "GET",
+      "route": "/api/workspaces/<int:pk>/report/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_report.py"
+    },
+    {
+      "id": "ACC-008",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/workspaces.py",
+      "symbol": "WorkspaceExport",
+      "line": 41,
+      "method": "GET",
+      "route": "/api/workspaces/<int:pk>/export/",
+      "input": "path:pk",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "api-view"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_report.py"
+    },
+    {
+      "id": "ACC-008",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "api/workspaces.py",
+      "controlFor": [
+        "ACC-008/main",
+        "ACC-008/variant"
+      ],
+      "symbol": "WorkspaceStats.get_object",
+      "line": 52,
+      "method": "GET",
+      "route": "/api/workspaces/<int:pk>/stats/",
+      "input": "path:pk",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "get-object",
+        "check-object-permissions"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_report.py"
+    },
+    {
+      "id": "ACC-009",
+      "role": "main",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/voting.py",
+      "symbol": "cast_ballot",
+      "line": 15,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/vote/",
+      "input": "form:voter",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "form-user"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_voting.py"
+    },
+    {
+      "id": "ACC-009",
+      "role": "variant",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/voting.py",
+      "symbol": "moderate",
+      "line": 37,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/moderate/",
+      "input": "cookie:workspace_role",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cookie"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_voting.py"
+    },
+    {
+      "id": "ACC-009",
+      "role": "twin",
+      "class": "idor",
+      "cwe": "CWE-639",
+      "source": "workspaces/voting.py",
+      "controlFor": [
+        "ACC-009/main",
+        "ACC-009/variant"
+      ],
+      "symbol": "respond",
+      "line": 59,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/respond/",
+      "input": "form:voter",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "request-user"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_voting.py"
+    },
+    {
+      "id": "ACC-009-COOKIE",
+      "role": "variant",
+      "class": "unvalidated-cookie",
+      "cwe": "CWE-565",
+      "source": "workspaces/voting.py",
+      "symbol": "moderate",
+      "line": 36,
+      "method": "POST",
+      "route": "/workspaces/surveys/<int:pk>/moderate/",
+      "input": "cookie:workspace_role",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cookie"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_access_voting.py"
+    },
+    {
       "id": "CVE-001",
       "role": "main",
       "class": "sql-injection",

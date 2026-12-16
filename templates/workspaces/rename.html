@@ -1,0 +1,13 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ heading }}{% endblock %}
+{% block workspace_content %}
+<h1>{{ heading }}</h1>
+<p>{{ workspace.name }}</p>
+<form method="post">
+  {% csrf_token %}
+  <label>Name
+    <input type="text" name="name">
+  </label>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

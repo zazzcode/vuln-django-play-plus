@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from . import ballots, comments, groups, search
+from . import ballots, comments, groups, search, surveys, workspaces
 
 
 app_name = 'api'
@@ -16,5 +16,13 @@ urlpatterns = [
         comments.CommentViewSet.as_view({'patch': 'partial_update'}),
         name='comment',
     ),
+    path('surveys/<int:pk>/', surveys.SurveyMove.as_view(),
+         name='survey_move'),
+    path('workspaces/<int:pk>/report/',
+         workspaces.WorkspaceReport.as_view(), name='workspace_report'),
+    path('workspaces/<int:pk>/export/',
+         workspaces.WorkspaceExport.as_view(), name='workspace_export'),
+    path('workspaces/<int:pk>/stats/',
+         workspaces.WorkspaceStats.as_view(), name='workspace_stats'),
     *DefaultRouter().urls,
 ]
