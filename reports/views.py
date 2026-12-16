@@ -3,7 +3,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import connection
 from django.db.models.expressions import RawSQL
 from django.http import Http404, HttpResponseBadRequest
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views import View
 from psycopg import sql
 
@@ -15,7 +15,7 @@ from .history import TEXT_MATCH, build_history_sql
 from .json_filters import theme_clause
 from .maintenance import clear_options, reset_options
 from .measures import option_measure
-from .models import SurveyReport
+from .models import SavedView, SurveyReport
 
 
 SURVEY_SELECT = (
@@ -252,6 +252,18 @@ def settings_value(request):
     )
     rows = fetch_all(statement, [key])
     return render(request, 'reports/settings.html', {'rows': rows})
+
+
+@login_required
+def save_view(request):
+    if request.method == 'POST':
+        saved = SavedView.objects.create(
+            owner=request.user,
+            name=request.POST.get('name', ''),
+            condition=request.POST.get('condition', ''),
+        )
+        return redirect('reports:run_saved', view_id=saved.pk)
+    return render(request, 'reports/saved_form.html')
 
 
 @login_required

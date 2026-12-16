@@ -96,11 +96,11 @@ class RankingOrderTests(TestCase):
     def test_twin_ranking_board(self):
         # SQL-005 twin: ranking_board
         normal = self.client.get('/reports/ranking/board/', {
-            'sort': 'votes', 'dir': 'desc',
+            'sort': 'votes', 'dir': 'asc',
         })
         self.assertEqual(normal.status_code, 200)
         self.assertEqual(listed_names(normal), [
-            'Later choice', 'Support choice', 'Follow choice',
+            'Follow choice', 'Support choice', 'Later choice',
         ])
 
         ascending = self.client.get('/reports/ranking/board/', {

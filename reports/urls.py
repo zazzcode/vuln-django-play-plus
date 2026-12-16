@@ -28,7 +28,7 @@ urlpatterns = [
     path('tables/', views.table_rows, name='table_rows'),
     path('columns/', views.column_listing, name='column_listing'),
     path('tables/view/', views.table_view, name='table_view'),
-    path('saved/', saved.save_view, name='save_view'),
+    path('saved/', views.save_view, name='save_view'),
     path('saved/<int:view_id>/run/', saved.run_saved_view, name='run_saved'),
     path('bookmarks/', bookmarks.save_bookmark, name='save_bookmark'),
     path('bookmarks/<int:bookmark_id>/run/', bookmarks.run_bookmark,

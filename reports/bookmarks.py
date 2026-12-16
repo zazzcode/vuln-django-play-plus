@@ -3,6 +3,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Bookmark
+from .views import fetch_all
 
 
 BOOKMARK_FIELDS = {
@@ -36,7 +37,6 @@ def run_bookmark(request, bookmark_id):
         'SELECT id, title FROM workspaces_survey WHERE '
         f'{column} = %s'
     )
-    from .views import fetch_all
     surveys = fetch_all(statement, [bookmark.value])
     return render(
         request, 'reports/bookmark_run.html', {'surveys': surveys},
