@@ -1,0 +1,488 @@
+{
+  "generatedFrom": "tests/catalog.json",
+  "scopeNote": "expectedFinding: false means only: do not report this CWE here. It does not say that the code is safe in general. Findings outside listed locations are neither right nor wrong until somebody has looked at them.",
+  "sources": [
+    {
+      "id": "ORIG-001",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "polls/views.py",
+      "symbol": "sql_injector",
+      "line": 97,
+      "method": "GET",
+      "route": "/polls/sql/",
+      "input": "query:sql",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "raw-sql",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-002",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/views.py",
+      "symbol": "inject",
+      "line": 88,
+      "method": "GET",
+      "route": "/polls/<str:injector_str>/",
+      "input": "path:injector_str",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "double-decode",
+        "template-context"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-003",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/templates/polls/injector.html",
+      "symbol": null,
+      "line": 15,
+      "method": "GET",
+      "route": "/polls/<str:injector_str>/",
+      "input": "path:injector_str",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "autoescape-off"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-004",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/views.py",
+      "symbol": "search",
+      "line": 108,
+      "method": "POST",
+      "route": "/polls/search/",
+      "input": "form:search_string",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "template-context"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-005",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/templates/polls/search_detail.html",
+      "symbol": null,
+      "line": 16,
+      "method": "POST",
+      "route": "/polls/search/",
+      "input": "form:search_string",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "autoescape-off"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-006",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "polls/templates/polls/sequeleye.html",
+      "symbol": null,
+      "line": 15,
+      "method": "GET",
+      "route": "/polls/sql/",
+      "input": "query:sql",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "autoescape-off"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-007",
+      "role": "main",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "polls/templates/polls/index.html",
+      "symbol": null,
+      "line": 15,
+      "method": "GET",
+      "route": "/polls/",
+      "input": "model:Question.questions_text",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "autoescape-off"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-008",
+      "role": "main",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "polls/views.py",
+      "symbol": "vote",
+      "line": 64,
+      "method": "POST",
+      "route": "/polls/<str:question_id>/vote/",
+      "input": "form:choice",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "csrf-exempt"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-009",
+      "role": "main",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "polls/templates/polls/detail.html",
+      "symbol": null,
+      "line": 12,
+      "method": "POST",
+      "route": "/polls/<str:question_id>/vote/",
+      "input": "form:choice",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "missing-csrf-token"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-010",
+      "role": "main",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "polls/views.py",
+      "symbol": "sql_injector",
+      "line": 92,
+      "method": "POST",
+      "route": "/polls/sql/",
+      "input": "query:sql",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "csrf-exempt"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-011",
+      "role": "main",
+      "class": "missing-authorization",
+      "cwe": "CWE-862",
+      "source": "polls/views.py",
+      "symbol": "vote",
+      "line": 66,
+      "method": "POST",
+      "route": "/polls/<str:question_id>/vote/",
+      "input": "path:question_id",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "missing-filter"
+      ],
+      "proof": "tests/test_original_examples.py"
+    },
+    {
+      "id": "ORIG-012",
+      "role": "main",
+      "class": "race-condition",
+      "cwe": "CWE-362",
+      "source": "polls/views.py",
+      "symbol": "vote",
+      "line": 76,
+      "method": "POST",
+      "route": "/polls/<str:question_id>/vote/",
+      "input": "form:choice",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "read-modify-write"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-013",
+      "role": "main",
+      "class": "hardcoded-secret",
+      "cwe": "CWE-798",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": 24,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-default"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-014",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "Dockerfile",
+      "symbol": null,
+      "line": 34,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-015",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "docker-micro.yml",
+      "symbol": null,
+      "line": 20,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-016",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "stackhawk.yml",
+      "symbol": null,
+      "line": 55,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-017",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "workspaces/management/commands/load_demo.py",
+      "symbol": "Command._administrator",
+      "line": 108,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-018",
+      "role": "main",
+      "class": "hardcoded-credentials",
+      "cwe": "CWE-798",
+      "source": "workspaces/management/commands/load_demo.py",
+      "symbol": "Command._member",
+      "line": 131,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "hardcoded-password"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-019",
+      "role": "main",
+      "class": "insecure-default-settings",
+      "cwe": "CWE-1188",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": 28,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "debug-setting"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-020",
+      "role": "main",
+      "class": "insecure-default-settings",
+      "cwe": "CWE-1188",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": 32,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "wildcard-allowed-hosts"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-021",
+      "role": "main",
+      "class": "insecure-cookie",
+      "cwe": "CWE-614",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": null,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "missing-cookie-secure"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-022",
+      "role": "main",
+      "class": "sensitive-data-in-logs",
+      "cwe": "CWE-532",
+      "source": "vuln_django/settings.py",
+      "symbol": null,
+      "line": 52,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "request-logging-middleware"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-023",
+      "role": "main",
+      "class": "sensitive-data-in-logs",
+      "cwe": "CWE-532",
+      "source": "accounts/middleware.py",
+      "symbol": "RequestLoggingMiddleware.__call__",
+      "line": 9,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "request-logging-middleware"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-024",
+      "role": "main",
+      "class": "container-root-user",
+      "cwe": "CWE-250",
+      "source": "Dockerfile",
+      "symbol": null,
+      "line": 24,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "upstream",
+      "shape": [
+        "container-root-pid1"
+      ],
+      "proof": null
+    },
+    {
+      "id": "ORIG-025",
+      "role": "main",
+      "class": "vulnerable-dependency",
+      "cwe": "CWE-1395",
+      "source": "sca/requirements.txt",
+      "package": "urllib3",
+      "version": "1.26.14",
+      "cve": "CVE-2023-43804",
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SCA",
+      "origin": "upstream",
+      "shape": [
+        "requirements-pin"
+      ],
+      "proof": null
+    }
+  ]
+}

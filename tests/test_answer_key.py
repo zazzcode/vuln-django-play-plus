@@ -1,0 +1,307 @@
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from django.test import SimpleTestCase
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / 'scripts' / 'answer_key.py'
+CATALOG = ROOT / 'tests' / 'catalog.json'
+GENERATED = ROOT / 'tests' / 'expected-scanner-findings.json'
+
+
+def sample_catalog():
+    return [
+        {
+            'id': 'SQL-001',
+            'role': 'main',
+            'class': 'sql-injection',
+            'cwe': 'CWE-89',
+            'source': 'polls/views.py',
+            'symbol': 'sql_injector',
+            'anchor': 'cursor.execute(prepared_sql)',
+            'method': 'GET',
+            'route': '/polls/sql/',
+            'input': 'query:sql',
+            'expectedFinding': True,
+            'scanner': 'SAST',
+            'origin': 'extension',
+            'shape': ['cursor'],
+            'databases': ['postgresql', 'sqlite'],
+            'proof': 'tests/test_original_examples.py',
+        },
+        {
+            'id': 'SQL-001',
+            'role': 'twin',
+            'controlFor': ['SQL-001/main'],
+            'class': 'sql-injection',
+            'cwe': 'CWE-89',
+            'source': 'polls/views.py',
+            'symbol': 'IndexView.get_queryset',
+            'anchor': 'Question.objects.filter(pub_date__lte=timezone.now())',
+            'method': 'GET',
+            'route': '/polls/',
+            'input': None,
+            'expectedFinding': False,
+            'scanner': 'SAST',
+            'origin': 'extension',
+            'shape': ['orm'],
+            'databases': ['postgresql', 'sqlite'],
+            'proof': 'tests/test_original_examples.py',
+        },
+    ]
+
+
+class AnswerKeyTests(SimpleTestCase):
+    def run_cli(self, *args):
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), *args],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+
+    def test_write_is_stable_across_runs_and_input_order(self):
+        # AC1
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            catalog_path = base / 'catalog.json'
+            output_path = base / 'expected.json'
+
+            entries = sample_catalog()
+            catalog_path.write_text(json.dumps(entries, indent=2) + '\n')
+
+            first = self.run_cli(
+                '--write', '--catalog', str(catalog_path),
+                '--output', str(output_path),
+            )
+            self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+            first_bytes = output_path.read_bytes()
+
+            second = self.run_cli(
+                '--write', '--catalog', str(catalog_path),
+                '--output', str(output_path),
+            )
+            self.assertEqual(
+                second.returncode, 0, second.stdout + second.stderr,
+            )
+            self.assertEqual(first_bytes, output_path.read_bytes())
+
+            catalog_path.write_text(
+                json.dumps(list(reversed(entries)), indent=2) + '\n',
+            )
+            reordered = self.run_cli(
+                '--write', '--catalog', str(catalog_path),
+                '--output', str(output_path),
+            )
+            self.assertEqual(
+                reordered.returncode, 0, reordered.stdout + reordered.stderr,
+            )
+            self.assertEqual(first_bytes, output_path.read_bytes())
+
+            check = self.run_cli(
+                '--check', '--catalog', str(catalog_path),
+                '--output', str(output_path),
+            )
+            self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_check_rejects_broken_catalogues(self):
+        # AC2
+        def mutate_missing_file(rows):
+            rows[0]['source'] = 'polls/does_not_exist.py'
+
+        def mutate_missing_symbol(rows):
+            rows[0]['symbol'] = 'no_such_function'
+
+        def mutate_anchor_zero(rows):
+            rows[0]['anchor'] = 'this_code_never_appears_here'
+
+        def mutate_anchor_multiple(rows):
+            rows[0]['anchor'] = 'sql'
+
+        def mutate_anchor_same_line_duplicate(rows):
+            rows[0]['source'] = 'accounts/middleware.py'
+            rows[0]['symbol'] = 'RequestLoggingMiddleware.__call__'
+            rows[0]['anchor'] = "'/'"
+
+        def mutate_null_source(rows):
+            rows[0]['source'] = None
+
+        def mutate_null_control_for(rows):
+            rows[1]['controlFor'] = None
+
+        def mutate_non_object_entry(rows):
+            rows.append(None)
+
+        def mutate_duplicate_id_role(rows):
+            rows.append(copy.deepcopy(rows[0]))
+
+        def mutate_twin_without_control_for(rows):
+            del rows[1]['controlFor']
+
+        def mutate_twin_wrong_cwe(rows):
+            rows[1]['cwe'] = 'CWE-79'
+
+        def mutate_twin_missing_target(rows):
+            rows[1]['controlFor'] = ['SQL-999/main']
+
+        def mutate_main_without_twin(rows):
+            del rows[1]
+
+        def mutate_bad_route(rows):
+            rows[0]['route'] = '/no-such-route/nowhere/'
+
+        def mutate_missing_proof(rows):
+            rows[0]['proof'] = 'tests/test_missing_proof.py'
+
+        def mutate_bad_sca_pin(rows):
+            rows.append({
+                'id': 'ORIG-999',
+                'role': 'main',
+                'class': 'vulnerable-dependency',
+                'cwe': 'CWE-1395',
+                'source': 'sca/requirements.txt',
+                'package': 'urllib3',
+                'version': '9.9.9',
+                'cve': 'CVE-2023-43804',
+                'method': None,
+                'route': None,
+                'input': None,
+                'expectedFinding': True,
+                'scanner': 'SCA',
+                'origin': 'upstream',
+                'shape': ['requirements-pin'],
+                'proof': None,
+            })
+
+        cases = (
+            ('missing file', mutate_missing_file, False, 'source'),
+            ('missing symbol', mutate_missing_symbol, False, 'symbol'),
+            ('anchor zero times', mutate_anchor_zero, False, 'anchor'),
+            ('anchor multiple times', mutate_anchor_multiple, False, 'anchor'),
+            ('anchor duplicated on same line',
+             mutate_anchor_same_line_duplicate, False, '2 times'),
+            ('null source', mutate_null_source, False, 'source'),
+            ('null controlFor', mutate_null_control_for, False, 'controlFor'),
+            ('non-object entry', mutate_non_object_entry, False, 'object'),
+            ('duplicate id and role', mutate_duplicate_id_role, False,
+             'duplicate'),
+            ('twin without controlFor', mutate_twin_without_control_for, False,
+             'controlFor'),
+            ('twin CWE mismatch', mutate_twin_wrong_cwe, False, 'CWE'),
+            ('twin missing target', mutate_twin_missing_target, False,
+             'controlFor'),
+            ('main without twin', mutate_main_without_twin, False, 'twin'),
+            ('unresolvable route', mutate_bad_route, False, 'route'),
+            ('missing proof file', mutate_missing_proof, False, 'proof'),
+            ('missing SCA pin', mutate_bad_sca_pin, False, 'urllib3==9.9.9'),
+            ('out-of-date generated file', lambda _rows: None, True,
+             'out of date'),
+        )
+
+        for label, mutate, tamper_output, expected_text in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as td:
+                base = Path(td)
+                catalog_path = base / 'catalog.json'
+                output_path = base / 'expected.json'
+
+                baseline = sample_catalog()
+                catalog_path.write_text(json.dumps(baseline, indent=2) + '\n')
+                wrote = self.run_cli(
+                    '--write', '--catalog', str(catalog_path),
+                    '--output', str(output_path),
+                )
+                self.assertEqual(wrote.returncode, 0, wrote.stderr)
+
+                broken = sample_catalog()
+                mutate(broken)
+                catalog_path.write_text(json.dumps(broken, indent=2) + '\n')
+                if tamper_output:
+                    output_path.write_text('{"sources": []}\n')
+
+                result = self.run_cli(
+                    '--check', '--catalog', str(catalog_path),
+                    '--output', str(output_path),
+                )
+                self.assertNotEqual(result.returncode, 0, label)
+                combined = (result.stdout + result.stderr).lower()
+                self.assertNotIn('traceback', combined, combined)
+                self.assertIn(expected_text.lower(), combined, combined)
+
+    def test_repository_catalog_and_generated_key_match_source(self):
+        # AC3
+        result = self.run_cli('--check')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        data = json.loads(GENERATED.read_text())
+        self.assertEqual(data['generatedFrom'], 'tests/catalog.json')
+        self.assertIn('expectedFinding: false', data['scopeNote'])
+        self.assertIn('outside listed locations', data['scopeNote'])
+
+        rows = data['sources']
+        actual_inventory = [
+            (
+                row['id'],
+                row['role'],
+                row['cwe'],
+                row['source'],
+                row.get('symbol') if row['scanner'] == 'SAST'
+                else row.get('package'),
+            )
+            for row in rows
+        ]
+        expected_inventory = [
+            ('ORIG-001', 'main', 'CWE-89', 'polls/views.py', 'sql_injector'),
+            ('ORIG-002', 'main', 'CWE-79', 'polls/views.py', 'inject'),
+            ('ORIG-003', 'main', 'CWE-79',
+             'polls/templates/polls/injector.html', None),
+            ('ORIG-004', 'main', 'CWE-79', 'polls/views.py', 'search'),
+            ('ORIG-005', 'main', 'CWE-79',
+             'polls/templates/polls/search_detail.html', None),
+            ('ORIG-006', 'main', 'CWE-79',
+             'polls/templates/polls/sequeleye.html', None),
+            ('ORIG-007', 'main', 'CWE-79',
+             'polls/templates/polls/index.html', None),
+            ('ORIG-008', 'main', 'CWE-352', 'polls/views.py', 'vote'),
+            ('ORIG-009', 'main', 'CWE-352',
+             'polls/templates/polls/detail.html', None),
+            ('ORIG-010', 'main', 'CWE-352', 'polls/views.py', 'sql_injector'),
+            ('ORIG-011', 'main', 'CWE-862', 'polls/views.py', 'vote'),
+            ('ORIG-012', 'main', 'CWE-362', 'polls/views.py', 'vote'),
+            ('ORIG-013', 'main', 'CWE-798', 'vuln_django/settings.py', None),
+            ('ORIG-014', 'main', 'CWE-798', 'Dockerfile', None),
+            ('ORIG-015', 'main', 'CWE-798', 'docker-micro.yml', None),
+            ('ORIG-016', 'main', 'CWE-798', 'stackhawk.yml', None),
+            ('ORIG-017', 'main', 'CWE-798',
+             'workspaces/management/commands/load_demo.py',
+             'Command._administrator'),
+            ('ORIG-018', 'main', 'CWE-798',
+             'workspaces/management/commands/load_demo.py',
+             'Command._member'),
+            ('ORIG-019', 'main', 'CWE-1188', 'vuln_django/settings.py', None),
+            ('ORIG-020', 'main', 'CWE-1188', 'vuln_django/settings.py', None),
+            ('ORIG-021', 'main', 'CWE-614', 'vuln_django/settings.py', None),
+            ('ORIG-022', 'main', 'CWE-532', 'vuln_django/settings.py', None),
+            ('ORIG-023', 'main', 'CWE-532', 'accounts/middleware.py',
+             'RequestLoggingMiddleware.__call__'),
+            ('ORIG-024', 'main', 'CWE-250', 'Dockerfile', None),
+            ('ORIG-025', 'main', 'CWE-1395', 'sca/requirements.txt',
+             'urllib3'),
+        ]
+        self.assertEqual(actual_inventory, expected_inventory)
+
+        # Every SAST row with a line must point at non-empty code in its file.
+        catalog_by_key = {
+            (entry['id'], entry['role']): entry
+            for entry in json.loads(CATALOG.read_text())
+        }
+        for row in rows:
+            if row['scanner'] == 'SAST' and row['line'] is not None:
+                entry = catalog_by_key[(row['id'], row['role'])]
+                lines = (ROOT / row['source']).read_text().splitlines()
+                self.assertIn(entry['anchor'], lines[row['line'] - 1])
