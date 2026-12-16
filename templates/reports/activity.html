@@ -1,0 +1,14 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Ballot activity{% endblock %}
+{% block workspace_content %}
+<h1>Ballot activity</h1>
+{% if ballots %}
+  <ul>
+    {% for ballot in ballots %}
+      <li>{{ ballot.option_text }}: {{ ballot.note }}</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No ballots matched the request.</p>
+{% endif %}
+{% endblock %}
