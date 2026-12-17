@@ -4,7 +4,7 @@
 | --- | --- |
 | Issue | [#1](https://github.com/zazzcode/vuln-django-play-plus/issues/1) |
 | Depends on | [004](004-answer-key.md) |
-| Branch | `examples-shared-callers`, from the reviewed tip of `examples-files` |
+| Branch | `examples-shared-callers`, from `spec-shared-callers` |
 | Review shape | one draft pull request |
 | Run log | `.zazz/ephemeral/013-shared-callers-run-log.md`, not committed |
 
@@ -120,7 +120,7 @@ The pull request contains the model, routes, tests, and answer-key rows, and is 
 
 ## Implementation prompt
 
-Implement this file only. Branch `examples-shared-callers` from the current tip of `examples-files`. Open a draft pull request against `examples-files`. Do not start 010 step 2 in the same pull request.
+Implement this file only. Branch `examples-shared-callers` from the current tip of `spec-shared-callers`. Open a draft pull request against `spec-shared-callers`. Do not start 010 step 2 in the same pull request.
 
 Use `APIView` or plain Django views that return JSON. Sign-in matches the other API views: `login_required` or the equivalent already used on new views. Seed the two shelf rows in the test, not in `load_demo`.
 
@@ -130,4 +130,14 @@ Application names stay neutral. Tests and this specification may say `CALL-001` 
 
 ## Change log
 
-No changes yet.
+### 2026-12-16 19:45 EST — Stack the implementation on the specification branch
+
+**Source.** Deliverable Owner steering.
+
+**Changed Sections.** Branch row and implementation prompt.
+
+**Rationale.** The specification is already on `spec-shared-callers`. The implementation stacks on that tip.
+
+**Summary.** The branch base and the pull request base are `spec-shared-callers`.
+
+**Verification Impact.** None for the examples. The draft pull request targets `spec-shared-callers`.

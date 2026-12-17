@@ -36,7 +36,7 @@ FORBIDDEN_WORDS = (
 EXAMPLE_ID_GROUPS = (
     'ORIG', 'SQL', 'ORM', 'CVE', 'ACC', 'MASS', 'AUTH', 'LOG', 'HTML', 'TPL',
     'OUT', 'CMD', 'CODE', 'FILE', 'NET', 'NAV', 'DATA', 'TEXT', 'CONF', 'INFO',
-    'RACE',
+    'RACE', 'CALL',
 )
 
 ALLOWLIST = (

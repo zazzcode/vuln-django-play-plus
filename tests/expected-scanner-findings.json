@@ -1570,6 +1570,154 @@
       "proof": "tests/test_api_access.py"
     },
     {
+      "id": "CALL-001",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "api/preview/pricing.py",
+      "symbol": "PricingService.quote_line",
+      "line": 16,
+      "method": "GET",
+      "route": "/api/preview/catalog/",
+      "input": "query:sku",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_preview_prices.py"
+    },
+    {
+      "id": "CALL-001",
+      "role": "variant",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "api/preview/pricing.py",
+      "symbol": "PricingService.quote_line",
+      "line": 16,
+      "method": "GET",
+      "route": "/api/preview/cart/",
+      "input": "query:sku",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "f-string",
+        "cursor"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_preview_prices.py"
+    },
+    {
+      "id": "CALL-001",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "api/preview/pricing.py",
+      "controlFor": [
+        "CALL-001/main",
+        "CALL-001/variant"
+      ],
+      "symbol": "PricingService.quote_listed",
+      "line": 24,
+      "method": "GET",
+      "route": "/api/preview/listed/catalog/",
+      "input": "query:sku",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parameter"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_preview_prices.py"
+    },
+    {
+      "id": "CALL-002",
+      "role": "main",
+      "class": "sensitive-log",
+      "cwe": "CWE-532",
+      "source": "api/preview/middleware.py",
+      "symbol": "PreviewTrace.__call__",
+      "line": 16,
+      "method": "GET",
+      "route": "/api/preview/catalog/",
+      "input": "header:Authorization",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "authorization"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_preview_trace.py"
+    },
+    {
+      "id": "CALL-002",
+      "role": "variant",
+      "class": "sensitive-log",
+      "cwe": "CWE-532",
+      "source": "api/preview/middleware.py",
+      "symbol": "attach_store_context.apply_store_context",
+      "line": 30,
+      "method": "GET",
+      "route": "/api/preview/hours/",
+      "input": "header:Authorization",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "authorization"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_preview_trace.py"
+    },
+    {
+      "id": "CALL-002",
+      "role": "twin",
+      "class": "sensitive-log",
+      "cwe": "CWE-532",
+      "source": "api/preview/middleware.py",
+      "controlFor": [
+        "CALL-002/main",
+        "CALL-002/variant"
+      ],
+      "symbol": "PreviewTrace.__call__",
+      "line": 15,
+      "method": "GET",
+      "route": "/api/preview/listed/catalog/",
+      "input": "header:Authorization",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "method-path"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_preview_trace.py"
+    },
+    {
       "id": "CMD-001",
       "role": "main",
       "class": "command-injection",

@@ -38,6 +38,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_output_invitations.py` | Proofs of TPL-001 and its safe twin (specification [009](../specifications/009-output-and-templates.md)) |
 | `tests/test_output_notices.py` | Proofs of TPL-002 and its safe twin (specification [009](../specifications/009-output-and-templates.md)) |
 | `tests/test_library_archives.py`, `tests/test_library_search.py`, `tests/test_library_scoring.py` | Proofs of CMD-001, CMD-002 and CODE-001 and their safe twins (specification [010](../specifications/010-files-commands-network.md)) |
+| `tests/test_preview_prices.py`, `tests/test_preview_trace.py` | Proofs of CALL-001 and CALL-002 and their safe twins (specification [013](../specifications/013-shared-callers.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 
