@@ -8,8 +8,9 @@ We're extending that starting point to compare how well security tools detect
 vulnerabilities in application code and widely publicized CVEs in libraries and
 frameworks. The lab includes the original polls flaws, a resettable PostgreSQL
 database, Django 5.2.5 and 5.2.20, and a separate dependency inventory. The
-machine-readable list is `tests/catalog.json`. Give scanners only the export
-described in the [scanning guide](docs/scanning.md).
+machine-readable list is `tests/catalog.json`. The readable map starts at the
+[vulnerabilities index](docs/vulnerabilities.md).
+Give scanners only the export described in the [scanning guide](docs/scanning.md).
 
 ## Weaknesses
 
@@ -25,9 +26,16 @@ original polls flaws do not have twins.
 | ORM-001..003 | CWE-943 | Request data used as ORM lookup keys, field lists, ordering, and a code lookup |
 | ACC-001..009 | CWE-639, CWE-862, CWE-863 | Missing or misplaced object and role checks. `ACC-009-COOKIE` is the extra CWE-565 row for an unsigned cookie |
 | MASS-001..004 | CWE-915 | Request data copied into a profile, a membership, a survey, or object attributes |
+| AUTH-001..012 | several | Passcodes, registration, recovery, sessions, PIN attempts, and access tokens |
+| LOG-001..002 | CWE-532, CWE-117 | A sign-in log that includes a password and an API token, and a line break in a log line |
+| HTML-001..007 | CWE-79 | Stored, reflected, and browser-side markup |
+| TPL-001..003 | CWE-1336, CWE-134 | Invitation, notice, and certificate text used as a template |
+| OUT-001 | CWE-1236 | Spreadsheet export of comment text |
+| CMD-001, CMD-002, CODE-001 | CWE-78, CWE-88, CWE-95 | An archive command, a search option, and a score formula |
 
-Accounts and logging, output and templates, files and commands, settings, and
-the branch examples are specified and not in the catalogue yet.
+File paths, uploads, outgoing requests, redirects, imports, settings, and the
+branch examples are specified and not in the catalogue yet. See the
+[planned examples](docs/vulnerabilities/not-yet.md).
 
 CVE-2025-57833 is the Django SQL-injection comparison. Affected releases include
 5.2 before 5.2.6. This lab pins 5.2.5, the last affected 5.2 release, and
@@ -38,7 +46,7 @@ catalogue rows. The lab stays on 127.0.0.1.
 
 **Run only on 127.0.0.1 with synthetic data.** Never publish this app.
 
-[User guide](docs/user-guide.md) · [Reset the lab](docs/user-guide.md#reset-the-lab) · [Run end-to-end tests in CI](docs/user-guide.md#run-end-to-end-tests-in-ci)
+[Vulnerabilities index](docs/vulnerabilities.md) · [Defective dependency pins](docs/defective-pins.md) · [User guide](docs/user-guide.md) · [Scanning](docs/scanning.md) · [Reset the lab](docs/user-guide.md#reset-the-lab) · [Run end-to-end tests in CI](docs/user-guide.md#run-end-to-end-tests-in-ci)
 
 ## Local setup
 
