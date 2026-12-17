@@ -1,5 +1,7 @@
 import socket
 import threading
+
+import requests
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from django.contrib.auth import get_user_model
@@ -49,6 +51,8 @@ class SocketGuardTests(TestCase):
     def test_refuses_other_targets(self):
         with self.assertRaises(OSError):
             socket.create_connection(('example.com', 80), timeout=1)
+        with self.assertRaises(requests.RequestException):
+            requests.get('https://hooks.test/status', timeout=1)
 
 
 class WebhookTests(TestCase):
@@ -102,6 +106,9 @@ class WebhookTests(TestCase):
         path = '/integrations/webhooks/check/'
         blocked = self.client.post(path, {'url': self.loop.url + '/hook'})
         self.assertEqual(blocked.status_code, 400)
+        self.assertEqual(self.loop.server.paths, [])
+        other = self.client.post(path, {'url': 'https://other.test/status'})
+        self.assertEqual(other.status_code, 400)
         self.assertEqual(self.loop.server.paths, [])
         allowed = self.client.post(path, {'url': 'https://hooks.test/status'})
         self.assertEqual(allowed.status_code, 200)
