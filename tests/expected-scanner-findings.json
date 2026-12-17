@@ -2060,6 +2060,225 @@
       "proof": "tests/test_option_groups.py"
     },
     {
+      "id": "DATA-001",
+      "role": "main",
+      "class": "deserialization",
+      "cwe": "CWE-502",
+      "source": "library/imports.py",
+      "symbol": "import_view",
+      "line": 77,
+      "method": "POST",
+      "route": "/library/views/import/",
+      "input": "form:data",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "pickle"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
+      "id": "DATA-001",
+      "role": "variant",
+      "class": "deserialization",
+      "cwe": "CWE-502",
+      "source": "library/fields.py",
+      "symbol": "StateField.from_db_value",
+      "line": 11,
+      "method": "PATCH",
+      "route": "/api/views/1/",
+      "input": "json:state",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "field"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
+      "id": "DATA-001",
+      "role": "twin",
+      "class": "deserialization",
+      "cwe": "CWE-502",
+      "source": "library/imports.py",
+      "controlFor": [
+        "DATA-001/main",
+        "DATA-001/variant"
+      ],
+      "symbol": "load_view",
+      "line": 93,
+      "method": "POST",
+      "route": "/library/views/load/",
+      "input": "form:data",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "json"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
+      "id": "DATA-002",
+      "role": "main",
+      "class": "deserialization",
+      "cwe": "CWE-502",
+      "source": "library/imports.py",
+      "symbol": "import_survey",
+      "line": 116,
+      "method": "POST",
+      "route": "/library/surveys/import/",
+      "input": "form:body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "loader"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
+      "id": "DATA-002",
+      "role": "variant",
+      "class": "deserialization",
+      "cwe": "CWE-502",
+      "source": "library/readers.py",
+      "symbol": null,
+      "line": 8,
+      "method": "POST",
+      "route": "/library/surveys/import/many/",
+      "input": "file:file",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "map"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
+      "id": "DATA-002",
+      "role": "twin",
+      "class": "deserialization",
+      "cwe": "CWE-502",
+      "source": "library/imports.py",
+      "controlFor": [
+        "DATA-002/main",
+        "DATA-002/variant"
+      ],
+      "symbol": "read_survey",
+      "line": 126,
+      "method": "POST",
+      "route": "/library/surveys/read/",
+      "input": "form:body",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "safe-load"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
+      "id": "DATA-003",
+      "role": "main",
+      "class": "xml-external-entity",
+      "cwe": "CWE-611",
+      "source": "library/xml_imports.py",
+      "symbol": "import_xml",
+      "line": 23,
+      "method": "POST",
+      "route": "/library/surveys/xml/",
+      "input": "body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parser"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
+      "id": "DATA-003",
+      "role": "variant",
+      "class": "xml-external-entity",
+      "cwe": "CWE-611",
+      "source": "library/xml_imports.py",
+      "symbol": "stream_xml",
+      "line": 38,
+      "method": "POST",
+      "route": "/library/surveys/xml/stream/",
+      "input": "body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "iterparse"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
+      "id": "DATA-003",
+      "role": "twin",
+      "class": "xml-external-entity",
+      "cwe": "CWE-611",
+      "source": "library/xml_imports.py",
+      "controlFor": [
+        "DATA-003/main",
+        "DATA-003/variant"
+      ],
+      "symbol": "read_xml",
+      "line": 50,
+      "method": "POST",
+      "route": "/library/surveys/xml/read/",
+      "input": "body",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "parser"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_imports.py"
+    },
+    {
       "id": "FILE-001",
       "role": "main",
       "class": "path-traversal",
@@ -4926,6 +5145,79 @@
         "sqlite"
       ],
       "proof": "tests/test_reports_options.py"
+    },
+    {
+      "id": "TEXT-001",
+      "role": "main",
+      "class": "pattern-search",
+      "cwe": "CWE-1333",
+      "source": "library/patterns.py",
+      "symbol": "match_titles",
+      "line": 15,
+      "method": "GET",
+      "route": "/library/patterns/",
+      "input": "query:pattern",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "search"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_patterns.py"
+    },
+    {
+      "id": "TEXT-001",
+      "role": "variant",
+      "class": "pattern-search",
+      "cwe": "CWE-1333",
+      "source": "library/validators.py",
+      "symbol": "code_validator",
+      "line": 5,
+      "method": "POST",
+      "route": "/library/codes/",
+      "input": "form:value",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "validator"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_patterns.py"
+    },
+    {
+      "id": "TEXT-001",
+      "role": "twin",
+      "class": "pattern-search",
+      "cwe": "CWE-1333",
+      "source": "library/patterns.py",
+      "controlFor": [
+        "TEXT-001/main",
+        "TEXT-001/variant"
+      ],
+      "symbol": "match_text",
+      "line": 27,
+      "method": "GET",
+      "route": "/library/patterns/text/",
+      "input": "query:pattern",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "escape"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_patterns.py"
     },
     {
       "id": "TPL-001",

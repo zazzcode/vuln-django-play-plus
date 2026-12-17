@@ -1,7 +1,8 @@
 from django.urls import path
 
 from . import (
-    archives, attachments, bundles, files, pictures, scoring, search, uploads,
+    archives, attachments, bundles, codes, files, imports, patterns, pictures,
+    scoring, search, uploads, xml_imports,
 )
 
 
@@ -31,4 +32,17 @@ urlpatterns = [
     path('pictures/', pictures.upload_picture, name='pictures'),
     path('documents/', attachments.receive_document, name='documents'),
     path('documents/<int:pk>/', attachments.send_document, name='document'),
+    path('views/import/', imports.import_view, name='view_import'),
+    path('views/load/', imports.load_view, name='view_load'),
+    path('surveys/import/', imports.import_survey, name='survey_import'),
+    path('surveys/import/many/', imports.import_many,
+         name='survey_import_many'),
+    path('surveys/read/', imports.read_survey, name='survey_read'),
+    path('surveys/xml/', xml_imports.import_xml, name='survey_xml'),
+    path('surveys/xml/stream/', xml_imports.stream_xml,
+         name='survey_xml_stream'),
+    path('surveys/xml/read/', xml_imports.read_xml, name='survey_xml_read'),
+    path('patterns/', patterns.match_titles, name='patterns'),
+    path('patterns/text/', patterns.match_text, name='pattern_text'),
+    path('codes/', codes.add_code, name='codes'),
 ]
