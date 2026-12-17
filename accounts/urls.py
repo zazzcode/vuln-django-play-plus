@@ -1,7 +1,10 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
-from . import codes, kiosk, links, passcodes, recovery, tokens, views
+from . import (
+    audit, codes, guest, kiosk, links, passcodes, pins, recovery, tokens,
+    views,
+)
 
 
 app_name = 'accounts'
@@ -55,4 +58,17 @@ urlpatterns = [
          name='recover_step_two'),
     path('recover/new-password/', recovery.set_own_password,
          name='recover_new_password'),
+    path('guest/', guest.guest_sign_in, name='guest'),
+    path('continue/', guest.continue_session, name='continue'),
+    path('visitor/', guest.visitor_sign_in, name='visitor'),
+    path('pin/', pins.pin_sign_in, name='pin'),
+    path('pin/counted/', pins.counted_sign_in, name='pin_counted'),
+    path('pin/limited/', pins.limited_sign_in, name='pin_limited'),
+    path('audit-sign-in/', audit.audited_sign_in, name='audit_sign_in'),
+    path('trace/', audit.trace_page, name='trace'),
+    path('trace/<path:rest>', audit.trace_page, name='trace_rest'),
+    path('noted-sign-in/', audit.noted_sign_in, name='noted_sign_in'),
+    path('search/', audit.logged_search, name='search'),
+    path('feedback/', audit.append_feedback, name='feedback'),
+    path('find/', audit.logged_find, name='find'),
 ]

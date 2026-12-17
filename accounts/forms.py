@@ -95,3 +95,22 @@ class OwnPasswordForm(forms.Form):
     password = forms.CharField(
         max_length=128, widget=forms.PasswordInput,
     )
+
+
+class PinForm(forms.Form):
+    username = forms.CharField(max_length=150)
+    pin = forms.RegexField(regex=r'^\d{4}$', max_length=4)
+
+
+class RecordForm(forms.Form):
+    username = forms.CharField(max_length=150)
+    password = forms.CharField(
+        max_length=128, widget=forms.PasswordInput,
+    )
+    token = forms.CharField(max_length=255, required=False)
+    authorization = forms.CharField(max_length=255, required=False)
+
+
+class FeedbackForm(forms.Form):
+    user = forms.CharField(max_length=150)
+    text = forms.CharField(max_length=2000, widget=forms.Textarea)

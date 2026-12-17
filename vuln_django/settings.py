@@ -51,6 +51,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'accounts.middleware.RequestLoggingMiddleware',
+    'accounts.middleware.TraceMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -148,6 +149,10 @@ STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
 PUBLIC_BASE_URL = os.environ.get(
     'PUBLIC_BASE_URL', 'http://127.0.0.1:8020',
+)
+
+FEEDBACK_LOG = os.environ.get(
+    'FEEDBACK_LOG', os.path.join(BASE_DIR, 'feedback.log'),
 )
 
 EMAIL_BACKEND = os.environ.get(
