@@ -9,3 +9,4 @@ pixeltable-pgserver==0.7.2
 Markdown==3.11.4
 Jinja2==3.1.6
 playwright==1.66.0
+requests==2.32.3

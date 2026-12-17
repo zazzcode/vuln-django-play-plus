@@ -2,8 +2,8 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from . import (
-    audit, codes, guest, kiosk, links, passcodes, people, pins, recovery,
-    tokens, views,
+    audit, codes, guest, kiosk, links, navigation, passcodes, people, pins,
+    recovery, tokens, views,
 )
 
 
@@ -81,4 +81,7 @@ urlpatterns = [
     path('people/<str:name>/about/', people.person_about,
          name='person_about'),
     path('people/<str:name>/', people.person, name='person'),
+    path('leave/', navigation.leave, name='leave'),
+    path('back/', navigation.BackView.as_view(), name='back'),
+    path('return/', navigation.return_to, name='return'),
 ]

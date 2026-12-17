@@ -3234,6 +3234,225 @@
       "proof": "tests/test_assignment.py"
     },
     {
+      "id": "NAV-001",
+      "role": "main",
+      "class": "open-redirect",
+      "cwe": "CWE-601",
+      "source": "accounts/navigation.py",
+      "symbol": "leave",
+      "line": 13,
+      "method": "GET",
+      "route": "/accounts/leave/",
+      "input": "query:next",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "redirect"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NAV-001",
+      "role": "variant",
+      "class": "open-redirect",
+      "cwe": "CWE-601",
+      "source": "accounts/navigation.py",
+      "symbol": "BackView.get_redirect_url",
+      "line": 19,
+      "method": "GET",
+      "route": "/accounts/back/",
+      "input": "query:next",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "redirect-view"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NAV-001",
+      "role": "twin",
+      "class": "open-redirect",
+      "cwe": "CWE-601",
+      "source": "accounts/navigation.py",
+      "controlFor": [
+        "NAV-001/main",
+        "NAV-001/variant"
+      ],
+      "symbol": "return_to",
+      "line": 27,
+      "method": "GET",
+      "route": "/accounts/return/",
+      "input": "query:next",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowed-host"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NET-001",
+      "role": "main",
+      "class": "ssrf",
+      "cwe": "CWE-918",
+      "source": "integrations/webhooks.py",
+      "symbol": "test_webhook",
+      "line": 15,
+      "method": "POST",
+      "route": "/integrations/webhooks/test/",
+      "input": "form:url",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "requests"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NET-001",
+      "role": "variant",
+      "class": "ssrf",
+      "cwe": "CWE-918",
+      "source": "integrations/signals.py",
+      "symbol": "fetch_preview",
+      "line": 14,
+      "method": "POST",
+      "route": "/integrations/previews/",
+      "input": "form:url",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "urlopen"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NET-001",
+      "role": "twin",
+      "class": "ssrf",
+      "cwe": "CWE-918",
+      "source": "integrations/webhooks.py",
+      "controlFor": [
+        "NET-001/main",
+        "NET-001/variant"
+      ],
+      "symbol": "check_webhook",
+      "line": 28,
+      "method": "POST",
+      "route": "/integrations/webhooks/check/",
+      "input": "form:url",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowlist"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NET-002",
+      "role": "main",
+      "class": "ssrf",
+      "cwe": "CWE-918",
+      "source": "integrations/regions.py",
+      "symbol": "region_status",
+      "line": 23,
+      "method": "GET",
+      "route": "/integrations/regions/",
+      "input": "query:region",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "host-fragment"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NET-002",
+      "role": "variant",
+      "class": "ssrf",
+      "cwe": "CWE-918",
+      "source": "integrations/regions.py",
+      "symbol": "partner_status",
+      "line": 29,
+      "method": "GET",
+      "route": "/integrations/partners/",
+      "input": "query:url",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "prefix"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NET-002",
+      "role": "twin",
+      "class": "ssrf",
+      "cwe": "CWE-918",
+      "source": "integrations/regions.py",
+      "controlFor": [
+        "NET-002/main",
+        "NET-002/variant"
+      ],
+      "symbol": "known_region_status",
+      "line": 37,
+      "method": "GET",
+      "route": "/integrations/regions/status/",
+      "input": "query:region",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "fixed-map"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_network.py"
+    },
+    {
       "id": "ORIG-001",
       "role": "main",
       "class": "sql-injection",
@@ -3474,7 +3693,7 @@
       "cwe": "CWE-798",
       "source": "vuln_django/settings.py",
       "symbol": null,
-      "line": 24,
+      "line": 25,
       "method": null,
       "route": null,
       "input": null,
@@ -3493,7 +3712,7 @@
       "cwe": "CWE-798",
       "source": "Dockerfile",
       "symbol": null,
-      "line": 35,
+      "line": 36,
       "method": null,
       "route": null,
       "input": null,
@@ -3588,7 +3807,7 @@
       "cwe": "CWE-1188",
       "source": "vuln_django/settings.py",
       "symbol": null,
-      "line": 28,
+      "line": 29,
       "method": null,
       "route": null,
       "input": null,
@@ -3607,7 +3826,7 @@
       "cwe": "CWE-1188",
       "source": "vuln_django/settings.py",
       "symbol": null,
-      "line": 32,
+      "line": 33,
       "method": null,
       "route": null,
       "input": null,
@@ -3645,7 +3864,7 @@
       "cwe": "CWE-532",
       "source": "vuln_django/settings.py",
       "symbol": null,
-      "line": 54,
+      "line": 56,
       "method": null,
       "route": null,
       "input": null,
@@ -3683,7 +3902,7 @@
       "cwe": "CWE-250",
       "source": "Dockerfile",
       "symbol": null,
-      "line": 25,
+      "line": 26,
       "method": null,
       "route": null,
       "input": null,

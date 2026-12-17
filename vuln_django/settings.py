@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/2.2/ref/settings/
 """
 
 import os
+import sys
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     "discussion",
     "reports",
     "library",
+    "integrations.apps.IntegrationsConfig",
     "api",
     "rest_framework",
     'polls.apps.PollsConfig',
@@ -208,3 +210,37 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
 }
+
+if 'test' in sys.argv:
+    import socket
+
+    _LOOPBACK = {'127.0.0.1', 'localhost', '::1'}
+    _create_connection = socket.create_connection
+    _getaddrinfo = socket.getaddrinfo
+    _socket_connect = socket.socket.connect
+
+    def _loopback_host(host):
+        if isinstance(host, bytes):
+            host = host.decode()
+        return host in _LOOPBACK
+
+    def _guarded_connection(address, *args, **kwargs):
+        host = address[0] if isinstance(address, tuple) else address
+        if not _loopback_host(host):
+            raise OSError('refused socket target')
+        return _create_connection(address, *args, **kwargs)
+
+    def _guarded_getaddrinfo(host, port, *args, **kwargs):
+        if host not in (None, '') and not _loopback_host(host):
+            raise OSError('refused socket target')
+        return _getaddrinfo(host, port, *args, **kwargs)
+
+    def _guarded_connect(self, address):
+        if isinstance(address, tuple) and address:
+            if not _loopback_host(address[0]):
+                raise OSError('refused socket target')
+        return _socket_connect(self, address)
+
+    socket.create_connection = _guarded_connection
+    socket.getaddrinfo = _guarded_getaddrinfo
+    socket.socket.connect = _guarded_connect
