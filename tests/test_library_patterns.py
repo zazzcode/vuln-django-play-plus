@@ -37,8 +37,8 @@ def elapsed_match(view, text):
     request = RequestFactory().get('/', {'pattern': pattern})
     request.user = SignedIn()
     started = time.perf_counter()
-    with patch('library.patterns.Survey.objects') as objects:
-        objects.values_list.return_value = [text]
+    with patch('library.patterns.visible_surveys') as visible:
+        visible.return_value.values_list.return_value = [text]
         view(request)
     return time.perf_counter() - started
 
@@ -93,6 +93,7 @@ class PatternSearchTests(TestCase):
         Membership.objects.create(
             workspace=workspace, user=cls.ada, role=Membership.Role.OWNER,
         )
+        cls.workspace = workspace
         Survey.objects.create(
             workspace=workspace,
             author=cls.ada,
@@ -143,3 +144,47 @@ class PatternSearchTests(TestCase):
         self.assertLess(long, 0.05)
         self.assertGreater(search_long, search_short * 4)
         self.assertLess(long, search_long / 4)
+
+    def titles(self, path, pattern):
+        found = self.client.get(path, {'pattern': pattern})
+        self.assertEqual(found.status_code, 200)
+        return found.json()['matches']
+
+    def test_titles_follow_membership(self):
+        # TEXT-001: titles come from surveys the member can see
+        user = get_user_model()
+        bea = user.objects.create_user('bea', password='beapassword')
+        south = Workspace.objects.create(name='South', slug='south')
+        Membership.objects.create(
+            workspace=south, user=bea, role=Membership.Role.VOTER,
+        )
+        Survey.objects.create(
+            workspace=self.workspace,
+            author=self.ada,
+            title='North open',
+            opens_at=timezone.now(),
+        )
+        Survey.objects.create(
+            workspace=self.workspace,
+            author=self.ada,
+            title='North draft',
+            is_draft=True,
+            opens_at=timezone.now(),
+        )
+        Survey.objects.create(
+            workspace=south,
+            author=bea,
+            title='South open',
+            opens_at=timezone.now(),
+        )
+        for path in ('/library/patterns/', '/library/patterns/text/'):
+            self.client.force_login(bea)
+            self.assertEqual(self.titles(path, 'North open'), [])
+            self.assertEqual(self.titles(path, 'North draft'), [])
+            self.assertEqual(self.titles(path, 'South open'), ['South open'])
+            self.client.force_login(self.ada)
+            self.assertEqual(self.titles(path, 'North open'), ['North open'])
+            self.assertEqual(
+                self.titles(path, 'North draft'), ['North draft'],
+            )
+            self.assertEqual(self.titles(path, 'South open'), [])

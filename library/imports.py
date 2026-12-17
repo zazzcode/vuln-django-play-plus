@@ -32,6 +32,7 @@ def store_survey(user, loaded):
     membership = (
         Membership.objects.filter(user=user)
         .select_related('workspace')
+        .order_by('pk')
         .first()
     )
     if membership is None:

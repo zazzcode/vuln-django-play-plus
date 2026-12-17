@@ -149,6 +149,18 @@ class SurveyYamlTests(ImportCase):
         self.assertEqual(opened.json()['kind'], 'tuple')
         self.assertEqual(opened.json()['items'], [1, 2])
 
+    def test_import_uses_earliest_membership(self):
+        later = Workspace.objects.create(name='Later', slug='later')
+        Membership.objects.create(
+            workspace=later, user=self.ada, role=Membership.Role.OWNER,
+        )
+        saved = self.client.post(
+            '/library/surveys/import/', {'body': SURVEY_TEXT},
+        )
+        self.assertEqual(saved.status_code, 200)
+        survey = Survey.objects.get(pk=saved.json()['id'])
+        self.assertEqual(survey.workspace_id, self.workspace.pk)
+
     def test_variant_readers(self):
         # DATA-002 variant: READERS
         path = '/library/surveys/import/many/'
