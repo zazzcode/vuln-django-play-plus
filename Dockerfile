@@ -11,6 +11,7 @@ COPY polls/ /opt/app/vuln_django/polls
 COPY accounts/ /opt/app/vuln_django/accounts
 COPY api/ /opt/app/vuln_django/api
 COPY discussion/ /opt/app/vuln_django/discussion
+COPY library/ /opt/app/vuln_django/library
 COPY reports/ /opt/app/vuln_django/reports
 COPY workspaces/ /opt/app/vuln_django/workspaces
 COPY manage.py /opt/app/vuln_django/
