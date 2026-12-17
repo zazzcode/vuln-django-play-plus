@@ -106,4 +106,6 @@ When the diff adds or changes an example, compare it with its specification and 
 - Do the key and its generated file move in the same change as the code?
 - Does any name, comment, route, template, message or commit message in application code reveal a weakness?
 
-A planned weakness is never reported as a defect, and no finding asks for it to be repaired.
+A planned weakness is never reported as a defect, and no finding asks for it to be repaired. A functionality
+defect is still reported. Fixing it must leave the planned weakness in place, as `.zazz/standards/vulnerable-lab.md`
+defines.

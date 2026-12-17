@@ -32,6 +32,7 @@ This skill does not approve, merge, mark a PR ready, or replace human judgment.
 The application is vulnerable on purpose. An ordinary security review would do harm here. Both axes apply
 `.zazz/standards/vulnerable-lab.md`, which defines what is and is not a finding: a planned weakness that is listed in
 the answer key and proven by its test is the product, never a defect, and the reviewer never proposes to repair it.
+A functionality defect is still a finding and is fixed without removing that weakness.
 Load that standard for every review, together with the answer key and the specification, and pass it to both
 sub-agents.
 

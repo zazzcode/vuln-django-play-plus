@@ -11,8 +11,12 @@ reveal answers are listed in [answer-material.md](answer-material.md).
 - **Planned weakness:** a flaw that a specification asks for, that has a row in the answer key and a
   proof test. The key is `tests/catalog.json` once specification
   [004](../specifications/004-answer-key.md) lands; until then the inventory in that specification.
+  It stays. A review does not call it a defect and does not ask for it to be repaired.
 - **Safe twin:** nearly the same feature without the flaw, also in the key and proven by a test.
-- **Unplanned weakness:** any flaw without a key row.
+- **Unplanned weakness:** any flaw without a key row. It gets a key row and a test, or it is removed.
+- **Functionality defect:** the feature fails at something the specification does not ask to be weak.
+  A crash, a wrong result, a missing route, a broken normal request, or data shown to someone the
+  feature does not include. It is fixed. The fix leaves every planned weakness in place.
 
 ## Invariants
 
@@ -57,11 +61,12 @@ What is a finding:
 | Application source that reveals a weakness (invariant 4) | `[rock]` |
 | Key and code out of step | `[rock]` |
 | A service that listens beyond localhost, real credentials or personal data, effects outside the app or its temporary folder | `[boulder]` |
+| A functionality defect. The fix must leave every planned weakness in place | `[rock]` |
 | Broken setup, failing tests, or tests that cannot fail for the bug they claim to catch | `[rock]` |
 
 What is not a finding: a planned weakness that the key lists and a test proves. A reviewer never reports
-it as a defect and never proposes to repair it. Ordinary review rules for scope, tests and code quality
-still apply; the sizes are those of the `pr-review` skill.
+it as a defect and never proposes to repair it. A functionality defect is still a finding. Ordinary
+review rules for scope, tests and code quality still apply; the sizes are those of the `pr-review` skill.
 
 ## Fixing review findings
 
