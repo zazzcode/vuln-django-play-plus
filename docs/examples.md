@@ -233,7 +233,7 @@ parent. The marker is the path marker the specification names, `../marker.txt`.
 - `type=votes` with no name: both return `votes.csv`.
 
 Proof: [tests/test_results_cases.py](../tests/test_results_cases.py),
-`SheetDownloadTests`. The cases skip on Windows.
+`SheetDownloadTests`.
 
 **References.** [CWE-22](https://cwe.mitre.org/data/definitions/22.html),
 [PortSwigger: file path traversal](https://portswigger.net/web-security/file-path-traversal).
@@ -310,7 +310,6 @@ parent. The marker is the path marker the specification names, `../marker`.
 - `part=votes`: both return `votes.csv`.
 
 Proof: [tests/test_results_cases.py](../tests/test_results_cases.py), `SurveyPartTests`.
-The cases skip on Windows.
 
 **References.** [CWE-22](https://cwe.mitre.org/data/definitions/22.html),
 [PortSwigger: file path traversal](https://portswigger.net/web-security/file-path-traversal).

@@ -1,4 +1,3 @@
-import sys
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -131,8 +130,6 @@ class SheetDownloadTests(ResultCaseFixture):
 
     def setUp(self):
         super().setUp()
-        if sys.platform == 'win32':
-            self.skipTest('the sheet pages read files')
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(override_settings(RESULT_FILES_DIR=str(self.root)))
         self.folder = self.root / str(self.survey.pk)
@@ -273,8 +270,6 @@ class SurveyPartTests(ResultCaseFixture):
 
     def setUp(self):
         super().setUp()
-        if sys.platform == 'win32':
-            self.skipTest('the part pages read files')
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(override_settings(RESULT_FILES_DIR=str(self.root)))
         self.folder = self.root / str(self.survey.pk)

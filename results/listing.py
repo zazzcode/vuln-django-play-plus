@@ -125,9 +125,6 @@ def option_finder(request, pk):
     })
 
 
-COLUMNS = ('votes', 'position')
-
-
 @login_required
 def column_values(request, pk):
     survey = editable_survey(request, pk)
