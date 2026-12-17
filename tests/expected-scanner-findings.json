@@ -1503,7 +1503,7 @@
       "cwe": "CWE-345",
       "source": "api/authentication.py",
       "symbol": "PlainTokenAuthentication",
-      "line": 40,
+      "line": 42,
       "method": "GET",
       "route": "/api/me/",
       "input": "header:Authorization",
@@ -1526,7 +1526,7 @@
       "cwe": "CWE-345",
       "source": "api/authentication.py",
       "symbol": "CompactTokenAuthentication",
-      "line": 53,
+      "line": 55,
       "method": "GET",
       "route": "/api/me/compact/",
       "input": "header:Authorization",
@@ -1553,7 +1553,7 @@
         "AUTH-012/variant"
       ],
       "symbol": "SignedTokenAuthentication",
-      "line": 75,
+      "line": 77,
       "method": "GET",
       "route": "/api/me/signed/",
       "input": "header:Authorization",
@@ -1935,6 +1935,444 @@
         "sqlite"
       ],
       "proof": "tests/test_library_scoring.py"
+    },
+    {
+      "id": "CONF-001",
+      "role": "main",
+      "class": "cookie",
+      "cwe": "CWE-1004",
+      "source": "integrations/cookies.py",
+      "symbol": "remember_key",
+      "line": 9,
+      "method": "POST",
+      "route": "/integrations/keys/remember/",
+      "input": "form:value",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "cookie"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_cookies.py"
+    },
+    {
+      "id": "CONF-001",
+      "role": "variant",
+      "class": "cookie",
+      "cwe": "CWE-1004",
+      "source": "integrations/cookies.py",
+      "symbol": "keep_key",
+      "line": 21,
+      "method": "POST",
+      "route": "/integrations/keys/keep/",
+      "input": "form:value",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "update"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_cookies.py"
+    },
+    {
+      "id": "CONF-001",
+      "role": "twin",
+      "class": "cookie",
+      "cwe": "CWE-1004",
+      "source": "integrations/cookies.py",
+      "controlFor": [
+        "CONF-001/main",
+        "CONF-001/variant"
+      ],
+      "symbol": "store_key",
+      "line": 37,
+      "method": "POST",
+      "route": "/integrations/keys/store/",
+      "input": "form:value",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "flags"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_cookies.py"
+    },
+    {
+      "id": "CONF-002",
+      "role": "main",
+      "class": "debug-settings",
+      "cwe": "CWE-489",
+      "source": "vuln_django/settings_hosted.py",
+      "symbol": null,
+      "line": 3,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "debug"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_hosts.py"
+    },
+    {
+      "id": "CONF-002",
+      "role": "variant",
+      "class": "debug-settings",
+      "cwe": "CWE-489",
+      "source": "vuln_django/settings_partner.py",
+      "symbol": null,
+      "line": 5,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "default"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_hosts.py"
+    },
+    {
+      "id": "CONF-002",
+      "role": "twin",
+      "class": "debug-settings",
+      "cwe": "CWE-489",
+      "source": "vuln_django/settings_regional.py",
+      "controlFor": [
+        "CONF-002/main",
+        "CONF-002/variant"
+      ],
+      "symbol": null,
+      "line": 5,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "opt-in"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_hosts.py"
+    },
+    {
+      "id": "CONF-003",
+      "role": "main",
+      "class": "cross-origin",
+      "cwe": "CWE-942",
+      "source": "integrations/middleware.py",
+      "symbol": "FeedOriginMiddleware.__call__",
+      "line": 12,
+      "method": "GET",
+      "route": "/integrations/feed/",
+      "input": "header:origin",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "reflect"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_origins.py"
+    },
+    {
+      "id": "CONF-003",
+      "role": "variant",
+      "class": "cross-origin",
+      "cwe": "CWE-942",
+      "source": "integrations/origins.py",
+      "symbol": "allow_partner",
+      "line": 9,
+      "method": "GET",
+      "route": "/integrations/feed/partners/",
+      "input": "header:origin",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "pattern"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_origins.py"
+    },
+    {
+      "id": "CONF-003",
+      "role": "twin",
+      "class": "cross-origin",
+      "cwe": "CWE-942",
+      "source": "integrations/origins.py",
+      "controlFor": [
+        "CONF-003/main",
+        "CONF-003/variant"
+      ],
+      "symbol": "allow_known",
+      "line": 29,
+      "method": "GET",
+      "route": "/integrations/feed/known/",
+      "input": "header:origin",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "set"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_origins.py"
+    },
+    {
+      "id": "CONF-004",
+      "role": "main",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "integrations/contact.py",
+      "symbol": "change_contact",
+      "line": 33,
+      "method": "POST",
+      "route": "/integrations/contact/",
+      "input": "form:address",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "exempt"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_contact.py"
+    },
+    {
+      "id": "CONF-004",
+      "role": "variant",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "api/authentication.py",
+      "symbol": "PanelSessionAuthentication.enforce_csrf",
+      "line": 90,
+      "method": "POST",
+      "route": "/api/contact/",
+      "input": "json:address",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "session"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_contact.py"
+    },
+    {
+      "id": "CONF-004",
+      "role": "twin",
+      "class": "csrf",
+      "cwe": "CWE-352",
+      "source": "integrations/hooks.py",
+      "controlFor": [
+        "CONF-004/main",
+        "CONF-004/variant"
+      ],
+      "symbol": "receive_hook",
+      "line": 19,
+      "method": "POST",
+      "route": "/integrations/hooks/receive/",
+      "input": "header:signature",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "hmac"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_contact.py"
+    },
+    {
+      "id": "CONF-005",
+      "role": "main",
+      "class": "hardcoded-key",
+      "cwe": "CWE-798",
+      "source": "integrations/signing.py",
+      "symbol": null,
+      "line": 1,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "literal"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_keys.py"
+    },
+    {
+      "id": "CONF-005",
+      "role": "variant",
+      "class": "hardcoded-key",
+      "cwe": "CWE-798",
+      "source": "integrations/partners.py",
+      "symbol": "partner_key",
+      "line": 5,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "default"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_keys.py"
+    },
+    {
+      "id": "CONF-005",
+      "role": "twin",
+      "class": "hardcoded-key",
+      "cwe": "CWE-798",
+      "source": "integrations/keys.py",
+      "controlFor": [
+        "CONF-005/main",
+        "CONF-005/variant"
+      ],
+      "symbol": "service_key",
+      "line": 5,
+      "method": null,
+      "route": null,
+      "input": null,
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "environment"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_keys.py"
+    },
+    {
+      "id": "CONF-006",
+      "role": "main",
+      "class": "clickjacking",
+      "cwe": "CWE-1021",
+      "source": "integrations/contact.py",
+      "symbol": "contact_form",
+      "line": 58,
+      "method": "GET",
+      "route": "/integrations/contact/form/",
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "exempt"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_contact.py"
+    },
+    {
+      "id": "CONF-006",
+      "role": "variant",
+      "class": "clickjacking",
+      "cwe": "CWE-1021",
+      "source": "integrations/middleware.py",
+      "symbol": "FrameMiddleware.__call__",
+      "line": 23,
+      "method": "GET",
+      "route": "/integrations/consent/",
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "remove-header"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_contact.py"
+    },
+    {
+      "id": "CONF-006",
+      "role": "twin",
+      "class": "clickjacking",
+      "cwe": "CWE-1021",
+      "source": "integrations/embed.py",
+      "controlFor": [
+        "CONF-006/main",
+        "CONF-006/variant"
+      ],
+      "symbol": "embedded_result",
+      "line": 7,
+      "method": "GET",
+      "route": "/integrations/embed/1/",
+      "input": null,
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "public"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_settings_contact.py"
     },
     {
       "id": "CVE-001",

@@ -64,6 +64,8 @@ MIDDLEWARE = [
     'api.preview.middleware.attach_store_context',
     'workspaces.middleware.ManageAreaMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'integrations.middleware.FeedOriginMiddleware',
+    'integrations.middleware.FrameMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 

@@ -1,6 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from integrations.contact import ContactUpdate
 from library.records import StoredViewEdit
 
 from . import (
@@ -43,6 +44,7 @@ urlpatterns = [
     path('workspaces/<int:pk>/stats/',
          workspaces.WorkspaceStats.as_view(), name='workspace_stats'),
     path('views/<int:pk>/', StoredViewEdit.as_view(), name='stored_view'),
+    path('contact/', ContactUpdate.as_view(), name='contact'),
     path('preview/', include('api.preview.urls')),
     *DefaultRouter().urls,
 ]
