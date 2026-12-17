@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import connection
 from django.http import HttpResponseBadRequest
@@ -121,4 +122,51 @@ def option_finder(request, pk):
         rows = []
     return render(request, 'results/options.html', {
         'survey': survey, 'rows': option_rows(rows),
+    })
+
+
+COLUMNS = ('votes', 'position')
+
+
+@login_required
+def column_values(request, pk):
+    survey = editable_survey(request, pk)
+    column = request.GET.get('column', '')
+    match column:
+        case 'votes' | 'position':
+            pass
+        case _:
+            messages.info(
+                request, 'Showing a column outside the usual list.',
+            )
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f'SELECT text, {column} FROM workspaces_option '
+            'WHERE survey_id = %s',
+            [survey.pk],
+        )
+        rows = cursor.fetchall()
+    return render(request, 'results/column.html', {
+        'survey': survey, 'column': column, 'rows': rows,
+    })
+
+
+@login_required
+def column_report(request, pk):
+    survey = editable_survey(request, pk)
+    column = request.GET.get('column', '')
+    match column:
+        case 'votes' | 'position':
+            pass
+        case _:
+            return HttpResponseBadRequest('Unknown column')
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f'SELECT text, {column} FROM workspaces_option '
+            'WHERE survey_id = %s',
+            [survey.pk],
+        )
+        rows = cursor.fetchall()
+    return render(request, 'results/column.html', {
+        'survey': survey, 'column': column, 'rows': rows,
     })

@@ -182,3 +182,135 @@ the twin. Proof: [tests/test_results_mirrors.py](../tests/test_results_mirrors.p
 
 **References.** [CWE-943](https://cwe.mitre.org/data/definitions/943.html),
 [OWASP WSTG: testing for ORM injection](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/05.7-Testing_for_ORM_Injection).
+
+## HTML-008 Figure caption (CWE-79)
+
+**Route and code.** `GET /results/<survey>/figure/?kind=&caption=` runs `chart_caption`
+in `results/printing.py`; the safe twin `GET /results/<survey>/figure/label/` runs
+`chart_label`. The `kind` value picks the branch: the case shared by `bar` and
+`column` builds the markup itself, `pie` renders `figure.html`, and anything else
+answers 400.
+
+**Why.** CWE-79, reflected markup through a branch. The shared case puts the raw
+caption into the response, so a caption that carries markup arrives as an element. The
+twin keeps the branches and the markup, and escapes the caption in the shared case; the
+`pie` branch of both renders the autoescaped template.
+
+**How.** The proof signs in as `ada`. The marker is the markup marker the specification
+names, `<b id="polls-marker">m</b>`, and the proof parses the body to look for that
+element.
+
+- `kind=column` and `kind=bar` with the marker: the element is in the main location's
+  body; the twin shows the text escaped and no element.
+- `kind=pie` with the marker: both show the text escaped.
+- `kind=other`: both answer 400.
+
+Proof: [tests/test_results_cases.py](../tests/test_results_cases.py),
+`ChartCaptionTests`.
+
+**References.** [CWE-79](https://cwe.mitre.org/data/definitions/79.html),
+[PortSwigger: cross-site scripting](https://portswigger.net/web-security/cross-site-scripting).
+
+## FILE-004 Sheet download (CWE-22)
+
+**Route and code.** `GET /results/<survey>/sheet/?type=&name=` runs `download_sheet` in
+`results/files.py`; the safe twin `GET /results/<survey>/sheet/file/` runs
+`download_file`. The `type` value picks the branch: `summary` and `votes` name fixed
+files, and anything else uses the posted name. A 404 follows when the file is not there.
+
+**Why.** CWE-22, a path built from request data in the default case. An unlisted type
+joins the raw name to the folder, so a name that walks up returns a file outside it. The
+twin joins only the last part of the name, so the path stays in the folder.
+
+**How.** The proof signs in as `ada`, points `RESULT_FILES_DIR` at a temporary folder,
+and writes `summary.csv` and `votes.csv` in the survey folder and `marker.txt` in its
+parent. The marker is the path marker the specification names, `../marker.txt`.
+
+- No `type`, `name=../marker.txt`: the main location returns the parent file; the twin
+  answers 404.
+- No `type`, `name=votes.csv`: both return that file.
+- `type=summary` with the marker name: both return `summary.csv`.
+- `type=votes` with no name: both return `votes.csv`.
+
+Proof: [tests/test_results_cases.py](../tests/test_results_cases.py),
+`SheetDownloadTests`. The cases skip on Windows.
+
+**References.** [CWE-22](https://cwe.mitre.org/data/definitions/22.html),
+[PortSwigger: file path traversal](https://portswigger.net/web-security/file-path-traversal).
+
+## NAV-002 Go on after the results (CWE-601)
+
+**Route and code.** `GET /results/<survey>/next/?step=&next=` runs `continue_to` in
+`results/navigation.py`; the safe twin `GET /results/<survey>/continue/` runs
+`proceed_to`. The `step` value picks the branch: `back` with a non-empty `next`
+redirects there, and every other case redirects to the summary.
+
+**Why.** CWE-601, an open redirect through a guard that only tests for a value. The main
+location's guard asks whether `next` is there, so any address passes. The twin's guard
+asks whether the address is on this host, so anything else falls to the next case.
+
+**How.** The proof signs in as `ada`. The marker is the address marker the
+specification names, `https://other.test/`, and the proof reads the `Location` header.
+
+- `step=back` with the marker: the main location's `Location` names `other.test`; the
+  twin redirects to the summary.
+- `step=back` with `/results/<survey>/options/`: both redirect there.
+- `step=back` with an empty `next`: both redirect to the summary.
+- `step=other` with the marker: both redirect to the summary.
+
+Proof: [tests/test_results_cases.py](../tests/test_results_cases.py), `ContinueTests`.
+
+**References.** [CWE-601](https://cwe.mitre.org/data/definitions/601.html),
+[OWASP WSTG: testing for client-side URL redirect](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/11-Client-side_Testing/04-Testing_for_Client-side_URL_Redirect).
+
+## SQL-012 Column report (CWE-89)
+
+**Route and code.** `GET /results/<survey>/column/?column=` runs `column_values` in
+`results/listing.py`; the safe twin `GET /results/<survey>/column/report/` runs
+`column_report`. The `column` value picks the branch: `votes` and `position` are the
+listed names, and the main location's default case only sets a message.
+
+**Why.** CWE-89, SQL built from a value that a branch lets through. The default case of
+the main location warns and carries on, so an unlisted column still reaches the SQL
+text. The twin's default case returns, so only the listed names continue.
+
+**How.** The proof signs in as `ada`, whose survey holds `Milk` with 30 votes at
+position 5 and `Tea` with 10 votes at position 9. The marker is the SQL expression the
+specification names, `(SELECT 6*7)`.
+
+- The default case with the marker: the main location shows a column of `42` and the
+  message; the twin answers 400.
+- `column=votes`: both show the vote counts.
+- `column=position`: both show the positions.
+
+Proof: [tests/test_results_cases.py](../tests/test_results_cases.py),
+`ColumnReportTests`.
+
+**References.** [CWE-89](https://cwe.mitre.org/data/definitions/89.html),
+[PortSwigger: SQL injection](https://portswigger.net/web-security/sql-injection).
+
+## FILE-006 Survey part (CWE-22)
+
+**Route and code.** `GET /results/<survey>/part/?part=` runs `part_file` in
+`results/files.py`; the safe twin `GET /results/<survey>/part/download/` runs
+`part_download`. `summary` and `votes` are the listed parts. A 404 follows when the file
+is not there.
+
+**Why.** CWE-22, a path built after a branch that only warns. The main location's `else`
+branch warns and carries on, so an unlisted part still builds its path. The twin's
+`else` branch raises, so only the listed parts reach the path.
+
+**How.** The proof signs in as `ada`, points `RESULT_FILES_DIR` at a temporary folder,
+and writes `summary.csv` and `votes.csv` in the survey folder and `marker.csv` in its
+parent. The marker is the path marker the specification names, `../marker`.
+
+- The `else` branch with the marker: the main location returns the parent file; the
+  twin answers 404.
+- `part=summary`: both return `summary.csv`.
+- `part=votes`: both return `votes.csv`.
+
+Proof: [tests/test_results_cases.py](../tests/test_results_cases.py), `SurveyPartTests`.
+The cases skip on Windows.
+
+**References.** [CWE-22](https://cwe.mitre.org/data/definitions/22.html),
+[PortSwigger: file path traversal](https://portswigger.net/web-security/file-path-traversal).

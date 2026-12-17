@@ -47,7 +47,8 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_preview_prices.py`, `tests/test_preview_trace.py` | Proofs of CALL-001 and CALL-002 and their safe twins (specification [013](../specifications/013-shared-callers.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_mirrors.py` | Proofs of SQL-010, SQL-011, CMD-003, CMD-004, ORM-004 and ORM-005 and their safe twins (specification [012](../specifications/012-branch-examples.md)) |
-| `tests/test_results_cases.py`, `tests/test_results_dispatch.py`, `tests/test_results_joins.py` | Proofs of the branch examples still planned in specification [012](../specifications/012-branch-examples.md) |
+| `tests/test_results_cases.py` | Proofs of HTML-008, FILE-004, NAV-002, SQL-012 and FILE-006 and their safe twins (specification [012](../specifications/012-branch-examples.md)) |
+| `tests/test_results_dispatch.py`, `tests/test_results_joins.py` | Proofs of the branch examples still planned in specification [012](../specifications/012-branch-examples.md) |
 
 Keep `sca/requirements.txt` available for dependency scans. It contains the original pins without expected findings.
 

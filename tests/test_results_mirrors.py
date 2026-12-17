@@ -299,6 +299,16 @@ class ResultAccessTests(ResultFixture):
             ('get', f'/results/{pk}/ballots/table/'),
             ('get', f'/results/{pk}/ballots/rows/'),
             ('get', f'/results/{pk}/ballots/grid/'),
+            ('get', f'/results/{pk}/figure/'),
+            ('get', f'/results/{pk}/figure/label/'),
+            ('get', f'/results/{pk}/sheet/'),
+            ('get', f'/results/{pk}/sheet/file/'),
+            ('get', f'/results/{pk}/next/'),
+            ('get', f'/results/{pk}/continue/'),
+            ('get', f'/results/{pk}/column/'),
+            ('get', f'/results/{pk}/column/report/'),
+            ('get', f'/results/{pk}/part/'),
+            ('get', f'/results/{pk}/part/download/'),
         ]
 
     def test_member_without_the_role_gets_404(self):

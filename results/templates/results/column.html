@@ -1,0 +1,17 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Column{% endblock %}
+{% block workspace_content %}
+<h1>{{ column }}</h1>
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<ul>
+  {% for row in rows %}
+    <li>{{ row.0 }} {{ row.1 }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

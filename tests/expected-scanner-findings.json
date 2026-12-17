@@ -3038,6 +3038,108 @@
       "proof": "tests/test_library_files.py"
     },
     {
+      "id": "FILE-004",
+      "role": "main",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "results/files.py",
+      "symbol": "download_sheet",
+      "line": 25,
+      "method": "GET",
+      "route": "/results/<int:pk>/sheet/",
+      "input": "query:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-default"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
+    },
+    {
+      "id": "FILE-004",
+      "role": "twin",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "results/files.py",
+      "controlFor": [
+        "FILE-004/main"
+      ],
+      "symbol": "download_file",
+      "line": 41,
+      "method": "GET",
+      "route": "/results/<int:pk>/sheet/file/",
+      "input": "query:name",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-default"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
+    },
+    {
+      "id": "FILE-006",
+      "role": "main",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "results/files.py",
+      "symbol": "part_file",
+      "line": 56,
+      "method": "GET",
+      "route": "/results/<int:pk>/part/",
+      "input": "query:part",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "early-exit"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
+    },
+    {
+      "id": "FILE-006",
+      "role": "twin",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "results/files.py",
+      "controlFor": [
+        "FILE-006/main"
+      ],
+      "symbol": "part_download",
+      "line": 70,
+      "method": "GET",
+      "route": "/results/<int:pk>/part/download/",
+      "input": "query:part",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "early-exit"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
+    },
+    {
       "id": "HTML-001",
       "role": "main",
       "class": "stored-xss",
@@ -3547,6 +3649,57 @@
         "sqlite"
       ],
       "proof": "tests/browser/test_page_scripts.py"
+    },
+    {
+      "id": "HTML-008",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "results/printing.py",
+      "symbol": "chart_caption",
+      "line": 17,
+      "method": "GET",
+      "route": "/results/<int:pk>/figure/",
+      "input": "query:caption",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-or-pattern"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
+    },
+    {
+      "id": "HTML-008",
+      "role": "twin",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "results/printing.py",
+      "controlFor": [
+        "HTML-008/main"
+      ],
+      "symbol": "chart_label",
+      "line": 37,
+      "method": "GET",
+      "route": "/results/<int:pk>/figure/label/",
+      "input": "query:caption",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-or-pattern"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
     },
     {
       "id": "INFO-001",
@@ -4356,6 +4509,57 @@
         "sqlite"
       ],
       "proof": "tests/test_network.py"
+    },
+    {
+      "id": "NAV-002",
+      "role": "main",
+      "class": "open-redirect",
+      "cwe": "CWE-601",
+      "source": "results/navigation.py",
+      "symbol": "continue_to",
+      "line": 14,
+      "method": "GET",
+      "route": "/results/<int:pk>/next/",
+      "input": "query:next",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-guard"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
+    },
+    {
+      "id": "NAV-002",
+      "role": "twin",
+      "class": "open-redirect",
+      "cwe": "CWE-601",
+      "source": "results/navigation.py",
+      "controlFor": [
+        "NAV-002/main"
+      ],
+      "symbol": "proceed_to",
+      "line": 31,
+      "method": "GET",
+      "route": "/results/<int:pk>/continue/",
+      "input": "query:next",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-guard"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
     },
     {
       "id": "NET-001",
@@ -6157,7 +6361,7 @@
       "cwe": "CWE-89",
       "source": "results/listing.py",
       "symbol": "option_list",
-      "line": 30,
+      "line": 31,
       "method": "GET",
       "route": "/results/<int:pk>/options/",
       "input": "query:term",
@@ -6184,7 +6388,7 @@
         "SQL-010/main"
       ],
       "symbol": "option_table",
-      "line": 56,
+      "line": 57,
       "method": "GET",
       "route": "/results/<int:pk>/options/table/",
       "input": "query:term",
@@ -6208,7 +6412,7 @@
       "cwe": "CWE-89",
       "source": "results/listing.py",
       "symbol": "option_search",
-      "line": 83,
+      "line": 84,
       "method": "GET",
       "route": "/results/<int:pk>/options/search/",
       "input": "query:term",
@@ -6235,7 +6439,7 @@
         "SQL-011/main"
       ],
       "symbol": "option_finder",
-      "line": 108,
+      "line": 109,
       "method": "GET",
       "route": "/results/<int:pk>/options/find/",
       "input": "query:term",
@@ -6251,6 +6455,57 @@
         "sqlite"
       ],
       "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "SQL-012",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "results/listing.py",
+      "symbol": "column_values",
+      "line": 144,
+      "method": "GET",
+      "route": "/results/<int:pk>/column/",
+      "input": "query:column",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "early-exit"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
+    },
+    {
+      "id": "SQL-012",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "results/listing.py",
+      "controlFor": [
+        "SQL-012/main"
+      ],
+      "symbol": "column_report",
+      "line": 162,
+      "method": "GET",
+      "route": "/results/<int:pk>/column/report/",
+      "input": "query:column",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "early-exit"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_cases.py"
     },
     {
       "id": "TEXT-001",
