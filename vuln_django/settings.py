@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'api.exceptions.record_queries',
     'accounts.middleware.RequestLoggingMiddleware',
     'accounts.middleware.TraceMiddleware',
     'django.middleware.security.SecurityMiddleware',
@@ -211,6 +212,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    'EXCEPTION_HANDLER': 'api.exceptions.detailed_handler',
 }
 
 if 'test' in sys.argv:
