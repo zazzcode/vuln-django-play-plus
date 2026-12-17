@@ -38,21 +38,9 @@ code from the new lab examples:
 
 ## Catalogue in this tree
 
-The full list, with routes and line anchors, is `tests/catalog.json`. This is
-the set that has proofs today.
-
-| IDs | CWE | Subject |
-| --- | --- | --- |
-| ORIG-001..025 | several | Original polls flaws. No safe twins |
-| CVE-001 | CWE-89 | CVE-2025-57833. `FilteredRelation` alias written into SQL. Django 5.2.5 is affected. Django 5.2.20 raises `ValueError` for the same request. The preset-alias twin is safe on both |
-| CVE-001-SCA | CWE-1395 | Same CVE as a dependency finding: `requirements.txt` pins Django 5.2.5 and should be reported. `requirements-fixed.txt` pins Django 5.2.20 and should not |
-| SQL-001..009 | CWE-89 | SQL built from request data, including search, `raw()`, `extra()`, `RawSQL`, ordering, identifiers, a stored query, JSON operators, and writes. SQL-006 and SQL-008 run on Postgres only |
-| ORM-001..003 | CWE-943 | Request data used as ORM lookup keys, selected fields, ordering, and a code lookup |
-| ACC-001..009 | CWE-639, CWE-862, CWE-863 | Object and role checks. `ACC-009-COOKIE` is an extra variant row for CWE-565 |
-| MASS-001..004 | CWE-915 | Mass assignment into a profile, membership, survey, or object attributes |
-
-Accounts and logging, output and templates, files and commands, settings, and
-the branch examples are not in the catalogue yet.
+`tests/catalog.json` is the full list, with routes and line anchors, and
+[examples.md](examples.md) is the human walkthrough, one section per example. The
+list is not repeated here.
 
 Django fixed CVE-2025-57833 in 5.2.6. The advisory is
 [CVE-2025-57833](https://nvd.nist.gov/vuln/detail/CVE-2025-57833). The lab uses

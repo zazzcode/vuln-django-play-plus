@@ -5187,6 +5187,76 @@
       "proof": "tests/test_output_exports.py"
     },
     {
+      "id": "RACE-001",
+      "role": "main",
+      "class": "race-condition",
+      "cwe": "CWE-362",
+      "source": "integrations/credits.py",
+      "symbol": "spend_credit",
+      "line": 18,
+      "method": "POST",
+      "route": "/integrations/credits/spend/",
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "read-modify-write"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_race.py"
+    },
+    {
+      "id": "RACE-001",
+      "role": "variant",
+      "class": "race-condition",
+      "cwe": "CWE-362",
+      "source": "integrations/credits.py",
+      "symbol": "claim_bonus",
+      "line": 35,
+      "method": "POST",
+      "route": "/integrations/credits/claim/",
+      "input": null,
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "check-then-create"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_race.py"
+    },
+    {
+      "id": "RACE-001",
+      "role": "twin",
+      "class": "race-condition",
+      "cwe": "CWE-362",
+      "source": "integrations/credits.py",
+      "controlFor": [
+        "RACE-001/main",
+        "RACE-001/variant"
+      ],
+      "symbol": "use_credit",
+      "line": 45,
+      "method": "POST",
+      "route": "/integrations/credits/use/",
+      "input": null,
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "conditional-update"
+      ],
+      "databases": [
+        "postgresql"
+      ],
+      "proof": "tests/test_race.py"
+    },
+    {
       "id": "SQL-001",
       "role": "main",
       "class": "sql-injection",
