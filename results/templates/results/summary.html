@@ -1,0 +1,11 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Results{% endblock %}
+{% block workspace_content %}
+<h1>{{ survey.title }}</h1>
+<p>{{ options|length }} options, {{ ballots }} ballots.</p>
+<ul>
+  {% for option in options %}
+    <li>{{ option.text }} ({{ option.votes }})</li>
+  {% endfor %}
+</ul>
+{% endblock %}

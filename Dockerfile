@@ -12,6 +12,7 @@ COPY api/ /opt/app/vuln_django/api
 COPY discussion/ /opt/app/vuln_django/discussion
 COPY library/ /opt/app/vuln_django/library
 COPY integrations/ /opt/app/vuln_django/integrations
+COPY results/ /opt/app/vuln_django/results
 COPY reports/ /opt/app/vuln_django/reports
 COPY workspaces/ /opt/app/vuln_django/workspaces
 COPY manage.py /opt/app/vuln_django/
