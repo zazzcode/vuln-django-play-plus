@@ -2,7 +2,7 @@ import os
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.utils import timezone
 
 from integrations.caching import HELD
@@ -135,7 +135,6 @@ class ErrorDetailTests(TestCase):
         failed = self.client.get(path, {'id': 0})
         self.assertIn('errors.py', failed.content.decode())
 
-    @override_settings(DEBUG=True)
     def test_variant_handler(self):
         # INFO-003 variant: detailed_handler
         missing = self.client.get('/api/people/999999/card/')

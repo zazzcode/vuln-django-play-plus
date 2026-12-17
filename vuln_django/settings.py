@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'api.exceptions.record_queries',
     'accounts.middleware.RequestLoggingMiddleware',
     'accounts.middleware.TraceMiddleware',
     'django.middleware.security.SecurityMiddleware',
