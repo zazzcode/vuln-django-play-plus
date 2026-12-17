@@ -24,6 +24,7 @@ urlpatterns = [
     path('workspaces/', include('workspaces.urls')),
     path('discussion/', include('discussion.urls')),
     path('reports/', include('reports.urls')),
+    path('library/', include('library.urls')),
     path('api/', include('api.urls')),
     path('polls/', include('polls.urls')),
     path('admin/', admin.site.urls),
