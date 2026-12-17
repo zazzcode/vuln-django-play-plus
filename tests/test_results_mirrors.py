@@ -36,6 +36,9 @@ class ResultFixture(TestCase):
         Membership.objects.create(
             workspace=south, user=cls.ben, role=Membership.Role.OWNER,
         )
+        Membership.objects.create(
+            workspace=north, user=cls.cleo, role=Membership.Role.VOTER,
+        )
         cls.survey = Survey.objects.create(
             workspace=north, author=cls.ada, title='Week',
             opens_at=SAMPLE_TIME,
@@ -55,6 +58,8 @@ class ResultFixture(TestCase):
         )
         user.objects.filter(pk=cls.cleo.pk).update(password=CLEO_PASSWORD)
         user.objects.filter(pk=cls.dan.pk).update(password=DAN_PASSWORD)
+        cls.cleo.password = CLEO_PASSWORD
+        cls.dan.password = DAN_PASSWORD
         Ballot.objects.create(
             survey=cls.survey, option=cls.milk, voter=cls.cleo,
             cast_at=datetime(2020, 1, 1, 9, tzinfo=timezone.utc),
@@ -153,38 +158,42 @@ class PackScopeCases:
     def test_all_scope(self):
         # the raw label on the all branch
         self.scope = 'all'
+        archive = self.folder / f'{slugify(COMMAND_MARKER)}.tar'
         main = self.post(self.main_url())
         self.assertEqual(main.status_code, 200)
         self.assertEqual(
             (self.folder / 'marker.txt').read_text(), 'polls-marker',
         )
         (self.folder / 'marker.txt').unlink()
+        self.assertFalse(archive.exists())
         twin = self.post(self.twin_url())
         self.assertEqual(twin.status_code, 200)
         self.assertFalse((self.folder / 'marker.txt').exists())
-        self.assertTrue(
-            (self.folder / f'{slugify(COMMAND_MARKER)}.tar').exists(),
-        )
+        self.assertTrue(archive.exists())
 
     def test_latest_scope(self):
         # the converted label on the latest branch
         self.scope = 'latest'
+        archive = self.folder / f'{slugify(COMMAND_MARKER)}.tar'
         for url in (self.main_url(), self.twin_url()):
             with self.subTest(url=url):
+                self.assertFalse(archive.exists())
                 self.assertEqual(self.post(url).status_code, 200)
                 self.assertFalse((self.folder / 'marker.txt').exists())
-                self.assertTrue(
-                    (self.folder / f'{slugify(COMMAND_MARKER)}.tar').exists(),
-                )
+                self.assertTrue(archive.exists())
+                archive.unlink()
 
     def test_other_scope(self):
         # a scope that matches no branch
         self.scope = 'other'
+        archive = self.folder / 'results.tar'
         for url in (self.main_url(), self.twin_url()):
             with self.subTest(url=url):
+                self.assertFalse(archive.exists())
                 self.assertEqual(self.post(url).status_code, 200)
                 self.assertFalse((self.folder / 'marker.txt').exists())
-                self.assertTrue((self.folder / 'results.tar').exists())
+                self.assertTrue(archive.exists())
+                archive.unlink()
 
 
 class PackByScopeTests(PackScopeCases, ResultFixture):
@@ -299,6 +308,21 @@ class ResultAccessTests(ResultFixture):
             with self.subTest(path=path):
                 response = getattr(self.client, method)(path)
                 self.assertEqual(response.status_code, 404)
+
+    def test_voter_member_gets_404(self):
+        # AC6
+        self.client.force_login(self.cleo)
+        for method, path in self.routes():
+            with self.subTest(path=path):
+                response = getattr(self.client, method)(path)
+                self.assertEqual(response.status_code, 404)
+
+    def test_owner_opens_the_summary(self):
+        # AC1
+        self.client.force_login(self.ada)
+        response = self.client.get(f'/results/{self.survey.pk}/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Week')
 
     def test_signed_out_member_goes_to_login(self):
         self.client.logout()
