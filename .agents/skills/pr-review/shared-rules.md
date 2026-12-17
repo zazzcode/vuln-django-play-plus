@@ -56,7 +56,8 @@ current code creates a real review or maintenance problem. Prefer silence over a
 
 This application is vulnerable on purpose. Apply `.zazz/standards/vulnerable-lab.md` before raising any security
 finding: a planned weakness that the answer key lists and a test proves is not a finding, and no finding may propose to
-remove or weaken it. Findings about the lab itself are listed in that standard.
+remove or weaken it. A functionality defect is still a finding and is fixed, and the fix leaves every planned weakness
+in place. That standard defines the difference. Findings about the lab itself are listed there.
 
 Escalate findings when the diff touches:
 
