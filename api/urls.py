@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from . import (
@@ -40,5 +40,6 @@ urlpatterns = [
          workspaces.WorkspaceExport.as_view(), name='workspace_export'),
     path('workspaces/<int:pk>/stats/',
          workspaces.WorkspaceStats.as_view(), name='workspace_stats'),
+    path('preview/', include('api.preview.urls')),
     *DefaultRouter().urls,
 ]

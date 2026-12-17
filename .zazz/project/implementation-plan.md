@@ -46,7 +46,7 @@ Each specification defines its own split into draft pull requests. Once the pare
 | 10 | [010 Files, commands, network, data](../specifications/010-files-commands-network.md) | 4 | [#25](https://github.com/zazzcode/vuln-django-play-plus/pull/25) is a draft for CMD-001, CMD-002, and CODE-001, based on #23. Steps 2 to 4 are not started |
 | 11 | [011 Settings, exposure, race](../specifications/011-settings-and-exposure.md) | 3 | Not started |
 | 12 | [012 Branch examples](../specifications/012-branch-examples.md) | 4 | Not started. Includes `if` / `elif` / `else`, and a value stored in a dictionary then used. Routes do not need a UI link |
-| 13 | [013 Shared callers](../specifications/013-shared-callers.md) | 1 | Specification written. Not implemented. API previews under `/api/preview/`. CALL-001 is the shared price query. CALL-002 is the preview trace. Hours does not call the price function. `/api/preview/listed/` is the twin prefix |
+| 13 | [013 Shared callers](../specifications/013-shared-callers.md) | 1 | Implemented on `examples-shared-callers`. CALL-001 is the shared price query. CALL-002 is the preview trace. Hours does not call the price function. `/api/preview/listed/` is the twin prefix |
 
 Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings, the root URLs and the key.
 
