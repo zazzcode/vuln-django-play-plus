@@ -34,6 +34,7 @@ In this repository the testing standard is `.zazz/standards/testing.md`, and the
 `.zazz/standards/vulnerable-lab.md`. Cite their named sections rather than paraphrasing. Typical hooks:
 
 - A planned weakness without a proof test, or a proof that would still pass if the weakness were repaired.
+- A functionality defect, as `.zazz/standards/vulnerable-lab.md` defines it. The fix leaves the planned weakness.
 - A safe twin whose test does not send the same input that has the effect on the weakness, or that passes only
   because the twin rejects the input instead of handling it.
 - A committed skip without a reason the specification accepts.

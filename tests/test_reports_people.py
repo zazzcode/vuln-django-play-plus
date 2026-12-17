@@ -6,6 +6,10 @@ from accounts.models import Profile
 
 ADA = 'Ada North'
 BEN = 'Ben South'
+# Fixed password strings, so the order is the same in Python and in the
+# database whatever collation it uses.
+ADA_PASSWORD = 'pbkdf2_sha256$alpha'
+BEN_PASSWORD = 'pbkdf2_sha256$beta'
 
 
 def listed_names(response):
@@ -18,16 +22,21 @@ def listed_names(response):
 class PeopleFieldTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.ada = get_user_model().objects.create_user(
+        user = get_user_model()
+        cls.ada = user.objects.create_user(
             username='ada',
             email='ada@example.invalid',
             password='adapassword',
         )
-        cls.ben = get_user_model().objects.create_user(
+        cls.ben = user.objects.create_user(
             username='ben',
             email='ben@example.invalid',
             password='benpassword',
         )
+        user.objects.filter(pk=cls.ada.pk).update(password=ADA_PASSWORD)
+        user.objects.filter(pk=cls.ben.pk).update(password=BEN_PASSWORD)
+        cls.ada.password = ADA_PASSWORD
+        cls.ben.password = BEN_PASSWORD
         Profile.objects.create(
             user=cls.ada, display_name=ADA, phone='555-0199',
         )
@@ -35,11 +44,8 @@ class PeopleFieldTests(TestCase):
 
     def setUp(self):
         self.client.force_login(self.ada)
-        if self.ada.password < self.ben.password:
-            self.low_first = [ADA, BEN]
-        else:
-            self.low_first = [BEN, ADA]
-        self.high_first = list(reversed(self.low_first))
+        self.low_first = [ADA, BEN]
+        self.high_first = [BEN, ADA]
 
     def test_main_people_fields(self):
         # ORM-002 main: people_fields
