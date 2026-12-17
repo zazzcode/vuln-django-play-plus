@@ -5,8 +5,8 @@ from integrations.contact import ContactUpdate
 from library.records import StoredViewEdit
 
 from . import (
-    authentication, ballots, comments, groups, memberships, search, sessions,
-    surveys, users, workspaces,
+    authentication, ballots, comments, groups, memberships, people, search,
+    sessions, surveys, surveys_full, users, workspaces,
 )
 
 
@@ -31,6 +31,11 @@ urlpatterns = [
     ),
     path('surveys/<int:pk>/', surveys.SurveyMove.as_view(),
          name='survey_move'),
+    path('surveys/<int:pk>/full/', surveys_full.SurveyFull.as_view(),
+         name='survey_full'),
+    path('people/<int:pk>/', people.person, name='person'),
+    path('people/<int:pk>/card/', people.PersonCard.as_view(),
+         name='person_card'),
     path('memberships/<int:pk>/', memberships.MembershipEdit.as_view(),
          name='membership'),
     path('memberships/<int:pk>/note/', memberships.MembershipNote.as_view(),

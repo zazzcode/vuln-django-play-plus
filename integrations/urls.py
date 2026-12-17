@@ -1,7 +1,8 @@
 from django.urls import path
 
 from . import (
-    contact, cookies, embed, hooks, origins, regions, webhooks,
+    caching, contact, cookies, embed, errors, hooks, origins, regions,
+    status, webhooks,
 )
 
 
@@ -25,4 +26,12 @@ urlpatterns = [
     path('consent/', contact.consent, name='consent'),
     path('hooks/receive/', hooks.receive_hook, name='hook_receive'),
     path('embed/<int:survey_id>/', embed.embedded_result, name='embed'),
+    path('status/', status.status, name='status'),
+    path('status/settings/', status.settings_dump, name='status_settings'),
+    path('status/version/', status.version, name='status_version'),
+    path('report/', errors.report, name='report'),
+    path('summary/', errors.summary, name='summary'),
+    path('my-votes/', caching.my_votes, name='my_votes'),
+    path('my-surveys/', caching.surveys_for_request, name='my_surveys'),
+    path('own-votes/', caching.own_votes, name='own_votes'),
 ]
