@@ -1,6 +1,8 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from library.records import StoredViewEdit
+
 from . import (
     authentication, ballots, comments, groups, memberships, search, sessions,
     surveys, users, workspaces,
@@ -40,6 +42,7 @@ urlpatterns = [
          workspaces.WorkspaceExport.as_view(), name='workspace_export'),
     path('workspaces/<int:pk>/stats/',
          workspaces.WorkspaceStats.as_view(), name='workspace_stats'),
+    path('views/<int:pk>/', StoredViewEdit.as_view(), name='stored_view'),
     path('preview/', include('api.preview.urls')),
     *DefaultRouter().urls,
 ]
