@@ -162,6 +162,11 @@ REPORT_DIR = os.environ.get(
     'REPORT_DIR', os.path.join(BASE_DIR, 'report-files'),
 )
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.environ.get(
+    'MEDIA_ROOT', os.path.join(BASE_DIR, 'media'),
+)
+
 EMAIL_BACKEND = os.environ.get(
     'EMAIL_BACKEND',
     'django.core.mail.backends.locmem.EmailBackend',

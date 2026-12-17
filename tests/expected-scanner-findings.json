@@ -2060,6 +2060,225 @@
       "proof": "tests/test_option_groups.py"
     },
     {
+      "id": "FILE-001",
+      "role": "main",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "library/files.py",
+      "symbol": "download_file",
+      "line": 20,
+      "method": "GET",
+      "route": "/library/files/",
+      "input": "query:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "path-join"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
+      "id": "FILE-001",
+      "role": "variant",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "library/files.py",
+      "symbol": "download_short",
+      "line": 26,
+      "method": "GET",
+      "route": "/library/files/short/",
+      "input": "query:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "strip-prefix"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
+      "id": "FILE-001",
+      "role": "twin",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "library/files.py",
+      "controlFor": [
+        "FILE-001/main",
+        "FILE-001/variant"
+      ],
+      "symbol": "download_inside",
+      "line": 36,
+      "method": "GET",
+      "route": "/library/files/inside/",
+      "input": "query:name",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "resolve"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
+      "id": "FILE-002",
+      "role": "main",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "library/uploads.py",
+      "symbol": "save_named",
+      "line": 14,
+      "method": "POST",
+      "route": "/library/uploads/named/",
+      "input": "form:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "posted-name"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
+      "id": "FILE-002",
+      "role": "variant",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "library/bundles.py",
+      "symbol": "unpack_bundle",
+      "line": 30,
+      "method": "POST",
+      "route": "/library/uploads/bundle/",
+      "input": "file:file",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "zip-member"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
+      "id": "FILE-002",
+      "role": "twin",
+      "class": "path-traversal",
+      "cwe": "CWE-22",
+      "source": "library/bundles.py",
+      "controlFor": [
+        "FILE-002/main",
+        "FILE-002/variant"
+      ],
+      "symbol": "unpack_pack",
+      "line": 49,
+      "method": "POST",
+      "route": "/library/uploads/pack/",
+      "input": "file:file",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "resolve"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
+      "id": "FILE-003",
+      "role": "main",
+      "class": "unrestricted-upload",
+      "cwe": "CWE-434",
+      "source": "library/attachments.py",
+      "symbol": "show_attachment",
+      "line": 46,
+      "method": "GET",
+      "route": "/library/attachments/1/",
+      "input": "file:file",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "guessed-type"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
+      "id": "FILE-003",
+      "role": "variant",
+      "class": "unrestricted-upload",
+      "cwe": "CWE-434",
+      "source": "library/forms.py",
+      "symbol": "PictureForm.clean_file",
+      "line": 9,
+      "method": "POST",
+      "route": "/library/pictures/",
+      "input": "file:file",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "client-type"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
+      "id": "FILE-003",
+      "role": "twin",
+      "class": "unrestricted-upload",
+      "cwe": "CWE-434",
+      "source": "library/attachments.py",
+      "controlFor": [
+        "FILE-003/main",
+        "FILE-003/variant"
+      ],
+      "symbol": "send_document",
+      "line": 79,
+      "method": "GET",
+      "route": "/library/documents/1/",
+      "input": "file:file",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "allowlist"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_library_files.py"
+    },
+    {
       "id": "HTML-001",
       "role": "main",
       "class": "stored-xss",
