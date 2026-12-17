@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import json
 import os
 
 from django.contrib.auth import get_user_model
@@ -54,6 +55,42 @@ class ContactFormTests(TestCase):
         self.assertEqual(saved.status_code, 200)
         self.profile.refresh_from_db()
         self.assertEqual(self.profile.phone, '555-0199')
+
+    def test_contact_without_profile(self):
+        user = get_user_model()
+        bea = user.objects.create_user('bea', password='beapassword')
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(bea)
+        page = client.get('/integrations/contact/form/')
+        self.assertEqual(page.status_code, 200)
+        saved = client.post('/integrations/contact/', {'address': '555-0142'})
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(Profile.objects.get(user=bea).phone, '555-0142')
+        updated = client.post(
+            '/api/contact/',
+            data=json.dumps({'address': '555-0143'}),
+            content_type='application/json',
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(Profile.objects.get(user=bea).phone, '555-0143')
+
+    def test_long_address_is_refused(self):
+        client = self.open_client()
+        long_address = '5' * 33
+        saved = client.post(
+            '/integrations/contact/', {'address': long_address},
+        )
+        self.assertEqual(saved.status_code, 400)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.phone, '')
+        updated = client.post(
+            '/api/contact/',
+            data=json.dumps({'address': long_address}),
+            content_type='application/json',
+        )
+        self.assertEqual(updated.status_code, 400)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.phone, '')
 
     def test_twin_hook(self):
         # CONF-004 twin: receive_hook
