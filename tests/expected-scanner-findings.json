@@ -84,7 +84,7 @@
       "cwe": "CWE-639",
       "source": "discussion/views.py",
       "symbol": "CommentEdit",
-      "line": 25,
+      "line": 88,
       "method": "POST",
       "route": "/discussion/comments/<int:pk>/edit/",
       "input": "form:body",
@@ -134,7 +134,7 @@
         "ACC-002/variant"
       ],
       "symbol": "CommentRevise",
-      "line": 35,
+      "line": 98,
       "method": "POST",
       "route": "/discussion/comments/<int:pk>/revise/",
       "input": "form:body",
@@ -158,7 +158,7 @@
       "cwe": "CWE-639",
       "source": "discussion/views.py",
       "symbol": "CommentDelete",
-      "line": 47,
+      "line": 110,
       "method": "POST",
       "route": "/discussion/comments/<int:pk>/delete/",
       "input": "path:pk",
@@ -1691,6 +1691,298 @@
         "requirements-pin"
       ],
       "proof": "tests/test_option_groups.py"
+    },
+    {
+      "id": "HTML-001",
+      "role": "main",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/models.py",
+      "symbol": "Comment.as_html",
+      "line": 21,
+      "method": "GET",
+      "route": "/discussion/<int:survey_id>/",
+      "input": "model:Comment.body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "mark-safe"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-001",
+      "role": "variant",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/templatetags/discussion_tags.py",
+      "symbol": "comment_list",
+      "line": 9,
+      "method": "GET",
+      "route": "/discussion/<int:survey_id>/feed/",
+      "input": "model:Comment.body",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "simple-tag"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-001",
+      "role": "twin",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/models.py",
+      "controlFor": [
+        "HTML-001/main",
+        "HTML-001/variant"
+      ],
+      "symbol": "Comment.as_paragraph",
+      "line": 25,
+      "method": "GET",
+      "route": "/discussion/<int:survey_id>/thread/",
+      "input": "model:Comment.body",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "format-html"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-002",
+      "role": "main",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "accounts/templates/accounts/person.html",
+      "symbol": null,
+      "line": 5,
+      "method": "GET",
+      "route": "/accounts/people/<str:name>/",
+      "input": "model:Profile.bio",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "safe-filter"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-002",
+      "role": "variant",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "accounts/templates/accounts/_card.html",
+      "symbol": null,
+      "line": 1,
+      "method": "GET",
+      "route": "/accounts/people/<str:name>/card/",
+      "input": "model:Profile.bio",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "autoescape-off"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-002",
+      "role": "twin",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "accounts/templates/accounts/about.html",
+      "controlFor": [
+        "HTML-002/main",
+        "HTML-002/variant"
+      ],
+      "symbol": null,
+      "line": 5,
+      "method": "GET",
+      "route": "/accounts/people/<str:name>/about/",
+      "input": "model:Profile.bio",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "linebreaks"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-003",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/views.py",
+      "symbol": "find_comments",
+      "line": 61,
+      "method": "GET",
+      "route": "/discussion/find/",
+      "input": "query:q",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "response-body"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-003",
+      "role": "variant",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/views.py",
+      "symbol": "suggest",
+      "line": 68,
+      "method": "GET",
+      "route": "/discussion/suggest/",
+      "input": "query:q",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "content-type"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-003",
+      "role": "twin",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/views.py",
+      "controlFor": [
+        "HTML-003/main",
+        "HTML-003/variant"
+      ],
+      "symbol": "lookup_comments",
+      "line": 76,
+      "method": "GET",
+      "route": "/discussion/lookup/",
+      "input": "query:q",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "escape"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-004",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/badges.py",
+      "symbol": "label_badge",
+      "line": 9,
+      "method": "GET",
+      "route": "/discussion/badge/",
+      "input": "query:label",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "format-string"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-004",
+      "role": "variant",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/badges.py",
+      "symbol": "badge_row",
+      "line": 13,
+      "method": "GET",
+      "route": "/discussion/badges/",
+      "input": "query:label",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "format-html-join"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
+    },
+    {
+      "id": "HTML-004",
+      "role": "twin",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/badges.py",
+      "controlFor": [
+        "HTML-004/main",
+        "HTML-004/variant"
+      ],
+      "symbol": "tag_badge",
+      "line": 17,
+      "method": "GET",
+      "route": "/discussion/tag/",
+      "input": "query:label",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "format-html"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_html.py"
     },
     {
       "id": "LOG-001",

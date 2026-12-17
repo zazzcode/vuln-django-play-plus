@@ -1,0 +1,7 @@
+{% extends "workspace_base.html" %}
+{% load discussion_tags %}
+{% block page_title %}{{ survey.title }}{% endblock %}
+{% block workspace_content %}
+<h1>{{ survey.title }}</h1>
+{% comment_list comments %}
+{% endblock %}

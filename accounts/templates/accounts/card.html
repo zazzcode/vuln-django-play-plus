@@ -1,0 +1,6 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ profile.display_name }}{% endblock %}
+{% block workspace_content %}
+<h1>{{ profile.display_name }}</h1>
+{% include "accounts/_card.html" %}
+{% endblock %}

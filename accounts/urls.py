@@ -2,8 +2,8 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from . import (
-    audit, codes, guest, kiosk, links, passcodes, pins, recovery, tokens,
-    views,
+    audit, codes, guest, kiosk, links, passcodes, people, pins, recovery,
+    tokens, views,
 )
 
 
@@ -71,4 +71,8 @@ urlpatterns = [
     path('search/', audit.logged_search, name='search'),
     path('feedback/', audit.append_feedback, name='feedback'),
     path('find/', audit.logged_find, name='find'),
+    path('people/<str:name>/card/', people.person_card, name='person_card'),
+    path('people/<str:name>/about/', people.person_about,
+         name='person_about'),
+    path('people/<str:name>/', people.person, name='person'),
 ]
