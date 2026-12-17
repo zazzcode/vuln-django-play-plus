@@ -1,0 +1,11 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}{{ survey.title }}{% endblock %}
+{% block workspace_content %}
+<h1>{{ survey.title }}</h1>
+{{ chart|json_script:"chart-data" }}
+<p id="chart-title"></p>
+<script>
+const chart = JSON.parse(document.getElementById('chart-data').textContent);
+document.getElementById('chart-title').textContent = chart.title;
+</script>
+{% endblock %}

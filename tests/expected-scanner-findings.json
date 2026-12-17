@@ -1985,6 +1985,225 @@
       "proof": "tests/test_output_html.py"
     },
     {
+      "id": "HTML-005",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/templates/discussion/chart.html",
+      "symbol": null,
+      "line": 5,
+      "method": "GET",
+      "route": "/discussion/<int:survey_id>/chart/",
+      "input": "query:title",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "safe-filter"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/browser/test_page_scripts.py"
+    },
+    {
+      "id": "HTML-005",
+      "role": "variant",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/static/discussion/preview.js",
+      "symbol": null,
+      "line": 3,
+      "method": "GET",
+      "route": "/discussion/preview/",
+      "input": "fragment",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "inner-html"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/browser/test_page_scripts.py"
+    },
+    {
+      "id": "HTML-005",
+      "role": "twin",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/templates/discussion/graph.html",
+      "controlFor": [
+        "HTML-005/main",
+        "HTML-005/variant"
+      ],
+      "symbol": null,
+      "line": 5,
+      "method": "GET",
+      "route": "/discussion/<int:survey_id>/graph/",
+      "input": "query:title",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "json-script"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/browser/test_page_scripts.py"
+    },
+    {
+      "id": "HTML-006",
+      "role": "main",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "accounts/templates/accounts/links.html",
+      "symbol": null,
+      "line": 5,
+      "method": "GET",
+      "route": "/accounts/people/<str:name>/links/",
+      "input": "model:Profile.website",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "href"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_links.py"
+    },
+    {
+      "id": "HTML-006",
+      "role": "variant",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "accounts/rendering.py",
+      "symbol": "render_notes",
+      "line": 8,
+      "method": "GET",
+      "route": "/accounts/people/<str:name>/notes/",
+      "input": "model:Profile.bio",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "mark-safe"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_links.py"
+    },
+    {
+      "id": "HTML-006",
+      "role": "twin",
+      "class": "stored-xss",
+      "cwe": "CWE-79",
+      "source": "accounts/rendering.py",
+      "controlFor": [
+        "HTML-006/main",
+        "HTML-006/variant"
+      ],
+      "symbol": "web_link",
+      "line": 13,
+      "method": "GET",
+      "route": "/accounts/people/<str:name>/contact/",
+      "input": "model:Profile.website",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "url-scheme"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_output_links.py"
+    },
+    {
+      "id": "HTML-007",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/templates/discussion/themes.html",
+      "symbol": null,
+      "line": 5,
+      "method": "GET",
+      "route": "/discussion/themes/",
+      "input": "query:theme",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "unquoted-attribute"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/browser/test_page_scripts.py"
+    },
+    {
+      "id": "HTML-007",
+      "role": "variant",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/templates/discussion/greeting.html",
+      "symbol": null,
+      "line": 6,
+      "method": "GET",
+      "route": "/discussion/greeting/",
+      "input": "query:name",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "template-literal"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/browser/test_page_scripts.py"
+    },
+    {
+      "id": "HTML-007",
+      "role": "twin",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "discussion/templates/discussion/style.html",
+      "controlFor": [
+        "HTML-007/main",
+        "HTML-007/variant"
+      ],
+      "symbol": null,
+      "line": 7,
+      "method": "GET",
+      "route": "/discussion/style/",
+      "input": "query:theme,query:name",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "escapejs"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/browser/test_page_scripts.py"
+    },
+    {
       "id": "LOG-001",
       "role": "main",
       "class": "sensitive-log",

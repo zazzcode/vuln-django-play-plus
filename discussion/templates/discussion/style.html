@@ -1,0 +1,9 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Style{% endblock %}
+{% block workspace_content %}
+<h1>Style</h1>
+<div class="{{ theme }}">{{ theme }}</div>
+<script>
+const name = '{{ name|escapejs }}';
+</script>
+{% endblock %}
