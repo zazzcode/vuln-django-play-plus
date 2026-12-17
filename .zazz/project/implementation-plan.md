@@ -46,7 +46,7 @@ Each specification defines its own split into draft pull requests. Once the pare
 | 10 | [010 Files, commands, network, data](../specifications/010-files-commands-network.md) | 4 | [#25](https://github.com/zazzcode/vuln-django-play-plus/pull/25) is a draft for CMD-001, CMD-002, and CODE-001, based on #23. Steps 2 to 4 are not started |
 | 11 | [011 Settings, exposure, race](../specifications/011-settings-and-exposure.md) | 3 | Not started |
 | 12 | [012 Branch examples](../specifications/012-branch-examples.md) | 4 | Not started. Includes `if` / `elif` / `else`, and a value stored in a dictionary then used. Routes do not need a UI link |
-| 13 | Shared vulnerable callers | 1 | Not started. Several API routes call one vulnerable function or method. One route does not call it. A safe twin shares the routes and calls a function without the flaw. Sharing alone is not the weakness |
+| 13 | [013 Shared callers](../specifications/013-shared-callers.md) | 1 | Specification written. Not implemented. API previews under `/api/preview/`. CALL-001 is the shared price query. CALL-002 is the preview trace. Hours does not call the price function. `/api/preview/listed/` is the twin prefix |
 
 Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings, the root URLs and the key.
 
@@ -55,10 +55,10 @@ Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but wor
 | Shape | Examples |
 | --- | --- |
 | Class-based views and mixins | SQL-001, SQL-005, ORM-002, ACC-002, ACC-004, TPL-003, NAV-001 |
-| Helpers in other modules | SQL-001, SQL-008, CVE-001, MASS-004, AUTH-007, CMD-001 |
+| Helpers in other modules | SQL-001, SQL-008, CVE-001, MASS-004, AUTH-007, CMD-001, CALL-001 |
 | Custom managers and querysets | SQL-002, SQL-003 |
 | Signals | SQL-007, NET-001 |
-| Middleware | ACC-007, LOG-001, CONF-003, CONF-006 |
+| Middleware | ACC-007, LOG-001, CONF-003, CONF-006, CALL-002 |
 | Loops and comprehensions | SQL-001, SQL-006, SQL-009, ORM-001, MASS-004, HTML-001, TPL-002 |
 | Decorators | ORM-003, ACC-005, CONF-003 |
 | Value stored first, used later | SQL-007, HTML-001, TPL-003, DATA-001 |

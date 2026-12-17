@@ -16,6 +16,7 @@ One file per deliverable. The body of a specification is the current contract: a
 | [010](010-files-commands-network.md) | File, command, network and data examples | 13 | 004 |
 | [011](011-settings-and-exposure.md) | Settings, exposure and race examples | 11 | 004 |
 | [012](012-branch-examples.md) | Branch examples | 18 | 004 |
+| [013](013-shared-callers.md) | Shared callers | 2 | 004 |
 
 An example is one ID with a main location, a variant in another style and a safe twin. In 012 an example is one ID with a main location and a safe twin.
 
