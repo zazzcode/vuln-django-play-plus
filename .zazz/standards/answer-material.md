@@ -33,6 +33,10 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_output_html.py` | Proofs of HTML-001 to HTML-004 and their safe twins (specification [009](../specifications/009-output-and-templates.md)) |
 | `tests/test_output_links.py` | Proofs of HTML-006 and its safe twin (specification [009](../specifications/009-output-and-templates.md)) |
 | `tests/browser/test_page_scripts.py` | Proofs of HTML-005 and HTML-007 and their safe twins, including the browser cases (specification [009](../specifications/009-output-and-templates.md)) |
+| `tests/test_output_certificates.py` | Proofs of TPL-003 and its safe twin (specification [009](../specifications/009-output-and-templates.md)) |
+| `tests/test_output_exports.py` | Proofs of OUT-001 and its safe twin (specification [009](../specifications/009-output-and-templates.md)) |
+| `tests/test_output_invitations.py` | Proofs of TPL-001 and its safe twin (specification [009](../specifications/009-output-and-templates.md)) |
+| `tests/test_output_notices.py` | Proofs of TPL-002 and its safe twin (specification [009](../specifications/009-output-and-templates.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
 

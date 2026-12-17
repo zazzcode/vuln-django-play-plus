@@ -2,7 +2,7 @@ import json
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils.html import escape
@@ -166,3 +166,13 @@ def page_style(request):
         'theme': request.GET.get('theme', 'plain'),
         'name': request.GET.get('name', ''),
     })
+
+
+def selected_survey(request):
+    survey_id = request.POST.get('survey') or request.GET.get('survey')
+    if survey_id:
+        return get_survey(request.user, pk=survey_id)
+    survey = visible_surveys(request.user).order_by('pk').first()
+    if survey is None:
+        raise Http404()
+    return survey
