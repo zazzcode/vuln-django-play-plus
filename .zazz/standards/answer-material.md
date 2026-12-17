@@ -41,6 +41,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_library_files.py` | Proofs of FILE-001 to FILE-003 and their safe twins (specification [010](../specifications/010-files-commands-network.md)) |
 | `tests/test_network.py` | Proofs of NET-001, NET-002 and NAV-001 and their safe twins (specification [010](../specifications/010-files-commands-network.md)) |
 | `tests/test_library_imports.py`, `tests/test_library_patterns.py` | Proofs of DATA-001 to DATA-003 and TEXT-001 and their safe twins (specification [010](../specifications/010-files-commands-network.md)) |
+| `tests/test_settings_cookies.py`, `tests/test_settings_hosts.py`, `tests/test_settings_origins.py`, `tests/test_settings_contact.py`, `tests/test_settings_keys.py` | Proofs of CONF-001 to CONF-006 and their safe twins (specification [011](../specifications/011-settings-and-exposure.md)) |
 | `tests/test_preview_prices.py`, `tests/test_preview_trace.py` | Proofs of CALL-001 and CALL-002 and their safe twins (specification [013](../specifications/013-shared-callers.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |

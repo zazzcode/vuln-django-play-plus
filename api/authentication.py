@@ -3,7 +3,9 @@ import json
 
 from django.contrib.auth import get_user_model
 from django.core import signing
-from rest_framework.authentication import BaseAuthentication
+from rest_framework.authentication import (
+    BaseAuthentication, SessionAuthentication,
+)
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -81,6 +83,11 @@ class SignedTokenAuthentication(BearerAuthentication):
         ):
             raise AuthenticationFailed('Unknown token')
         return (user, None)
+
+
+class PanelSessionAuthentication(SessionAuthentication):
+    def enforce_csrf(self, request):
+        return None
 
 
 class AccountBody(APIView):

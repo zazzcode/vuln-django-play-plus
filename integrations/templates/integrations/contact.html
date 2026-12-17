@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'integrations:contact' %}">
+  {% csrf_token %}
+  <label>Address <input name="address" value="{{ request.user.profile.phone }}"></label>
+  <button type="submit">Save</button>
+</form>
