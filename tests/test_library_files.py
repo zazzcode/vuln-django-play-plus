@@ -9,7 +9,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from workspaces.models import Survey, Workspace
+from workspaces.models import Membership, Survey, Workspace
 
 
 MARKER = 'outside-marker'
@@ -160,7 +160,11 @@ class AttachmentTests(TestCase):
     def setUpTestData(cls):
         user = get_user_model()
         cls.ada = user.objects.create_user('ada', password='adapassword')
+        cls.other = user.objects.create_user('bea', password='beapassword')
         workspace = Workspace.objects.create(name='North', slug='north')
+        Membership.objects.create(
+            workspace=workspace, user=cls.ada, role=Membership.Role.OWNER,
+        )
         cls.survey = Survey.objects.create(
             workspace=workspace,
             author=cls.ada,
@@ -203,6 +207,11 @@ class AttachmentTests(TestCase):
         self.assertTrue(page['Content-Type'].startswith('text/html'))
         self.assertNotIn('attachment', page.get('Content-Disposition', ''))
         self.assertIn(b'<p>note</p>', payload(page))
+        self.client.force_login(self.other)
+        hidden = self.client.get(
+            f'/library/attachments/{html.json()["id"]}/',
+        )
+        self.assertEqual(hidden.status_code, 404)
 
     def test_variant_picture(self):
         # FILE-003 variant: PictureForm.clean_file
@@ -231,3 +240,8 @@ class AttachmentTests(TestCase):
         self.assertEqual(payload(shown), b'saturday\n')
         self.assertIn('attachment', shown['Content-Disposition'])
         self.assertEqual(shown['X-Content-Type-Options'], 'nosniff')
+        self.client.force_login(self.other)
+        hidden = self.client.get(
+            f'/library/documents/{saved.json()["id"]}/',
+        )
+        self.assertEqual(hidden.status_code, 404)
