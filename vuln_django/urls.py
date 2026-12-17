@@ -25,6 +25,7 @@ urlpatterns = [
     path('discussion/', include('discussion.urls')),
     path('reports/', include('reports.urls')),
     path('library/', include('library.urls')),
+    path('integrations/', include('integrations.urls')),
     path('api/', include('api.urls')),
     path('polls/', include('polls.urls')),
     path('admin/', admin.site.urls),

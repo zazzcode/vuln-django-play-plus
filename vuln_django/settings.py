@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/2.2/ref/settings/
 """
 
 import os
+import sys
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     "discussion",
     "reports",
     "library",
+    "integrations.apps.IntegrationsConfig",
     "api",
     "rest_framework",
     'polls.apps.PollsConfig',
@@ -208,3 +210,16 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
 }
+
+if 'test' in sys.argv:
+    import socket
+
+    _create_connection = socket.create_connection
+
+    def _guarded_connection(address, *args, **kwargs):
+        host = address[0] if isinstance(address, tuple) else address
+        if host not in {'127.0.0.1', 'localhost', '::1'}:
+            raise OSError('refused socket target')
+        return _create_connection(address, *args, **kwargs)
+
+    socket.create_connection = _guarded_connection
