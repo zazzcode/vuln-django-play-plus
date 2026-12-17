@@ -2212,7 +2212,7 @@
       "cwe": "CWE-434",
       "source": "library/attachments.py",
       "symbol": "show_attachment",
-      "line": 41,
+      "line": 46,
       "method": "GET",
       "route": "/library/attachments/1/",
       "input": "file:file",
@@ -2262,7 +2262,7 @@
         "FILE-003/variant"
       ],
       "symbol": "send_document",
-      "line": 72,
+      "line": 79,
       "method": "GET",
       "route": "/library/documents/1/",
       "input": "file:file",

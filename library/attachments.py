@@ -6,6 +6,8 @@ from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404
 
+from workspaces.views import visible_surveys
+
 from .models import Attachment
 
 
@@ -14,10 +16,11 @@ ALLOWED_SUFFIXES = {'.pdf', '.txt', '.png'}
 
 def store_upload(request, upload, original_name):
     survey_id = request.POST.get('survey')
-    if not survey_id:
+    survey = visible_surveys(request.user).filter(pk=survey_id).first()
+    if survey is None:
         return None
     return Attachment.objects.create(
-        survey_id=survey_id,
+        survey=survey,
         uploaded_by=request.user,
         file=upload,
         original_name=original_name,
@@ -37,7 +40,9 @@ def receive_attachment(request):
 
 @login_required
 def show_attachment(request, pk):
-    item = get_object_or_404(Attachment, pk=pk)
+    item = get_object_or_404(
+        Attachment, pk=pk, survey__in=visible_surveys(request.user),
+    )
     guessed, _encoding = mimetypes.guess_type(item.original_name)
     return FileResponse(
         item.file.open('rb'),
@@ -63,7 +68,9 @@ def receive_document(request):
 
 @login_required
 def send_document(request, pk):
-    item = get_object_or_404(Attachment, pk=pk)
+    item = get_object_or_404(
+        Attachment, pk=pk, survey__in=visible_surveys(request.user),
+    )
     suffix = Path(item.original_name).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
         return HttpResponseBadRequest('Unknown document.')
