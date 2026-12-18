@@ -87,8 +87,10 @@ stop and ask the owner instead of switching, stashing or resetting.
    evidence. When any finding is challenged, whether deferred or rejected, post a second, separate
    comment that lists those findings and the rationale for each, so the owner can decide on them
    apart from the fixes.
-9. **Hand over.** Tell the owner what is ready for review and what still needs their decision.
-   Start the PR comments and the hand-over with your role and model.
+9. **Hand over.** Apply the readiness rule in `.zazz/standards/pr-process.md`, section *Pull
+   requests*: it says when the loop is closed and who marks the draft ready. Tell the owner what is
+   ready and what still needs their decision. Start the PR comments and the hand-over with your role
+   and model.
 
 ## Output
 
