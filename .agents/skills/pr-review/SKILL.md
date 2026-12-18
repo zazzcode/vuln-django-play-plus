@@ -245,4 +245,6 @@ gh pr comment <number> --repo zazzcode/vuln-django-play-plus --body-file <file>
 ```
 
 Start the comment with the reviewer's role and model. Do not approve or merge. Fixes then follow the
-`pr-feedback-resolution` skill.
+`pr-feedback-resolution` skill. The readiness rule in `.zazz/standards/pr-process.md`, section
+*Pull requests*, says when a finding of each size must be resolved and who marks the draft ready;
+this skill does not repeat it.
