@@ -36,10 +36,10 @@ lab rules in [vulnerable-lab.md](vulnerable-lab.md) apply to every pull request.
 
 ## Pull requests
 
-- Open every pull request as a draft, from the first checkpoint on. The owner marks it ready and merges.
-  Agents never merge and never force-push, and they push to `main` only when the owner asks for it in the
-  task. Carry a fix upward by merging, not by
-  rewriting pushed history.
+- Open every pull request as a draft, from the first checkpoint on. The author agent marks it ready for
+  review when the review-fix loop is clean, and the owner merges. Agents never merge and never
+  force-push, and they push to `main` only when the owner asks for it in the task. Carry a fix upward by
+  merging, not by rewriting pushed history.
 - One logical change per pull request. A specification with several numbered steps gets one pull
   request per step.
 - The body links the issue (`Refs #<n>`) and the specification, lists each acceptance criterion with its
@@ -47,7 +47,14 @@ lab rules in [vulnerable-lab.md](vulnerable-lab.md) apply to every pull request.
 - Every pull request gets one independent review by a person or an agent that did not write it, with the
   `pr-review` skill. Its findings, and the fixes with their commits, are posted as comments on the pull
   request (`pr-feedback-resolution` skill). Agents show their role and model in each comment.
-- A pull request is ready for the owner when its review is posted, its tests pass and it has no
-  conflict with its current base. Say which of the three is missing.
+- **The review-fix loop ends when no finding of size `[pebble]` or larger is open.** Each such
+  finding is either fixed, or resolved on the pull request with a stated reason: an exception a
+  standard allows and the document records, a deferral to a named follow-up, or a challenge the owner
+  settles. A `[sand]` finding needs no reply.
+- A pull request is ready for the owner when all four hold: its independent review is posted, no
+  `[pebble]` or larger finding is open, its tests pass, and it has no conflict with its current base.
+  Say which is missing.
+- When all four hold, the author agent marks the draft ready for review and posts one comment that
+  lists every finding and what resolved it. The owner still merges.
 - After a pull request is ready, update the status in the
   [implementation plan](../project/implementation-plan.md) and add a note to the issue.
