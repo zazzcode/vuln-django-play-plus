@@ -11,7 +11,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `.zazz/` | Specifications, the plan, these standards and the local handoff name every weakness |
 | `AGENTS.md` | Its lab rules describe how the weaknesses are built |
 | `CLAUDE.md`, `README.md` | Explain the lab and the dependency comparison |
-| `docs/` | Includes `docs/user-guide.md` with lab and test context, `docs/scanning.md` (specification [004](../specifications/004-answer-key.md)) and `docs/examples.md`, the example walkthrough (specification [011](../specifications/011-settings-and-exposure.md)) |
+| `docs/` | Includes `docs/user-guide.md` with lab and test context, `docs/scanning.md` (specification [004](../specifications/004-answer-key.md)) and `docs/exploit-lab/`, the walkthrough with the steps to reproduce each example |
 | `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
 | `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
 | `tests/test-micro.sh` | Verifies the micro container identity and synthetic admin login |
