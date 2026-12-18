@@ -47,8 +47,10 @@ Each specification defines its own split into draft pull requests. Once the pare
 | 11 | [011 Settings, exposure, race](../specifications/011-settings-and-exposure.md) | 3 | Step 1, CONF-001 to CONF-006, merged through [#33](https://github.com/zazzcode/vuln-django-play-plus/pull/33). Step 2, INFO-001 to INFO-004, is [#35](https://github.com/zazzcode/vuln-django-play-plus/pull/35). Step 3, RACE-001, is on `examples-settings-3` |
 | 12 | [012 Branch examples](../specifications/012-branch-examples.md) | 4 | Step 1, SQL-010, SQL-011, CMD-003, CMD-004, ORM-004 and ORM-005, is on `examples-branches-1`. Steps 2 to 4 are not started. Includes `if` / `elif` / `else`, and a value stored in a dictionary then used. Routes do not need a UI link |
 | 13 | [013 Shared callers](../specifications/013-shared-callers.md) | 1 | [Draft #29](https://github.com/zazzcode/vuln-django-play-plus/pull/29) implements CALL-001 and CALL-002. Hours does not call the price function. `/api/preview/listed/` is the twin prefix |
+| 14 | [014 Vulnerabilities index and class pages](../specifications/014-vulnerabilities-index.md) | 1 | Not started. Documents only: one page per example group in `docs/vulnerabilities/`, the scanning guide folded into the index, and the planned-examples page shrunk to what is unbuilt |
+| 15 | [015 Exploit lab](../specifications/015-exploit-lab.md) | 1 | Not started. Documents only: one page per area in `docs/exploit-lab/`, extending what #38 and #39 started |
 
-Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings, the root URLs and the key.
+Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings, the root URLs and the key. Steps 14 and 15 change `docs/` only, so they do not serialize with the others and may land at any time; each grows a page as the examples it describes arrive.
 
 ## Code shapes that are hard for scanners
 

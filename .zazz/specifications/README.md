@@ -17,8 +17,10 @@ One file per deliverable. The body of a specification is the current contract: a
 | [011](011-settings-and-exposure.md) | Settings, exposure and race examples | 11 | 004 |
 | [012](012-branch-examples.md) | Branch examples | 18 | 004 |
 | [013](013-shared-callers.md) | Shared callers | 2 | 004 |
+| [014](014-vulnerabilities-index.md) | Vulnerabilities index and class pages |  | 004 |
+| [015](015-exploit-lab.md) | Exploit lab |  | 004, 012 |
 
-An example is one ID with a main location, a variant in another style and a safe twin. In 012 an example is one ID with a main location and a safe twin.
+An example is one ID with a main location, a variant in another style and a safe twin. In 012 an example is one ID with a main location and a safe twin. Specifications 014 and 015 add no example: they document the key for people and the walkthrough for the lab.
 
 ## How to implement one
 
