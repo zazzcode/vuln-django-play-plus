@@ -83,7 +83,7 @@ Every page of [Class pages](#class-pages) and the extended `accounts.md` uses th
 ```markdown
 # <Subject> (`<GROUP>-001` to `<GROUP>-00n`, CWE-xxx)
 
-Back to the [vulnerabilities index](../vulnerabilities.md).
+Back to the [vulnerabilities index]: `../vulnerabilities.md`.
 
 One or two sentences: what the rows have in common, and anything the reader needs to
 know first, such as a database or a Django version the group depends on.
@@ -97,26 +97,27 @@ know first, such as a database or a Django version the group depends on.
 - **<ID>:** what the main location does and what the safe twin does instead, in one or
   two sentences. Name the sink and the difference, not the payload.
 
-See also [<related page>](<related-page>.md).
+See also the related page: `<related-page>.md`.
 ```
 
 - One row per catalogue row, in catalogue order. `Role` is `Main`, `Variant` or `Twin`. `Input` is the catalogue's `input` value, such as `query:term` or `form:value`. `Expected finding` is `Yes` or `No`, from the row's `expectedFinding`.
 - `Route` and `File and symbol` come from the row's `route` and `source`. A row with no route (a repository file) prints the file in place of the route and `—` for the symbol.
 - The `CWE` column carries the row's `cwe`. Where a group has more than one, the heading lists them all and each row carries its own.
 - A group whose rows depend on a database or a Django version says so in the intro and repeats it on the affected rows, as `sql.md` does for `SQL-006` and `SQL-008`.
+- The two link targets in the shape are written as code spans, not as live links, so that this specification itself passes the repository's link check. The page a shape is copied into carries the real link.
 - No page names a payload, a marker or a proof value. The effects are described, the inputs are named; the exploit lab of specification [015](015-exploit-lab.md) is where a person reproduces them.
 
 ## References
 
-`docs/scanning.md` is referenced in eight places. Each one moves to `docs/vulnerabilities.md`, or to the anchor it already had there.
+`docs/scanning.md` is referenced in eight places. Each one moves to `docs/vulnerabilities.md`, or to the anchor it already had there. The table names each link and its target rather than showing a live link, because a live link to a page this specification deletes would fail the repository's link check.
 
 | File | Today | After |
 | --- | --- | --- |
-| `README.md` | `[scanning guide](docs/scanning.md)` | `[vulnerabilities index](docs/vulnerabilities.md#export-source-for-a-scanner)` |
-| `README.md` | `[Scanning](docs/scanning.md)` in the footer row | `[Vulnerabilities index](docs/vulnerabilities.md)` |
-| `docs/user-guide.md` | `[scanning guide](scanning.md#catalogue-in-this-tree)` | `[vulnerabilities index](vulnerabilities.md#catalogue-in-this-tree)` |
-| `docs/defective-pins.md` | `[exported copy](scanning.md#export-source-for-a-scanner)` | `[exported copy](vulnerabilities.md#export-source-for-a-scanner)` |
-| `docs/vulnerabilities.md` | `[export](scanning.md#export-source-for-a-scanner)` | `[export](#export-source-for-a-scanner)` |
+| `README.md` | the scanning-guide link, pointing at `docs/scanning.md` | the same link text, pointing at `docs/vulnerabilities.md#export-source-for-a-scanner` |
+| `README.md` | the footer link `Scanning`, pointing at `docs/scanning.md` | the footer link `Vulnerabilities index`, pointing at `docs/vulnerabilities.md` |
+| `docs/user-guide.md` | the scanning-guide link, pointing at `scanning.md#catalogue-in-this-tree` | the vulnerabilities-index link, pointing at `vulnerabilities.md#catalogue-in-this-tree` |
+| `docs/defective-pins.md` | the exported-copy link, pointing at `scanning.md#export-source-for-a-scanner` | the exported-copy link, pointing at `vulnerabilities.md#export-source-for-a-scanner` |
+| `docs/vulnerabilities.md` | the export link, pointing at `scanning.md#export-source-for-a-scanner` | the export link, pointing at `#export-source-for-a-scanner` |
 | `.zazz/specifications/004-answer-key.md` | the scope row `docs/scanning.md` | the row names the index instead, with a change-log entry in that specification |
 | `.zazz/specifications/004-answer-key.md` | the definition-of-done bullet naming `docs/scanning.md` | the same, pointing at the index |
 | `.zazz/standards/answer-material.md` | the `docs/` row naming `docs/scanning.md` | the row names the index and the exploit lab |
