@@ -1864,6 +1864,108 @@
       "proof": "tests/test_library_search.py"
     },
     {
+      "id": "CMD-003",
+      "role": "main",
+      "class": "command-injection",
+      "cwe": "CWE-78",
+      "source": "results/packing.py",
+      "symbol": "pack_results",
+      "line": 27,
+      "method": "POST",
+      "route": "/results/<int:pk>/pack/",
+      "input": "body:label",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-after"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "CMD-003",
+      "role": "twin",
+      "class": "command-injection",
+      "cwe": "CWE-78",
+      "source": "results/packing.py",
+      "controlFor": [
+        "CMD-003/main"
+      ],
+      "symbol": "pack_named",
+      "line": 47,
+      "method": "POST",
+      "route": "/results/<int:pk>/pack/named/",
+      "input": "body:label",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-after"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "CMD-004",
+      "role": "main",
+      "class": "command-injection",
+      "cwe": "CWE-78",
+      "source": "results/packing.py",
+      "symbol": "bundle_results",
+      "line": 65,
+      "method": "POST",
+      "route": "/results/<int:pk>/bundle/",
+      "input": "body:label",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "if-after"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "CMD-004",
+      "role": "twin",
+      "class": "command-injection",
+      "cwe": "CWE-78",
+      "source": "results/packing.py",
+      "controlFor": [
+        "CMD-004/main"
+      ],
+      "symbol": "bundle_named",
+      "line": 83,
+      "method": "POST",
+      "route": "/results/<int:pk>/bundle/named/",
+      "input": "body:label",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "if-after"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
       "id": "CODE-001",
       "role": "main",
       "class": "code-injection",
@@ -4661,7 +4763,7 @@
       "cwe": "CWE-798",
       "source": "Dockerfile",
       "symbol": null,
-      "line": 36,
+      "line": 37,
       "method": null,
       "route": null,
       "input": null,
@@ -4813,7 +4915,7 @@
       "cwe": "CWE-532",
       "source": "vuln_django/settings.py",
       "symbol": null,
-      "line": 57,
+      "line": 58,
       "method": null,
       "route": null,
       "input": null,
@@ -4851,7 +4953,7 @@
       "cwe": "CWE-250",
       "source": "Dockerfile",
       "symbol": null,
-      "line": 26,
+      "line": 27,
       "method": null,
       "route": null,
       "input": null,
@@ -5112,6 +5214,108 @@
         "sqlite"
       ],
       "proof": "tests/test_reports_codes.py"
+    },
+    {
+      "id": "ORM-004",
+      "role": "main",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "results/ballots.py",
+      "symbol": "ballot_list",
+      "line": 18,
+      "method": "GET",
+      "route": "/results/<int:pk>/ballots/",
+      "input": "query:order",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-no-default"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "ORM-004",
+      "role": "twin",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "results/ballots.py",
+      "controlFor": [
+        "ORM-004/main"
+      ],
+      "symbol": "ballot_table",
+      "line": 34,
+      "method": "GET",
+      "route": "/results/<int:pk>/ballots/table/",
+      "input": "query:order",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-no-default"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "ORM-005",
+      "role": "main",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "results/ballots.py",
+      "symbol": "ballot_rows",
+      "line": 48,
+      "method": "GET",
+      "route": "/results/<int:pk>/ballots/rows/",
+      "input": "query:order",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "if-no-else"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "ORM-005",
+      "role": "twin",
+      "class": "orm-injection",
+      "cwe": "CWE-943",
+      "source": "results/ballots.py",
+      "controlFor": [
+        "ORM-005/main"
+      ],
+      "symbol": "ballot_grid",
+      "line": 63,
+      "method": "GET",
+      "route": "/results/<int:pk>/ballots/grid/",
+      "input": "query:order",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "if-no-else"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
     },
     {
       "id": "OUT-001",
@@ -5945,6 +6149,108 @@
         "sqlite"
       ],
       "proof": "tests/test_reports_options.py"
+    },
+    {
+      "id": "SQL-010",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "results/listing.py",
+      "symbol": "option_list",
+      "line": 30,
+      "method": "GET",
+      "route": "/results/<int:pk>/options/",
+      "input": "query:term",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-same-case"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "SQL-010",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "results/listing.py",
+      "controlFor": [
+        "SQL-010/main"
+      ],
+      "symbol": "option_table",
+      "line": 56,
+      "method": "GET",
+      "route": "/results/<int:pk>/options/table/",
+      "input": "query:term",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "match-same-case"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "SQL-011",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "results/listing.py",
+      "symbol": "option_search",
+      "line": 83,
+      "method": "GET",
+      "route": "/results/<int:pk>/options/search/",
+      "input": "query:term",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "if-same-branch"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
+    },
+    {
+      "id": "SQL-011",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "results/listing.py",
+      "controlFor": [
+        "SQL-011/main"
+      ],
+      "symbol": "option_finder",
+      "line": 108,
+      "method": "GET",
+      "route": "/results/<int:pk>/options/find/",
+      "input": "query:term",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "if-same-branch"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_mirrors.py"
     },
     {
       "id": "TEXT-001",

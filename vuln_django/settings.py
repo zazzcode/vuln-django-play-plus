@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "reports",
     "library",
     "integrations.apps.IntegrationsConfig",
+    "results.apps.ResultsConfig",
     "api",
     "rest_framework",
     'polls.apps.PollsConfig',
@@ -165,6 +166,10 @@ FEEDBACK_LOG = os.environ.get(
 
 REPORT_DIR = os.environ.get(
     'REPORT_DIR', os.path.join(BASE_DIR, 'report-files'),
+)
+
+RESULT_FILES_DIR = os.environ.get(
+    'RESULT_FILES_DIR', os.path.join(BASE_DIR, 'var/results'),
 )
 
 MEDIA_URL = '/media/'

@@ -11,7 +11,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `.zazz/` | Specifications, the plan, these standards and the local handoff name every weakness |
 | `AGENTS.md` | Its lab rules describe how the weaknesses are built |
 | `CLAUDE.md`, `README.md` | Explain the lab and the dependency comparison |
-| `docs/` | Includes `docs/user-guide.md` with lab and test context, `docs/scanning.md` (specification [004](../specifications/004-answer-key.md)) and `docs/examples.md`, the example walkthrough (specification [011](../specifications/011-settings-and-exposure.md)) |
+| `docs/` | Includes `docs/user-guide.md` with lab and test context, `docs/scanning.md` (specification [004](../specifications/004-answer-key.md)) and `docs/exploit-lab/`, the walkthrough with the steps to reproduce each example |
 | `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
 | `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
 | `tests/test-micro.sh` | Verifies the micro container identity and synthetic admin login |
@@ -46,7 +46,8 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_race.py` | Proof of RACE-001 and its safe twin (specification [011](../specifications/011-settings-and-exposure.md)) |
 | `tests/test_preview_prices.py`, `tests/test_preview_trace.py` | Proofs of CALL-001 and CALL-002 and their safe twins (specification [013](../specifications/013-shared-callers.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
-| `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
+| `tests/test_results_mirrors.py` | Proofs of SQL-010, SQL-011, CMD-003, CMD-004, ORM-004 and ORM-005 and their safe twins (specification [012](../specifications/012-branch-examples.md)) |
+| `tests/test_results_cases.py`, `tests/test_results_dispatch.py`, `tests/test_results_joins.py` | Proofs of the branch examples still planned in specification [012](../specifications/012-branch-examples.md) |
 
 Keep `sca/requirements.txt` available for dependency scans. It contains the original pins without expected findings.
 

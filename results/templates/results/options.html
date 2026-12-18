@@ -1,0 +1,14 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Options{% endblock %}
+{% block workspace_content %}
+<h1>Options</h1>
+{% if rows %}
+  <ul>
+    {% for row in rows %}
+      <li>{{ row.text }} ({{ row.votes }})</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No options matched the request.</p>
+{% endif %}
+{% endblock %}
