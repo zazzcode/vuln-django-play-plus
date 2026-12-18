@@ -1,8 +1,12 @@
+import json
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
+from django.views.decorators.http import require_POST
 
 from .access import editable_survey
 
@@ -73,3 +77,45 @@ def proceed_to(request, pk):
             return redirect('results:summary', pk=survey.pk)
         case _:
             return redirect('results:summary', pk=survey.pk)
+
+
+def review_then(request):
+    try:
+        return json.loads(request.body or b'{}')['then']
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+@login_required
+@require_POST
+def finish_review(request, pk):
+    survey = editable_survey(request, pk)
+    then = review_then(request)
+    summary = reverse('results:summary', args=[survey.pk])
+    survey.settings['reviewed'] = True
+    survey.save(update_fields=['settings'])
+    if then == 'next':
+        target = request.GET.get('next') or summary
+    else:
+        target = summary
+    return redirect(target)
+
+
+@login_required
+@require_POST
+def complete_review(request, pk):
+    survey = editable_survey(request, pk)
+    then = review_then(request)
+    summary = reverse('results:summary', args=[survey.pk])
+    survey.settings['reviewed'] = True
+    survey.save(update_fields=['settings'])
+    target = summary
+    if then == 'next':
+        address = request.GET.get('next', '')
+        if url_has_allowed_host_and_scheme(
+            address,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            target = address
+    return redirect(target)

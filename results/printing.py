@@ -9,6 +9,12 @@ from workspaces.models import Option
 from .access import editable_survey
 
 
+BADGES = {
+    'final': '<span class="badge final">Final</span>',
+    'draft': '<span class="badge draft">Draft</span>',
+}
+
+
 @login_required
 def chart_caption(request, pk):
     editable_survey(request, pk)
@@ -100,4 +106,34 @@ def printout_sheet(request, pk):
         return HttpResponseBadRequest('Unknown style')
     return render(request, 'results/printout.html', {
         'survey': survey, 'printout': method(),
+    })
+
+
+@login_required
+def summary_card(request, pk):
+    survey = editable_survey(request, pk)
+    style = request.GET.get('style', '')
+    text = request.GET.get('text', '')
+    card = {'title': survey.title, 'badge': BADGES['final']}
+    if style == 'custom':
+        card['badge'] = text
+    else:
+        card['title'] = text or survey.title
+    return render(request, 'results/card.html', {
+        'survey': survey, 'card': card,
+    })
+
+
+@login_required
+def summary_tile(request, pk):
+    survey = editable_survey(request, pk)
+    style = request.GET.get('style', '')
+    text = request.GET.get('text', '')
+    card = {'title': survey.title, 'badge': BADGES['final']}
+    if style == 'custom':
+        card['title'] = text or survey.title
+    else:
+        card['badge'] = BADGES.get(style, BADGES['final'])
+    return render(request, 'results/card.html', {
+        'survey': survey, 'card': card,
     })

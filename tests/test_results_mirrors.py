@@ -319,6 +319,12 @@ class ResultAccessTests(ResultFixture):
             ('post', f'/results/{pk}/share/'),
             ('get', f'/results/{pk}/share/form/'),
             ('post', f'/results/{pk}/share/form/'),
+            ('get', f'/results/{pk}/card/'),
+            ('get', f'/results/{pk}/card/tile/'),
+            ('post', f'/results/{pk}/lookup/'),
+            ('post', f'/results/{pk}/lookup/rows/'),
+            ('post', f'/results/{pk}/review/'),
+            ('post', f'/results/{pk}/review/done/'),
         ]
 
     def test_member_without_the_role_gets_404(self):
