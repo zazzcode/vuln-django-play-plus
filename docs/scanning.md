@@ -65,6 +65,8 @@ branch examples are not in the catalogue yet. The
 The pins a composition scanner should see are listed in
 [defective dependency pins](defective-pins.md).
 
+The [per-example walkthrough](examples.md) describes each example in turn.
+
 Django fixed CVE-2025-57833 in 5.2.6. The advisory is
 [CVE-2025-57833](https://nvd.nist.gov/vuln/detail/CVE-2025-57833). The lab uses
 5.2.5 so the alias injection is real, and 5.2.20 so the same request is refused.

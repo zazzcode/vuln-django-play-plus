@@ -1,8 +1,8 @@
 from django.urls import path
 
 from . import (
-    caching, contact, cookies, embed, errors, hooks, origins, regions,
-    status, webhooks,
+    caching, contact, cookies, credits, embed, errors, hooks, origins,
+    regions, status, webhooks,
 )
 
 
@@ -34,4 +34,7 @@ urlpatterns = [
     path('my-votes/', caching.my_votes, name='my_votes'),
     path('my-surveys/', caching.surveys_for_request, name='my_surveys'),
     path('own-votes/', caching.own_votes, name='own_votes'),
+    path('credits/spend/', credits.spend_credit, name='credit_spend'),
+    path('credits/claim/', credits.claim_bonus, name='credit_claim'),
+    path('credits/use/', credits.use_credit, name='credit_use'),
 ]

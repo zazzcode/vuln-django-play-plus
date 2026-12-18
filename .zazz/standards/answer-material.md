@@ -11,7 +11,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `.zazz/` | Specifications, the plan, these standards and the local handoff name every weakness |
 | `AGENTS.md` | Its lab rules describe how the weaknesses are built |
 | `CLAUDE.md`, `README.md` | Explain the lab and the dependency comparison |
-| `docs/` | Includes `docs/user-guide.md` with lab and test context and `docs/scanning.md` (specification 004) |
+| `docs/` | Includes `docs/user-guide.md` with lab and test context, `docs/scanning.md` (specification [004](../specifications/004-answer-key.md)) and `docs/examples.md`, the example walkthrough (specification [011](../specifications/011-settings-and-exposure.md)) |
 | `.agents/skills/pr-review/`, `.agents/skills/pr-feedback-resolution/`, `.agents/skills/qa-testing/` | They refer to planned weaknesses and the key |
 | `polls/tests.py` | The baseline smoke cases identify routes and their request fields |
 | `tests/test-micro.sh` | Verifies the micro container identity and synthetic admin login |
@@ -43,6 +43,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_library_imports.py`, `tests/test_library_patterns.py` | Proofs of DATA-001 to DATA-003 and TEXT-001 and their safe twins (specification [010](../specifications/010-files-commands-network.md)) |
 | `tests/test_settings_cookies.py`, `tests/test_settings_hosts.py`, `tests/test_settings_origins.py`, `tests/test_settings_contact.py`, `tests/test_settings_keys.py` | Proofs of CONF-001 to CONF-006 and their safe twins (specification [011](../specifications/011-settings-and-exposure.md)) |
 | `tests/test_exposure.py` | Proofs of INFO-001 to INFO-004 and their safe twins (specification [011](../specifications/011-settings-and-exposure.md)) |
+| `tests/test_race.py` | Proof of RACE-001 and its safe twin (specification [011](../specifications/011-settings-and-exposure.md)) |
 | `tests/test_preview_prices.py`, `tests/test_preview_trace.py` | Proofs of CALL-001 and CALL-002 and their safe twins (specification [013](../specifications/013-shared-callers.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_*.py` | Proofs of the branch examples, planned in specification [012](../specifications/012-branch-examples.md) |
