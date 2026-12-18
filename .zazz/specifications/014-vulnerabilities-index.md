@@ -69,7 +69,7 @@ One page per group. The fifteen groups below have none today. `docs/vulnerabilit
 | `docs/vulnerabilities/race.md` | `RACE-001` | CWE-362 | A race between two requests |
 | `docs/vulnerabilities/callers.md` | `CALL-001`, `CALL-002` | CWE-89, CWE-532 | Routes that share one caller |
 
-The pages that already exist stay as they are, apart from `accounts.md`:
+The pages that already exist stay as they are, apart from the extensions below:
 
 | Page | Change |
 | --- | --- |
