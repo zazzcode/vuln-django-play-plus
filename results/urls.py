@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import ballots, listing, packing, views
+from . import ballots, files, listing, navigation, packing, printing, views
 
 
 app_name = 'results'
@@ -23,4 +23,17 @@ urlpatterns = [
          name='ballot_table'),
     path('<int:pk>/ballots/rows/', ballots.ballot_rows, name='ballot_rows'),
     path('<int:pk>/ballots/grid/', ballots.ballot_grid, name='ballot_grid'),
+    path('<int:pk>/figure/', printing.chart_caption, name='figure'),
+    path('<int:pk>/figure/label/', printing.chart_label,
+         name='figure_label'),
+    path('<int:pk>/sheet/', files.download_sheet, name='sheet'),
+    path('<int:pk>/sheet/file/', files.download_file, name='sheet_file'),
+    path('<int:pk>/next/', navigation.continue_to, name='next'),
+    path('<int:pk>/continue/', navigation.proceed_to, name='proceed'),
+    path('<int:pk>/column/', listing.column_values, name='column'),
+    path('<int:pk>/column/report/', listing.column_report,
+         name='column_report'),
+    path('<int:pk>/part/', files.part_file, name='part'),
+    path('<int:pk>/part/download/', files.part_download,
+         name='part_download'),
 ]
