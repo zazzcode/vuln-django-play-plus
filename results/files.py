@@ -5,11 +5,12 @@ from django.contrib import messages
 from django.http import FileResponse, Http404
 
 from .access import editable_survey
-from .storage import survey_folder
+from .storage import layouts_folder, survey_folder
 
 
 SHEETS = {'summary': 'summary.csv', 'votes': 'votes.csv'}
 PARTS = ('summary', 'votes')
+LAYOUTS = {'wide': 'layout-wide.txt', 'narrow': 'layout-narrow.txt'}
 
 
 @login_required
@@ -71,4 +72,26 @@ def part_download(request, pk):
     path = folder / f'{part}.csv'
     if not path.is_file():
         raise Http404('No such file')
+    return FileResponse(path.open('rb'), filename=path.name)
+
+
+@login_required
+def layout_file(request, pk):
+    editable_survey(request, pk)
+    kind = request.GET.get('kind', '')
+    name = LAYOUTS.get(kind, kind)
+    path = layouts_folder() / name
+    if not path.is_file():
+        raise Http404('No such layout')
+    return FileResponse(path.open('rb'), filename=path.name)
+
+
+@login_required
+def layout_preset(request, pk):
+    editable_survey(request, pk)
+    kind = request.GET.get('kind', '')
+    name = LAYOUTS.get(kind, LAYOUTS['wide'])
+    path = layouts_folder() / name
+    if not path.is_file():
+        raise Http404('No such layout')
     return FileResponse(path.open('rb'), filename=path.name)

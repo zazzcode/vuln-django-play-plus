@@ -1,0 +1,10 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Share{% endblock %}
+{% block workspace_content %}
+<h1>Share</h1>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit">Share</button>
+</form>
+{% endblock %}

@@ -1,6 +1,8 @@
 from django.urls import path
 
-from . import ballots, files, listing, navigation, packing, printing, views
+from . import (
+    ballots, exports, files, listing, navigation, packing, printing, views,
+)
 
 
 app_name = 'results'
@@ -36,4 +38,15 @@ urlpatterns = [
     path('<int:pk>/part/', files.part_file, name='part'),
     path('<int:pk>/part/download/', files.part_download,
          name='part_download'),
+    path('<int:pk>/export/', exports.export_results, name='export'),
+    path('<int:pk>/export/note/', exports.export_note, name='export_note'),
+    path('<int:pk>/layout/', files.layout_file, name='layout'),
+    path('<int:pk>/layout/preset/', files.layout_preset,
+         name='layout_preset'),
+    path('<int:pk>/printout/', printing.printout, name='printout'),
+    path('<int:pk>/printout/sheet/', printing.printout_sheet,
+         name='printout_sheet'),
+    path('<int:pk>/share/', navigation.ShareView.as_view(), name='share'),
+    path('<int:pk>/share/form/', navigation.ShareFormView.as_view(),
+         name='share_form'),
 ]
