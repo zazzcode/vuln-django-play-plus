@@ -48,7 +48,7 @@ The all-in-one Docker image remains available with `docker-compose up --build`.
 
 ## Rules
 
-- Start on current `main` or a reviewed parent under the [stack rules](.zazz/standards/pr-process.md#dependent-drafts). Open a draft pull request and never merge a PR or force-push. The owner merges; agents push to `main` only when the owner asks for it in the task.
+- Start on current `main` or a reviewed parent under the [stack rules](.zazz/standards/pr-process.md#dependent-drafts). Open a draft pull request and never merge a PR or force-push. The owner merges; agents push to `main` only when the owner asks for it in the task. Mark it ready for review when the [review-fix loop](.zazz/standards/pr-process.md#pull-requests) is clean.
 - This repository is a fork. Pass `--repo zazzcode/vuln-django-play-plus` to every `gh` command, so that nothing reaches the original project.
 - Stay in the scope of the specification. Serialize work on shared files.
 - The repository is public: no local paths, personal data, real credentials or scanner results.
