@@ -1,0 +1,8 @@
+{% extends "workspace_base.html" %}
+{% block page_title %}Card{% endblock %}
+{% block workspace_content %}
+<div class="card">
+  <h2>{{ card.title }}</h2>
+  <p class="card-badge">{{ card.badge|safe }}</p>
+</div>
+{% endblock %}

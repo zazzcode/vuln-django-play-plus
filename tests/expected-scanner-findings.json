@@ -3759,7 +3759,7 @@
       "cwe": "CWE-79",
       "source": "results/printing.py",
       "symbol": "chart_caption",
-      "line": 20,
+      "line": 26,
       "method": "GET",
       "route": "/results/<int:pk>/figure/",
       "input": "query:caption",
@@ -3786,7 +3786,7 @@
         "HTML-008/main"
       ],
       "symbol": "chart_label",
-      "line": 40,
+      "line": 46,
       "method": "GET",
       "route": "/results/<int:pk>/figure/label/",
       "input": "query:caption",
@@ -3810,7 +3810,7 @@
       "cwe": "CWE-79",
       "source": "results/printing.py",
       "symbol": "Printout.as_banner",
-      "line": 66,
+      "line": 72,
       "method": "GET",
       "route": "/results/<int:pk>/printout/",
       "input": "query:heading",
@@ -3837,7 +3837,7 @@
         "HTML-009/main"
       ],
       "symbol": "Sheet.as_banner",
-      "line": 71,
+      "line": 77,
       "method": "GET",
       "route": "/results/<int:pk>/printout/sheet/",
       "input": "query:heading",
@@ -3853,6 +3853,57 @@
         "sqlite"
       ],
       "proof": "tests/test_results_dispatch.py"
+    },
+    {
+      "id": "HTML-010",
+      "role": "main",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "results/printing.py",
+      "symbol": "summary_card",
+      "line": 119,
+      "method": "GET",
+      "route": "/results/<int:pk>/card/",
+      "input": "query:text",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "container-element"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_joins.py"
+    },
+    {
+      "id": "HTML-010",
+      "role": "twin",
+      "class": "reflected-xss",
+      "cwe": "CWE-79",
+      "source": "results/printing.py",
+      "controlFor": [
+        "HTML-010/main"
+      ],
+      "symbol": "summary_tile",
+      "line": 136,
+      "method": "GET",
+      "route": "/results/<int:pk>/card/tile/",
+      "input": "query:text",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "container-element"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_joins.py"
     },
     {
       "id": "INFO-001",
@@ -4670,7 +4721,7 @@
       "cwe": "CWE-601",
       "source": "results/navigation.py",
       "symbol": "continue_to",
-      "line": 17,
+      "line": 21,
       "method": "GET",
       "route": "/results/<int:pk>/next/",
       "input": "query:next",
@@ -4697,7 +4748,7 @@
         "NAV-002/main"
       ],
       "symbol": "proceed_to",
-      "line": 71,
+      "line": 75,
       "method": "GET",
       "route": "/results/<int:pk>/continue/",
       "input": "query:next",
@@ -4721,7 +4772,7 @@
       "cwe": "CWE-601",
       "source": "results/navigation.py",
       "symbol": "ShareView.post",
-      "line": 36,
+      "line": 40,
       "method": "POST",
       "route": "/results/<int:pk>/share/",
       "input": "body:next",
@@ -4748,7 +4799,7 @@
         "NAV-003/main"
       ],
       "symbol": "ShareFormView.post",
-      "line": 56,
+      "line": 60,
       "method": "POST",
       "route": "/results/<int:pk>/share/form/",
       "input": "body:next",
@@ -4764,6 +4815,57 @@
         "sqlite"
       ],
       "proof": "tests/test_results_dispatch.py"
+    },
+    {
+      "id": "NAV-004",
+      "role": "main",
+      "class": "open-redirect",
+      "cwe": "CWE-601",
+      "source": "results/navigation.py",
+      "symbol": "finish_review",
+      "line": 101,
+      "method": "POST",
+      "route": "/results/<int:pk>/review/",
+      "input": "query:next",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "json-body"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_joins.py"
+    },
+    {
+      "id": "NAV-004",
+      "role": "twin",
+      "class": "open-redirect",
+      "cwe": "CWE-601",
+      "source": "results/navigation.py",
+      "controlFor": [
+        "NAV-004/main"
+      ],
+      "symbol": "complete_review",
+      "line": 121,
+      "method": "POST",
+      "route": "/results/<int:pk>/review/done/",
+      "input": "query:next",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "json-body"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_joins.py"
     },
     {
       "id": "NET-001",
@@ -6565,7 +6667,7 @@
       "cwe": "CWE-89",
       "source": "results/listing.py",
       "symbol": "option_list",
-      "line": 31,
+      "line": 34,
       "method": "GET",
       "route": "/results/<int:pk>/options/",
       "input": "query:term",
@@ -6592,7 +6694,7 @@
         "SQL-010/main"
       ],
       "symbol": "option_table",
-      "line": 57,
+      "line": 60,
       "method": "GET",
       "route": "/results/<int:pk>/options/table/",
       "input": "query:term",
@@ -6616,7 +6718,7 @@
       "cwe": "CWE-89",
       "source": "results/listing.py",
       "symbol": "option_search",
-      "line": 84,
+      "line": 87,
       "method": "GET",
       "route": "/results/<int:pk>/options/search/",
       "input": "query:term",
@@ -6643,7 +6745,7 @@
         "SQL-011/main"
       ],
       "symbol": "option_finder",
-      "line": 109,
+      "line": 112,
       "method": "GET",
       "route": "/results/<int:pk>/options/find/",
       "input": "query:term",
@@ -6667,7 +6769,7 @@
       "cwe": "CWE-89",
       "source": "results/listing.py",
       "symbol": "column_values",
-      "line": 141,
+      "line": 144,
       "method": "GET",
       "route": "/results/<int:pk>/column/",
       "input": "query:column",
@@ -6694,7 +6796,7 @@
         "SQL-012/main"
       ],
       "symbol": "column_report",
-      "line": 162,
+      "line": 165,
       "method": "GET",
       "route": "/results/<int:pk>/column/report/",
       "input": "query:column",
@@ -6710,6 +6812,57 @@
         "sqlite"
       ],
       "proof": "tests/test_results_cases.py"
+    },
+    {
+      "id": "SQL-013",
+      "role": "main",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "results/listing.py",
+      "symbol": "lookup_options",
+      "line": 205,
+      "method": "POST",
+      "route": "/results/<int:pk>/lookup/",
+      "input": "body:value",
+      "expectedFinding": true,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "json-body"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_joins.py"
+    },
+    {
+      "id": "SQL-013",
+      "role": "twin",
+      "class": "sql-injection",
+      "cwe": "CWE-89",
+      "source": "results/listing.py",
+      "controlFor": [
+        "SQL-013/main"
+      ],
+      "symbol": "lookup_rows",
+      "line": 225,
+      "method": "POST",
+      "route": "/results/<int:pk>/lookup/rows/",
+      "input": "body:value",
+      "expectedFinding": false,
+      "scanner": "SAST",
+      "origin": "extension",
+      "shape": [
+        "branch",
+        "json-body"
+      ],
+      "databases": [
+        "postgresql",
+        "sqlite"
+      ],
+      "proof": "tests/test_results_joins.py"
     },
     {
       "id": "TEXT-001",

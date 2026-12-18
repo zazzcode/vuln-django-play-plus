@@ -1,8 +1,11 @@
+import json
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import connection
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import render
+from django.views.decorators.http import require_POST
 
 from workspaces.models import Option
 
@@ -167,3 +170,60 @@ def column_report(request, pk):
     return render(request, 'results/column.html', {
         'survey': survey, 'column': column, 'rows': rows,
     })
+
+
+def lookup_body(request):
+    try:
+        return json.loads(request.body or b'{}')['value']
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+
+
+def lookup_rows_for(survey, clause, params):
+    with connection.cursor() as cursor:
+        cursor.execute(
+            'SELECT text, votes FROM workspaces_option '
+            f'WHERE survey_id = %s AND {clause}',
+            [survey.pk, *params],
+        )
+        return cursor.fetchall()
+
+
+@login_required
+@require_POST
+def lookup_options(request, pk):
+    survey = editable_survey(request, pk)
+    field = request.GET.get('field', '')
+    value = lookup_body(request)
+    if field == 'votes':
+        try:
+            least = int(value)
+        except (TypeError, ValueError):
+            return HttpResponseBadRequest('Unknown value')
+        clause, params = 'votes >= %s', [least]
+    else:
+        clause, params = f"text = '{value}'", []
+    rows = lookup_rows_for(survey, clause, params)
+    return JsonResponse({'rows': [
+        {'text': text, 'votes': votes} for text, votes in rows
+    ]})
+
+
+@login_required
+@require_POST
+def lookup_rows(request, pk):
+    survey = editable_survey(request, pk)
+    field = request.GET.get('field', '')
+    value = lookup_body(request)
+    if field == 'votes':
+        try:
+            least = int(value)
+        except (TypeError, ValueError):
+            return HttpResponseBadRequest('Unknown value')
+        clause, params = 'votes >= %s', [least]
+    else:
+        clause, params = 'text = %s', [str(value)]
+    rows = lookup_rows_for(survey, clause, params)
+    return JsonResponse({'rows': [
+        {'text': text, 'votes': votes} for text, votes in rows
+    ]})
