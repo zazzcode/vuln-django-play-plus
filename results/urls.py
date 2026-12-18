@@ -49,4 +49,11 @@ urlpatterns = [
     path('<int:pk>/share/', navigation.ShareView.as_view(), name='share'),
     path('<int:pk>/share/form/', navigation.ShareFormView.as_view(),
          name='share_form'),
+    path('<int:pk>/card/', printing.summary_card, name='card'),
+    path('<int:pk>/card/tile/', printing.summary_tile, name='card_tile'),
+    path('<int:pk>/lookup/', listing.lookup_options, name='lookup'),
+    path('<int:pk>/lookup/rows/', listing.lookup_rows, name='lookup_rows'),
+    path('<int:pk>/review/', navigation.finish_review, name='review'),
+    path('<int:pk>/review/done/', navigation.complete_review,
+         name='review_done'),
 ]
