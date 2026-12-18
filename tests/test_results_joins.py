@@ -116,6 +116,11 @@ class OptionLookupTests(JoinCaseFixture):
             content_type='application/json',
         )
 
+    def post_bytes(self, url):
+        return self.client.post(
+            url, b'{"value": "\xff"}', content_type='application/json',
+        )
+
     def texts(self, response):
         return {row['text'] for row in response.json()['rows']}
 
@@ -143,6 +148,17 @@ class OptionLookupTests(JoinCaseFixture):
         twin = self.post(self.twin_url(), 'votes', SQL_MARKER)
         self.assertEqual(twin.status_code, 400)
 
+    def test_body_not_utf8(self):
+        # SQL-013: a body that is not UTF-8 takes the same branches
+        for url in (self.main_url(), self.twin_url()):
+            with self.subTest(url=url):
+                self.assertEqual(
+                    self.post_bytes(f'{url}?field=votes').status_code, 400,
+                )
+                response = self.post_bytes(f'{url}?field=text')
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(self.texts(response), set())
+
 
 class ReviewFinishTests(JoinCaseFixture):
     def main_url(self, query=''):
@@ -163,6 +179,11 @@ class ReviewFinishTests(JoinCaseFixture):
     def reviewed(self):
         return Survey.objects.get(pk=self.survey.pk).settings.get('reviewed')
 
+    def clear_reviewed(self):
+        survey = Survey.objects.get(pk=self.survey.pk)
+        survey.settings.pop('reviewed', None)
+        survey.save(update_fields=['settings'])
+
     def test_then_next_with_address(self):
         # NAV-004: then=next with the address marker
         query = f'?next={ADDRESS_MARKER}'
@@ -175,7 +196,7 @@ class ReviewFinishTests(JoinCaseFixture):
 
     def test_then_next_with_local_address(self):
         # NAV-004: then=next with an address on this host
-        target = f'/results/{self.survey.pk}/'
+        target = f'/results/{self.survey.pk}/options/'
         query = f'?next={target}'
         main = self.post(self.main_url(query), 'next')
         self.assertEqual(main.status_code, 302)
@@ -191,7 +212,19 @@ class ReviewFinishTests(JoinCaseFixture):
         self.assertEqual(main.status_code, 302)
         self.assertEqual(main['Location'], self.summary_url())
         self.assertTrue(self.reviewed())
+        self.clear_reviewed()
+        self.assertIsNone(self.reviewed())
         twin = self.post(self.twin_url(query), 'summary')
         self.assertEqual(twin.status_code, 302)
         self.assertEqual(twin['Location'], self.summary_url())
         self.assertTrue(self.reviewed())
+
+    def test_body_not_utf8(self):
+        # NAV-004: a body that is not UTF-8 falls to the summary
+        for url in (self.main_url(), self.twin_url()):
+            with self.subTest(url=url):
+                response = self.client.post(
+                    url, b'{"then": "\xff"}', content_type='application/json',
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(response['Location'], self.summary_url())

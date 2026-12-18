@@ -82,7 +82,7 @@ def proceed_to(request, pk):
 def review_then(request):
     try:
         return json.loads(request.body or b'{}')['then']
-    except (json.JSONDecodeError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError):
         return None
 
 

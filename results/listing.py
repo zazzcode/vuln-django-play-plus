@@ -175,7 +175,7 @@ def column_report(request, pk):
 def lookup_body(request):
     try:
         return json.loads(request.body or b'{}')['value']
-    except (json.JSONDecodeError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError):
         return None
 
 
