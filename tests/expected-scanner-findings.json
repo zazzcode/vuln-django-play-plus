@@ -3146,7 +3146,7 @@
       "cwe": "CWE-22",
       "source": "results/files.py",
       "symbol": "layout_file",
-      "line": 82,
+      "line": 83,
       "method": "GET",
       "route": "/results/<int:pk>/layout/",
       "input": "query:kind",
@@ -3173,7 +3173,7 @@
         "FILE-005/main"
       ],
       "symbol": "layout_preset",
-      "line": 93,
+      "line": 94,
       "method": "GET",
       "route": "/results/<int:pk>/layout/preset/",
       "input": "query:kind",
