@@ -94,7 +94,7 @@ Proof: the label `x; printf polls-marker > marker.txt #` makes `marker.txt` appe
 | Main | any desk method, metadata `x-client` | `results/desk/interceptors.py` `ClientJournal.intercept_service` | the value names the journal file: `f'{client}.log'` |
 | Safe twin | the same calls and metadata | `results/desk/interceptors.py` `ClientTally.intercept_service` | the file is named by 16 hex characters of the value's SHA-256 digest |
 
-Proof: `x-client` = `../../marker` creates `marker.log` in the results folder, outside the journal folder, holding the method path. A server with `ClientTally` alone writes one file, named 16 hex characters and `.log`, inside `desk/tally/` and nothing else. One call to each desk method with `x-client` = `north` writes the four desk method paths to `desk/journal/north.log`; a kiosk call adds no line and no journal file.
+Proof: `x-client` = `../../marker` creates `marker.log` in the results folder, outside the journal folder, holding the method path. A server with `ClientTally` alone writes one file, named 16 hex characters and `.log`, inside `desk/tally/` and nothing else. One call to each desk method with `x-client` = `north` writes the four desk method paths to `desk/journal/north.log` and to one file in `desk/tally/`, so both interceptors are on the desk server; a kiosk call adds no line and no file to either folder.
 
 ### CALL-005 Usage line (CWE-532)
 

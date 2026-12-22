@@ -149,13 +149,23 @@ class DeskServiceTests(SimpleTestCase):
         for method in (desk.PackSheets, desk.PackVotes, desk.PackNamed):
             self.pack(method, 'week', metadata=north)
         journal = self.root / 'desk' / 'journal'
-        log = journal / 'north.log'
-        self.assertEqual(log.read_text().splitlines(), list(DESK_METHODS))
+        tally = self.root / 'desk' / 'tally'
+
+        def lines_by_file(folder):
+            return {
+                path.name: path.read_text().splitlines()
+                for path in folder.glob('*')
+            }
+
+        # both desk interceptors ran once for each of the four desk methods
+        expected_journal = {'north.log': list(DESK_METHODS)}
+        self.assertEqual(lines_by_file(journal), expected_journal)
+        tallied = lines_by_file(tally)
+        self.assertEqual(list(tallied.values()), [list(DESK_METHODS)])
+        # the kiosk server has no interceptor: no new line and no new file
         self.pack(kiosk.PackSheets, 'week', metadata=north)
-        self.assertEqual(log.read_text().splitlines(), list(DESK_METHODS))
-        self.assertEqual(
-            sorted(path.name for path in journal.iterdir()), ['north.log'],
-        )
+        self.assertEqual(lines_by_file(journal), expected_journal)
+        self.assertEqual(lines_by_file(tally), tallied)
 
     def test_kiosk_list_unimplemented(self):
         stub = self.kiosk()
