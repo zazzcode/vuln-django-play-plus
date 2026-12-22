@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import unittest
 
 from django.test import SimpleTestCase, override_settings
 from django.utils.text import slugify
@@ -26,12 +27,13 @@ DESK_METHODS = (
     '/desk.Desk/PackNamed',
 )
 CALL_TIMEOUT = 10
+shell_effect = unittest.skipIf(
+    sys.platform == 'win32', 'asserts the effect of tar, ls or printf',
+)
 
 
 class DeskServiceTests(SimpleTestCase):
     def setUp(self):
-        if sys.platform == 'win32':
-            self.skipTest('the desk methods run shell commands')
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(override_settings(RESULT_FILES_DIR=str(self.root)))
         self.folder = self.root / str(SURVEY)
@@ -69,6 +71,7 @@ class DeskServiceTests(SimpleTestCase):
         self.assertEqual(marker.read_text(), 'polls-marker')
         marker.unlink()
 
+    @shell_effect
     def test_desk_methods_answer(self):
         stub = self.desk()
         listing = self.list_sheets(stub, '*.csv')
@@ -82,6 +85,7 @@ class DeskServiceTests(SimpleTestCase):
                 self.assertTrue(archive.exists())
                 archive.unlink()
 
+    @shell_effect
     def test_shared_helper_label(self):
         # CALL-003 main: pack_folder from two desk methods and the kiosk
         desk = self.desk()
@@ -92,12 +96,14 @@ class DeskServiceTests(SimpleTestCase):
                 self.pack(method, COMMAND_MARKER)
                 self.take_marker()
 
+    @shell_effect
     def test_list_pattern(self):
         # CALL-003 variant: DeskService.ListSheets
         stub = self.desk()
         self.list_sheets(stub, '*.csv; printf polls-marker > marker.txt #')
         self.take_marker()
 
+    @shell_effect
     def test_named_pack_label(self):
         # CALL-003 twin: pack_folder_named, same label
         stub = self.desk()

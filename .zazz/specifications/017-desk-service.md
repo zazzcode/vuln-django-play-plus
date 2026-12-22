@@ -135,7 +135,7 @@ gRPC entries carry the prefix `results/desk/service.py:`. The gRPC rows have no 
 
 ## Test strategy
 
-`DeskServiceTests` is a `SimpleTestCase` with no database. Each test sets `RESULT_FILES_DIR` to a temporary folder, writes `summary.csv` and `votes.csv` into the survey folder, builds its servers on `127.0.0.1:0`, calls them through `grpc.insecure_channel` and the generated stub, and stops them in clean-up. `UsageLogTests` is a `TestCase` with one user and a bearer token for `/api/me/`. Break each twin once (the label for the name, the client for the digest, the header for its length), confirm its test fails, restore it, and write that in the run log.
+`DeskServiceTests` is a `SimpleTestCase` with no database. Each test sets `RESULT_FILES_DIR` to a temporary folder, writes `summary.csv` and `votes.csv` into the survey folder, builds its servers on `127.0.0.1:0`, calls them through `grpc.insecure_channel` and the generated stub, and stops them in clean-up. The four tests that assert the effect of `tar`, `ls` or `printf` skip on Windows with a reason, as in [010](010-files-commands-network.md) and [012](012-branch-examples.md); the file, placement, `UNIMPLEMENTED` and generated-code tests run there. `UsageLogTests` is a `TestCase` with one user and a bearer token for `/api/me/`. Break each twin once (the label for the name, the client for the digest, the header for its length), confirm its test fails, restore it, and write that in the run log.
 
 ## Order of work
 
