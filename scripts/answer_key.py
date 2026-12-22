@@ -207,6 +207,13 @@ def validate_and_build(catalog_entries, root=ROOT, catalog_rel=None):
         elif origin == 'extension':
             errors.append(f'{label}: extension entry requires a proof file')
 
+        if 'entries' in entry:
+            entries = entry['entries']
+            if not isinstance(entries, list) or not entries or not all(
+                isinstance(item, str) and item for item in entries
+            ):
+                errors.append(f'{label}: entries must be a list of texts')
+
     # Cross-row checks: twins and controlFor, and extension mains need a twin.
     twins_by_target = {}
     for (entry_id, role), entry in seen_keys.items():
@@ -318,6 +325,8 @@ def validate_and_build(catalog_entries, root=ROOT, catalog_rel=None):
             row['databases'] = entry['databases']
         if 'djangoBelow' in entry:
             row['djangoBelow'] = entry['djangoBelow']
+        if 'entries' in entry:
+            row['entries'] = entry['entries']
         row['proof'] = entry.get('proof')
         built_rows.append(row)
 

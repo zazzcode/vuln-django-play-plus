@@ -159,6 +159,9 @@ class AnswerKeyTests(SimpleTestCase):
         def mutate_missing_proof(rows):
             rows[0]['proof'] = 'tests/test_missing_proof.py'
 
+        def mutate_bad_entries(rows):
+            rows[0]['entries'] = ['polls/views.py:sql_injector', '']
+
         def mutate_bad_sca_pin(rows):
             rows.append({
                 'id': 'ORIG-999',
@@ -199,6 +202,8 @@ class AnswerKeyTests(SimpleTestCase):
             ('main without twin', mutate_main_without_twin, False, 'twin'),
             ('unresolvable route', mutate_bad_route, False, 'route'),
             ('missing proof file', mutate_missing_proof, False, 'proof'),
+            ('bad entries', mutate_bad_entries, False,
+             'entries must be a list of texts'),
             ('missing SCA pin', mutate_bad_sca_pin, False, 'urllib3==9.9.9'),
             ('out-of-date generated file', lambda _rows: None, True,
              'out of date'),
@@ -395,6 +400,20 @@ class AnswerKeyTests(SimpleTestCase):
              'attach_store_context.apply_store_context'),
             ('CALL-002', 'twin', 'CWE-532', 'api/preview/middleware.py',
              'PreviewTrace.__call__'),
+            ('CALL-003', 'main', 'CWE-78', 'results/desk/bundles.py',
+             'pack_folder'),
+            ('CALL-003', 'variant', 'CWE-78', 'results/desk/service.py',
+             'DeskService.ListSheets'),
+            ('CALL-003', 'twin', 'CWE-78', 'results/desk/bundles.py',
+             'pack_folder_named'),
+            ('CALL-004', 'main', 'CWE-22', 'results/desk/interceptors.py',
+             'ClientJournal.intercept_service'),
+            ('CALL-004', 'twin', 'CWE-22', 'results/desk/interceptors.py',
+             'ClientTally.intercept_service'),
+            ('CALL-005', 'main', 'CWE-532', 'api/usage.py',
+             'ClientUsage.allow_request'),
+            ('CALL-005', 'twin', 'CWE-532', 'api/usage.py',
+             'RouteUsage.allow_request'),
             ('CMD-001', 'main', 'CWE-78', 'library/archives.py',
              'pack_archive'),
             ('CMD-001', 'variant', 'CWE-78', 'library/tools.py',
