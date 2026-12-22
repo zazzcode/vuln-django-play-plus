@@ -14,8 +14,8 @@ Give scanners only the export described in the [scanning guide](docs/scanning.md
 
 ## Weaknesses
 
-Each extension example has a main location, a variant, and a safe twin. The
-original polls flaws do not have twins.
+Each extension example has a main location and a safe twin, and most have a
+variant in another style. The original polls flaws do not have twins.
 
 | IDs | CWE | What is in this tree |
 | --- | --- | --- |
