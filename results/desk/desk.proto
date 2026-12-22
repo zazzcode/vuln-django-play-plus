@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package desk;
+
+service Desk {
+  rpc ListSheets(SheetQuery) returns (SheetList);
+  rpc PackSheets(PackRequest) returns (PackReply);
+  rpc PackVotes(PackRequest) returns (PackReply);
+  rpc PackNamed(PackRequest) returns (PackReply);
+}
+
+message SheetQuery {
+  int64 survey = 1;
+  string pattern = 2;
+}
+
+message SheetList {
+  repeated string names = 1;
+}
+
+message PackRequest {
+  int64 survey = 1;
+  string label = 2;
+}
+
+message PackReply {
+  string packed = 1;
+}

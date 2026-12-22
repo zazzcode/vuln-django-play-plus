@@ -97,6 +97,25 @@ def find_python_symbol_range(source_path, symbol):
     return start, target.end_lineno
 
 
+def check_entry(root, item, label, errors):
+    """A route is a path pattern; any other text is <file>:<symbol>."""
+    if item.startswith('/'):
+        return
+    source, _, symbol = item.partition(':')
+    source_path = root / source
+    if not symbol or source_path.suffix != '.py' or (
+        not source_path.is_file()
+    ):
+        errors.append(
+            f'{label}: entry {item!r} is neither a route nor '
+            f'<file>:<symbol> in a Python file'
+        )
+    elif find_python_symbol_range(source_path, symbol) is None:
+        errors.append(
+            f'{label}: entry {item!r} names no symbol in {source_path.name}'
+        )
+
+
 def find_anchor_line(source_path, symbol, anchor, label, errors):
     lines = source_path.read_text(encoding='utf-8').splitlines()
     if source_path.suffix == '.py' and symbol is not None:
@@ -206,6 +225,16 @@ def validate_and_build(catalog_entries, root=ROOT, catalog_rel=None):
                 errors.append(f'{label}: proof file {proof!r} not found')
         elif origin == 'extension':
             errors.append(f'{label}: extension entry requires a proof file')
+
+        if 'entries' in entry:
+            entries = entry['entries']
+            if not isinstance(entries, list) or not entries or not all(
+                isinstance(item, str) and item for item in entries
+            ):
+                errors.append(f'{label}: entries must be a list of texts')
+            else:
+                for item in entries:
+                    check_entry(root, item, label, errors)
 
     # Cross-row checks: twins and controlFor, and extension mains need a twin.
     twins_by_target = {}
@@ -318,6 +347,8 @@ def validate_and_build(catalog_entries, root=ROOT, catalog_rel=None):
             row['databases'] = entry['databases']
         if 'djangoBelow' in entry:
             row['djangoBelow'] = entry['djangoBelow']
+        if 'entries' in entry:
+            row['entries'] = entry['entries']
         row['proof'] = entry.get('proof')
         built_rows.append(row)
 

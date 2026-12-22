@@ -217,6 +217,10 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    'DEFAULT_THROTTLE_CLASSES': [
+        'api.usage.ClientUsage',
+        'api.usage.RouteUsage',
+    ],
     'EXCEPTION_HANDLER': 'api.exceptions.detailed_handler',
 }
 

@@ -61,6 +61,7 @@ The generated file follows the Next.js lab: `generatedFrom`, `scopeNote` and `so
 | `scanner` | `SAST` or `SCA`. SCA rows have `package`, `version` and `cve` instead of `symbol` and `line` |
 | `route` | `null` when there is no request |
 | `origin` | `upstream` for code from the original app, `extension` for new code |
+| `entries` | optional, added by [017](017-desk-service.md); absent on most rows. The complete list of gRPC methods or HTTP routes whose requests run the row's code. A gRPC method is `<file>:<Class>.<method>`, an HTTP route is its path pattern. `--check` rejects an empty list, an empty text, and a method text whose file or symbol does not exist |
 | `expectedFinding: false` | means only: do not report this CWE here. It does not say that the code is safe in general |
 
 `scopeNote` in the file repeats the last rule and says that findings outside listed locations are neither right nor wrong until somebody has looked at them.
@@ -131,3 +132,5 @@ The checker uses `ast` for Python and plain text for templates and settings. `up
 2026-12-15 — [002](002-postgres-without-docker.md) changes the sample link to work on both backends. The existing route, query parameter, view and expected finding remain the same.
 
 2026-12-15 — [002 step 2](002-postgres-without-docker.md#micro-containers-and-ci) moves the default account values and limits the micro root-process row to PID 1. The separate database service and its settings are gone.
+
+2026-12-22 — [017](017-desk-service.md) adds the optional field `entries` for rows whose code runs for several gRPC methods or routes. The other fields and all existing rows stay the same.

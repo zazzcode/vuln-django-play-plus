@@ -23,10 +23,13 @@ Read from the source on 2026-12-15; the app was not run.
 
 | | Count |
 | --- | --- |
-| Examples | 93 |
-| Locations that must be reported (main and variant; main only in 012) | 168 |
-| Safe twins in source | 93 |
+| Examples | 98 |
+| Locations in source that must be reported (main and variant; main only in 012 and for two of the three examples of 017) | 177 |
+| Dependency row that must be reported (CVE-2025-57833 on the affected Django) | 1 |
+| Safe twins in source | 98 |
 | Safe twin by version (CVE-2025-57833 on a fixed Django) | 1 |
+
+Counted from the rows of `tests/catalog.json` with origin `extension`. They carry 100 IDs for 98 examples: `CVE-001-SCA` is the dependency row of CVE-001 and `ACC-009-COOKIE` is a second variant of ACC-009, so neither is an example of its own. The 177 locations are 98 main rows, 78 variant rows (20 examples have none) and the `ACC-009-COOKIE` row. The per-specification counts are in the [index](../specifications/README.md).
 
 ## Order
 
@@ -49,6 +52,7 @@ Each specification defines its own split into draft pull requests. Once the pare
 | 13 | [013 Shared callers](../specifications/013-shared-callers.md) | 1 | [Draft #29](https://github.com/zazzcode/vuln-django-play-plus/pull/29) implements CALL-001 and CALL-002. Hours does not call the price function. `/api/preview/listed/` is the twin prefix |
 | 14 | [014 Vulnerabilities index and class pages](../specifications/014-vulnerabilities-index.md) | 1 | Not started. Documents only: one page per example group in `docs/vulnerabilities/`, the scanning guide folded into the index, and the planned-examples page shrunk to what is unbuilt |
 | 15 | [015 Exploit lab](../specifications/015-exploit-lab.md) | 1 | Not started. Documents only: one page per area in `docs/exploit-lab/`, extending what #38 and #39 started |
+| 17 | [017 Desk service](../specifications/017-desk-service.md) | 1 | On `examples-desk-service`. CALL-003 to CALL-005: a gRPC desk and kiosk with two interceptors and a shared helper, and the REST framework throttle list. Adds the optional key field `entries` |
 
 Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings, the root URLs and the key. Steps 14 and 15 change `docs/` only, so they do not serialize with the others and may land at any time; each grows a page as the examples it describes arrive.
 
@@ -86,5 +90,5 @@ Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but wor
 ## Done when
 
 - `python scripts/run_local.py serve` starts the lab without Docker, and stopping it leaves nothing behind.
-- All 93 examples have proofs that pass on both Django lanes.
+- All 98 examples have proofs that pass on both Django lanes.
 - The answer key check and the export run in CI, and the export names no flaw.

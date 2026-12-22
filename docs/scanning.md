@@ -8,7 +8,7 @@ answer key, specifications, tests or documentation.
 
 | File | Role |
 | --- | --- |
-| `tests/catalog.json` | Hand-authored source of truth. Each entry gives an ID, role (`main`, `variant`, or `twin`), class, CWE, source path, symbol and anchor (or package/version/CVE for SCA), route, expected finding, scanner type, origin and proof test. |
+| `tests/catalog.json` | Hand-authored source of truth. Each entry gives an ID, role (`main`, `variant`, or `twin`), class, CWE, source path, symbol and anchor (or package/version/CVE for SCA), route, expected finding, scanner type, origin and proof test. A row whose code runs for several gRPC methods or routes also has `entries`, described below. |
 | `tests/expected-scanner-findings.json` | Generated from `tests/catalog.json` by `python scripts/answer_key.py --write`. Resolves each anchor to an exact line number and sorts rows deterministically. Never edit this file by hand. |
 
 Verify that the catalogue and generated file match the current code:
@@ -23,6 +23,14 @@ In `tests/expected-scanner-findings.json`:
   It is a scoped claim about a safe twin, not a claim that the code is secure in
   general.
 - Findings outside listed locations are neither right nor wrong until reviewed.
+- `entries` is optional and present only on rows whose code is shared: a helper
+  called by several gRPC methods, a gRPC interceptor, or a class in a settings
+  list that runs for many views. It is the complete list of gRPC methods and
+  routes whose requests run the row's code. A gRPC method is written
+  `<file>:<Class>.<method>`, for example
+  `results/desk/service.py:DeskService.PackSheets`; an HTTP route is its path
+  pattern, for example `/api/me/`. The row's `line` is still the place to report;
+  `entries` says from where it is reached.
 
 ## The two origins
 

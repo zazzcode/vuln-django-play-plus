@@ -42,6 +42,7 @@ EXAMPLE_ID_GROUPS = (
 ALLOWLIST = (
     'UnsafeLoader',
     'unsafe_load',
+    'add_insecure_port',
 )
 
 WORD_RE = re.compile(
@@ -100,6 +101,8 @@ def find_wording_violations(export_root):
         ):
             violations.append(f'{rel}: filename contains forbidden wording')
 
+        if path.name.endswith(('_pb2.py', '_pb2_grpc.py')):
+            continue
         if path.suffix.lower() not in TEXT_SUFFIXES:
             continue
         text = path.read_text(encoding='utf-8', errors='replace')

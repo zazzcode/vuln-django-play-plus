@@ -45,6 +45,7 @@ answers here and must stay out of it. The rules behind it are in [vulnerable-lab
 | `tests/test_exposure.py` | Proofs of INFO-001 to INFO-004 and their safe twins (specification [011](../specifications/011-settings-and-exposure.md)) |
 | `tests/test_race.py` | Proof of RACE-001 and its safe twin (specification [011](../specifications/011-settings-and-exposure.md)) |
 | `tests/test_preview_prices.py`, `tests/test_preview_trace.py` | Proofs of CALL-001 and CALL-002 and their safe twins (specification [013](../specifications/013-shared-callers.md)) |
+| `tests/test_desk_service.py`, `tests/test_api_usage.py` | Proofs of CALL-003 to CALL-005 and their safe twins (specification [017](../specifications/017-desk-service.md)) |
 | `tests/` | Every test that names or proves a weakness or a safe twin, and the wording test |
 | `tests/test_results_mirrors.py` | Proofs of SQL-010, SQL-011, CMD-003, CMD-004, ORM-004 and ORM-005 and their safe twins (specification [012](../specifications/012-branch-examples.md)) |
 | `tests/test_results_cases.py` | Proofs of HTML-008, FILE-004, NAV-002, SQL-012 and FILE-006 and their safe twins (specification [012](../specifications/012-branch-examples.md)) |
