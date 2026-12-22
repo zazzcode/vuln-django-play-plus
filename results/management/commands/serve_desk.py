@@ -22,4 +22,5 @@ class Command(BaseCommand):
         self.stdout.write(
             f'desk 127.0.0.1:{desk_port} kiosk 127.0.0.1:{kiosk_port}',
         )
+        self.stdout.flush()
         desk.wait_for_termination()
