@@ -162,6 +162,12 @@ class AnswerKeyTests(SimpleTestCase):
         def mutate_bad_entries(rows):
             rows[0]['entries'] = ['polls/views.py:sql_injector', '']
 
+        def mutate_entry_without_symbol(rows):
+            rows[0]['entries'] = ['polls/views.py:sql_injector.absent']
+
+        def mutate_entry_without_file(rows):
+            rows[0]['entries'] = ['polls/absent.py:sql_injector']
+
         def mutate_bad_sca_pin(rows):
             rows.append({
                 'id': 'ORIG-999',
@@ -204,6 +210,10 @@ class AnswerKeyTests(SimpleTestCase):
             ('missing proof file', mutate_missing_proof, False, 'proof'),
             ('bad entries', mutate_bad_entries, False,
              'entries must be a list of texts'),
+            ('entry without symbol', mutate_entry_without_symbol, False,
+             'names no symbol in views.py'),
+            ('entry without file', mutate_entry_without_file, False,
+             'is neither a route nor'),
             ('missing SCA pin', mutate_bad_sca_pin, False, 'urllib3==9.9.9'),
             ('out-of-date generated file', lambda _rows: None, True,
              'out of date'),

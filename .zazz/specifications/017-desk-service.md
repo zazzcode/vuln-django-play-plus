@@ -49,7 +49,7 @@ Out of scope: `MIDDLEWARE`, `INSTALLED_APPS`, any URL, the Dockerfile, the CI wo
 - **Planted forms the app already has.** `subprocess.run` with an f-string and `shell=True`, the builtin `open` on a joined path, and a `logging` call with the `Authorization` header. The same forms are in `results/packing.py` and `api/preview/middleware.py`. No log line sits inside an interceptor: gRPC metadata has no request reader, so a miss there could be the sink and not the reach.
 - **The kiosk's one method calls the shared helper.** It is then an entry in every scan, so the row "not behind an interceptor" can be checked and cannot pass by being empty.
 - **The servicer's own weakness is the variant of the helper example**, with the same CWE. A fifth method would add nothing.
-- **One optional key field `entries`.** A row has one `route`, checked against Django's resolver. gRPC methods and "every route it runs for" do not fit there. `entries` is a list of texts passed through by `scripts/answer_key.py`, like `shape`, `databases` and `djangoBelow`. A gRPC method is written `<file>:<Class>.<method>`; an HTTP route is its path pattern.
+- **One optional key field `entries`.** A row has one `route`, checked against Django's resolver. gRPC methods and "every route it runs for" do not fit there. `entries` is a list of texts passed through by `scripts/answer_key.py`, like `shape`, `databases` and `djangoBelow`. A gRPC method is written `<file>:<Class>.<method>`; an HTTP route is its path pattern. The list is complete: every gRPC method or route whose request runs the row's code. `--check` rejects a `<file>:<Class>.<method>` text whose file or symbol does not exist; the field is described for readers of the key in [004](004-answer-key.md#format) and in `docs/scanning.md`.
 - **The extra HTTP example is the throttle list.** `REST_FRAMEWORK['DEFAULT_THROTTLE_CLASSES']` is the common second list in Django. No view overrides `throttle_classes`, so the set is simple: every REST framework view. Both classes always allow the request, so no existing answer changes.
 - **IDs in the group `CALL`.** It already holds shared callers; no new group and no change to the wording test's ID list.
 - **Number 017.** 016 is taken by an unmerged branch.
@@ -129,7 +129,7 @@ gRPC entries carry the prefix `results/desk/service.py:`. The gRPC rows have no 
 - **AC4** The CALL-004 proof and the journal placement hold. Verified by `tests/test_desk_service.py`.
 - **AC5** The CALL-005 proof holds, and the set of REST framework routes from the URL resolver equals the `entries` of both CALL-005 rows. Verified by `tests/test_api_usage.py`.
 - **AC6** The committed generated modules equal a fresh run of the command above. Verified by `tests/test_desk_service.py`.
-- **AC7** The key has 4 rows with `expectedFinding: true` and 3 with `false` for this specification; a bad `entries` value is rejected. Verified by `python scripts/answer_key.py --check` and `tests/test_answer_key.py`.
+- **AC7** The key has 4 rows with `expectedFinding: true` and 3 with `false` for this specification; a bad `entries` value is rejected, and so is an entry that names a file or a symbol that does not exist. Verified by `python scripts/answer_key.py --check` and `tests/test_answer_key.py`.
 - **AC8** New application source has no comment, name, docstring, message or route that gives the answer away, and the export passes `manage.py check`. Verified by `tests/test_wording.py`. The export holds `results/desk/` and no key, test or `.zazz` file. Verified by running `scripts/export_scan_source.py` and listing the copy.
 - **AC9** All tests pass on both Django lanes and both databases, and `flake8` is clean on the changed files.
 
@@ -160,3 +160,15 @@ gRPC entries carry the prefix `results/desk/service.py:`. The gRPC rows have no 
 **Summary.** 3 examples, 7 key rows, the optional key field `entries`.
 
 **Verification Impact.** Two new proof files; the key check validates `entries`.
+
+### 2026-12-22 — Review pass 1
+
+**Source.** Independent review of the pull request, pass 1.
+
+**Changed Sections.** Decisions, CALL-004 proof, AC7, Test strategy.
+
+**Rationale.** The entries of the CALL-004 twin row had no proof, the Windows skip was wider than 010 and 012 allow, and nothing checked that a gRPC entry names a method that exists.
+
+**Summary.** The placement test also reads `desk/tally/`. Only the four tests that assert a shell effect skip on Windows. `--check` resolves each `<file>:<Class>.<method>` entry. `entries` is described in 004 and in the scanning guide.
+
+**Verification Impact.** Two more broken-catalogue cases in `tests/test_answer_key.py`; no key row changes.
