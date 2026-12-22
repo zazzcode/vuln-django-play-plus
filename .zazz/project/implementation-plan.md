@@ -23,9 +23,9 @@ Read from the source on 2026-12-15; the app was not run.
 
 | | Count |
 | --- | --- |
-| Examples | 93 |
-| Locations that must be reported (main and variant; main only in 012) | 168 |
-| Safe twins in source | 93 |
+| Examples | 96 |
+| Locations that must be reported (main and variant; main only in 012) | 172 |
+| Safe twins in source | 96 |
 | Safe twin by version (CVE-2025-57833 on a fixed Django) | 1 |
 
 ## Order
