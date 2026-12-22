@@ -19,6 +19,7 @@ One file per deliverable. The body of a specification is the current contract: a
 | [013](013-shared-callers.md) | Shared callers | 2 | 004 |
 | [014](014-vulnerabilities-index.md) | Vulnerabilities index and class pages |  | 004 |
 | [015](015-exploit-lab.md) | Exploit lab |  | 004, 012 |
+| [017](017-desk-service.md) | Desk service | 3 | 004, 013 |
 
 An example is one ID with a main location, a variant in another style and a safe twin. In 012 an example is one ID with a main location and a safe twin. Specifications 014 and 015 add no example: they document the key for people and the walkthrough for the lab.
 

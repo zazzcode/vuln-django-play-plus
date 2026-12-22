@@ -49,6 +49,7 @@ Each specification defines its own split into draft pull requests. Once the pare
 | 13 | [013 Shared callers](../specifications/013-shared-callers.md) | 1 | [Draft #29](https://github.com/zazzcode/vuln-django-play-plus/pull/29) implements CALL-001 and CALL-002. Hours does not call the price function. `/api/preview/listed/` is the twin prefix |
 | 14 | [014 Vulnerabilities index and class pages](../specifications/014-vulnerabilities-index.md) | 1 | Not started. Documents only: one page per example group in `docs/vulnerabilities/`, the scanning guide folded into the index, and the planned-examples page shrunk to what is unbuilt |
 | 15 | [015 Exploit lab](../specifications/015-exploit-lab.md) | 1 | Not started. Documents only: one page per area in `docs/exploit-lab/`, extending what #38 and #39 started |
+| 17 | [017 Desk service](../specifications/017-desk-service.md) | 1 | On `examples-desk-service`. CALL-003 to CALL-005: a gRPC desk and kiosk with two interceptors and a shared helper, and the REST framework throttle list. Adds the optional key field `entries` |
 
 Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but work on them one after another, because they share `api/`, `accounts/`, the settings, the root URLs and the key. Steps 14 and 15 change `docs/` only, so they do not serialize with the others and may land at any time; each grows a page as the examples it describes arrive.
 
