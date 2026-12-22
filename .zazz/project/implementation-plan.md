@@ -24,7 +24,7 @@ Read from the source on 2026-12-15; the app was not run.
 | | Count |
 | --- | --- |
 | Examples | 96 |
-| Locations that must be reported (main and variant; main only in 012) | 172 |
+| Locations that must be reported (main and variant; main only in 012 and for two of the three examples of 017) | 172 |
 | Safe twins in source | 96 |
 | Safe twin by version (CVE-2025-57833 on a fixed Django) | 1 |
 
@@ -87,5 +87,5 @@ Steps 1 to 4 must be in this order. Steps 5 to 13 depend only on step 4, but wor
 ## Done when
 
 - `python scripts/run_local.py serve` starts the lab without Docker, and stopping it leaves nothing behind.
-- All 93 examples have proofs that pass on both Django lanes.
+- All 96 examples have proofs that pass on both Django lanes.
 - The answer key check and the export run in CI, and the export names no flaw.
